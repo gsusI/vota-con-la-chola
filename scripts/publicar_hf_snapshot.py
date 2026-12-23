@@ -18,6 +18,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from publicdata_core.storage import clone_or_copy
 from publicdata_core.util import now_utc_iso
+from publicdata_publish import open_tables
 from publicdata_publish.hf_snapshot import (
     _read_json_or_gz,
     build_explorer_schema_payload,  # noqa: F401 - compatibility re-export
@@ -1062,21 +1063,20 @@ def main() -> int:
             encoding="utf-8",
         )
 
-        readme_path = build_root / "README.md"
-        readme_path.write_text(
-            build_dataset_readme(
-                dataset_repo=dataset_repo,
-                snapshot_date=snapshot_date,
-                snapshot_rel_dir=snapshot_rel_dir,
-                parquet_tables=parquet_tables,
-                parquet_excluded_tables=sorted(parquet_exclude_filter),
-                source_legal_entries=source_legal_entries,
-                include_sqlite_gz=(not args.skip_sqlite_gz),
-                source_repo_url=source_repo_url,
-                quality_summary=quality_summary,
-            ),
-            encoding="utf-8",
+        readme = build_dataset_readme(
+            dataset_repo=dataset_repo,
+            snapshot_date=snapshot_date,
+            snapshot_rel_dir=snapshot_rel_dir,
+            parquet_tables=parquet_tables,
+            parquet_excluded_tables=sorted(parquet_exclude_filter),
+            source_legal_entries=source_legal_entries,
+            include_sqlite_gz=(not args.skip_sqlite_gz),
+            source_repo_url=source_repo_url,
+            quality_summary=quality_summary,
         )
+        if not args.skip_parquet:  # the open tables of /datos/ go first; scripts/publish_open_tables_hf.py updates only them
+            readme = open_tables.compose(readme, open_tables.export(build_root / open_tables.PREFIX), dataset_repo)
+        (build_root / "README.md").write_text(readme, encoding="utf-8")
 
         print(f"HF dataset repo: {dataset_repo}")
         print(f"Snapshot bundle: {snapshot_rel_dir.as_posix()}")
@@ -1112,6 +1112,7 @@ def main() -> int:
             commit_message=f"Publish snapshot {snapshot_date}",
             delete_patterns=[
                 f"{snapshot_rel_dir.as_posix()}/**",
+                *([] if args.skip_parquet else [f"{open_tables.PREFIX}/*"]),
                 "latest.json",
                 "README.md",
             ],

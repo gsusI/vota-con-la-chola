@@ -310,6 +310,7 @@ Nota para posiciones por temas:
   - `just etl-publish-hf` para subir snapshot real.
   - `just etl-verify-hf-quality` para verificar en remoto que `latest.json` + `manifest.json` + `README.md` publican `quality_report` consistente para `SNAPSHOT_DATE`.
   - `just etl-publish-hf-verify` para ejecutar publish + verificación remota en un solo flujo.
+  - `just etl-publish-hf-tables` para subir solo las tablas abiertas de `/datos/` (las mismas filas, en Parquet con tipos y descripción de columnas, en `tablas/<seccion>/`) y rehacer la ficha del dataset; no toca los snapshots de la base. `just etl-publish-hf-tables-dry-run` las deja en `etl/data/cache/hf-tables/`. Hay que lanzarlo cada vez que cambie un CSV de `/datos/`; `just etl-publish-hf` también las incluye.
   - `just etl-publish-hf-raw-dry-run` para validar empaquetado raw en bloques.
   - `just etl-publish-hf-raw` para subir bloques raw (`HF_RAW_DATASET_REPO_ID`).
 - Estructura remota por snapshot:

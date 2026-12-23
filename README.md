@@ -49,7 +49,12 @@ WHERE cuenta_2024 IS NOT NULL
 GROUP BY 1 ORDER BY pct DESC;
 ```
 
-Las tablas completas del proyecto (representantes, votaciones, iniciativas, contratos, subvenciones) están en Parquet en [Hugging Face](https://huggingface.co/datasets/JesusIC/vota-con-la-chola-data).
+Las mismas tablas están en Parquet, con tipos y descripción de cada columna, en [Hugging Face](https://huggingface.co/datasets/JesusIC/vota-con-la-chola-data), junto con la base completa del proyecto (representantes, votaciones, iniciativas, contratos, subvenciones):
+
+```python
+from datasets import load_dataset
+load_dataset("JesusIC/vota-con-la-chola-data", "municipios")
+```
 
 ## Reglas
 
@@ -96,7 +101,7 @@ Hacia dónde va: [`ROADMAP.md`](ROADMAP.md). En qué punto está cada fuente: [t
 Vota Con La Chola is an open source watchdog of Spanish public life built only on official records: public contracts, corruption rulings and pardons, lobbying, the accounts of all 8,132 town halls, legal duties that public bodies miss, and every roll-call vote of the Congreso. Each figure links to the document it comes from.
 
 - **Open tables** (CSV, one dictionary, [Frictionless Data Package](https://votaconlachola.org/datos/datapackage.json)): <https://votaconlachola.org/datos/>
-- **Full database in Parquet:** [Hugging Face](https://huggingface.co/datasets/JesusIC/vota-con-la-chola-data)
+- **The same tables and the full database in Parquet:** [Hugging Face](https://huggingface.co/datasets/JesusIC/vota-con-la-chola-data)
 - **Method, limits and how to rerun it:** [`docs/etl/sprints/INTEGRIDAD-20261223/`](docs/etl/sprints/INTEGRIDAD-20261223/README.md) (in English)
 - **Ground rules:** an unusual figure is not an offence; the same rule applies to every party; evidence against the thesis is published too; private individuals are never named.
 

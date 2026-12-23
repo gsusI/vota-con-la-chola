@@ -2117,6 +2117,16 @@ etl-publish-hf-dry-run:
   if [ "{{hf_require_liberty_atlas_release_latest}}" = "1" ]; then liberty_atlas_arg="--require-liberty-atlas-release-latest"; fi; \
   docker compose run --rm --build etl "python3 scripts/publicar_hf_snapshot.py --db {{db_path}} --snapshot-date {{snapshot_date}} --dataset-repo {{hf_dataset_repo_id}} --parquet-compression {{hf_parquet_compression}} --parquet-batch-rows {{hf_parquet_batch_rows}} --parquet-tables '{{hf_parquet_tables}}' --parquet-exclude-tables '{{hf_parquet_exclude_tables}}' --dry-run ${sqlite_arg} ${sensitive_arg} ${quality_arg} ${liberty_atlas_arg}"
 
+# Only the open tables of /datos/ and the dataset card: no database export, seconds instead of an hour.
+etl-publish-hf-tables-dry-run out="etl/data/cache/hf-tables":
+  rm -rf "{{out}}" && mkdir -p "{{out}}"
+  uv run --no-project --with pyarrow python3 scripts/publish_open_tables_hf.py --dry-run --out "{{out}}"
+  python3 scripts/check_public_privacy_leaks.py --path "{{out}}"
+
+etl-publish-hf-tables:
+  just etl-publish-hf-tables-dry-run
+  uv run --no-project --with pyarrow --with huggingface_hub python3 scripts/publish_open_tables_hf.py
+
 etl-verify-hf-quality:
   out_arg=""; \
   if [ -n "{{hf_verify_out}}" ]; then out_arg="--json-out {{hf_verify_out}}"; fi; \
