@@ -110,6 +110,7 @@ DATASETS: list[dict] = [
                 "organismos": ("integer", "Organismos distintos que le han adjudicado"), "lotes_con_concurrencia_posible": ("integer", "Lotes ganados a los que cualquiera podía presentarse"), "lotes_un_solo_licitador": ("integer", "De ellos, los que ganó sin ningún rival"),
                 "un_solo_licitador_esperados": ("number", "Los que tendría si fuera como la media de España en contratos parecidos"), "negociado_sin_publicidad": ("integer", "Lotes ganados sin anuncio previo"), "negociado_sin_publicidad_eur": ("number", "Euros ganados sin anuncio previo"),
                 "contratos_menores": ("integer", "Contratos menores de 2023 a 2026"), "contratos_menores_eur": ("number", "Suma de esos contratos"), "menores_al_limite": ("integer", "Los que se quedan en el último 10 % antes del máximo legal"),
+                "adjudicaciones_en_ute": ("integer", "Lotes de uniones temporales que el organismo publicó con el NIF de esta empresa. No están en las columnas anteriores"), "importe_ute_eur": ("number", "Lo que ganó la unión entera en esos lotes, sin impuestos"),
             }),
             "datos/contratos/menores-repetidos.csv": ("Empresa que recibe en un año tres o más contratos menores justo bajo el límite del mismo organismo", {
                 **BUYER, "organo": ("string", "Órgano de contratación concreto"), **FIRM, "ejercicio": ("integer", "Año de adjudicación"), "tipo": ("string", "Obras, o servicios y suministros"), "limite": ("number", "Máximo legal de cada contrato, en euros sin impuestos"),

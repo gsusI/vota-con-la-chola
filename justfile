@@ -1784,6 +1784,12 @@ integridad-vetos:
   .venv-integridad/bin/python etl/integridad_es/vetos_build.py
   .venv-integridad/bin/python -m unittest tests.test_integridad_vetos tests.test_integridad_carteles tests.test_integridad_datos
 
+# Interest-free State loans for weapons (docs/etl/sprints/INTEGRIDAD-20261223/defensa.md): decrees, signed orders and what the grants database shows.
+integridad-defensa:
+  .venv-integridad/bin/python etl/integridad_es/defensa_fetch.py --refresh
+  .venv-integridad/bin/python -m etl.integridad_es.defensa_build
+  .venv-integridad/bin/python -m unittest tests.test_integridad_defensa tests.test_integridad_datos
+
 # Lossless disk reclaim: byte-identical local data files become copy-on-write
 # clones (APFS/reflink). Runs on the host; Docker bind mounts cannot clone.
 storage-dedupe-dry-run:

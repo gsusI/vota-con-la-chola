@@ -151,6 +151,12 @@ class Buyers(unittest.TestCase):
         self.assertEqual(B.shout("AYUNTAMIENTO DE ESTELLA-LIZARRA"), "Ayuntamiento de Estella-Lizarra")
         self.assertEqual(B.shout("FREMAP"), "FREMAP")
 
+    @unittest.skipUnless(FULL, "needs duckdb, pyarrow and lxml")
+    def test_one_company_written_twice_is_not_a_joint_venture(self) -> None:
+        for winner, own, want in (("UTE ITS-C", "Fábrica Inventada SA", True), ("Uno Obras, S.A. - Dos Caminos, S.L.", "Uno Obras, S.A.", True), ("Lumbre SL Lumbre SL", "Lumbre, S.L.", False),
+                                  ("Mutua Tal SA de Seguros y Reaseguros SA", "Mutua Tal S.A. de Seguros y Reaseguros", False), ("Uno Obras, S.A.", "Uno Obras, S.A.", False), ("UTE Uno Dos", "UTE Uno Dos", False)):
+            self.assertIs(W.shared(winner, own), want, winner)
+
     def test_tax_ids(self) -> None:
         self.assertTrue(B.valid_nif("A28017895"))
         for bad in ("A28017896", "A00000000", "12345678Z", "X1234567L", ""):
@@ -180,7 +186,7 @@ class Build(unittest.TestCase):
         old = {"updated": "2026-03-01T10:00:00+02:00"}
         central = {"buyer": "Central de compras", "buyer_nif": B.CENTRAL, "buyer_platform_id": "2", "procedure": "7", "system": "3", "buyer_parents": f"Central de compras > {AGE} > {SP}"}
         parquet(d, "main_202605_folders.parquet", [folder(1), folder(1, status="PUB", **old), folder(2, system="1"), folder(3), folder(4, procedure="3"), folder(5, status="ANUL"), folder(6, title="Obra de Fulana Inventada 12345678Z"),
-                                                      folder(7), folder(8), folder(9), folder(10), folder(11), folder(12, **central), folder(13, **central), folder(14, procedure="3")], X.FOLDER_SCHEMA)
+                                                      folder(7), folder(8), folder(9), folder(10), folder(11), folder(12, **central), folder(13, **central), folder(14, procedure="3"), folder(15, procedure="3")], X.FOLDER_SCHEMA)
         parquet(d, "main_202605_awards.parquet", [award(1), award(1, offers=9.0, **old), award(2, amount_eur=1e6, lot_budget_eur=1e6), award(3, amount_eur=1e6), award(4), award(5), award(6, winner="Fulana Inventada Prueba", winner_nif="12345678Z"),
                                                      # 7: a joint venture, first with a registry number and then with its tax id
                                                      award(7, winner="UTE UNO-DOS", winner_nif="303283"), award(7, result_n=2, winner="UTE Uno Dos, Ley 18/1982", winner_nif="U70749395"),
@@ -192,7 +198,8 @@ class Build(unittest.TestCase):
                                                      award(11, amount_eur=60.0), award(11, result_n=2, amount_eur=40.0, winner="Firma 2, S.L.", winner_nif="B06982052"),
                                                      # 12: the central purchasing office publishes 11 again. 13: only it publishes this one
                                                      award(12, amount_eur=60.0), award(13, amount_eur=61.0),
-                                                     award(14, winner="UTE Tres Cuatro", winner_nif="P2807900B")], X.AWARD_SCHEMA)
+                                                     # 14: the tax id of the buyer. 15: a joint venture with the tax id of one member
+                                                     award(14, winner="UTE Tres Cuatro", winner_nif="P2807900B"), award(15, winner="UTE EMPRESA DE PRUEBA - OTRA CASA")], X.AWARD_SCHEMA)
         parquet(d, "aggregated_202605_folders.parquet", [folder(20, **{k: None for k in cls.TOWN}, link="https://contractaciopublica.cat/1") | {"buyer": "Ajuntament de Reus", "buyer_parents": "Entitats locals"}], X.FOLDER_SCHEMA)
         parquet(d, "aggregated_202605_awards.parquet", [award(20, offers=3.0, award_date=None)], X.AWARD_SCHEMA)
         small = [(30, "2026-01-10", 14900.0), (31, "2026-02-10", 14800.0), (32, "2026-02-10", 14700.0), (33, "2026-03-01", 100.0), (34, "2018-03-08", 17000.0), (35, "2018-03-09", 17000.0)]
@@ -237,6 +244,12 @@ class Build(unittest.TestCase):
 
     def test_a_body_does_not_win_its_own_contract(self) -> None:
         self.assertEqual(self.one("select winner, wnif, money from lots where entry_id = '14'"), ("UTE Tres Cuatro", None, 100.0), "the buyer wrote its own tax number")
+
+    def test_a_joint_venture_with_the_tax_id_of_a_member_is_not_hers(self) -> None:
+        self.assertEqual(self.con.execute("select wnif, mate, sname, money::double from aw where entry_id = '15'").fetchone(), (None, "A28017895", None, 100.0))
+        firm = next(s for s in W.supplier_table(self.out) if s["wnif"] == "A28017895")
+        self.assertEqual((firm["shared_n"], firm["shared_eur"]), (1, 100.0))
+        self.assertNotIn("15", {r[0] for r in self.con.execute("select entry_id from spend where sname is not null").fetchall()})
 
     def test_a_published_address_never_changes(self) -> None:
         self.assertEqual(self.one("select slug from buyers where nif = 'P2807900B'")[0], "ayuntamiento-de-siempre")
@@ -305,6 +318,12 @@ class Publishing(unittest.TestCase):
         self.assertEqual([(w["bnif"], w["n"], w["at50"], w["eur"]) for w in r["top"]], [("b1", 3, 1, 50), ("b2", 1, 1, 49.19999999999999)])
         self.assertEqual((r["first_rent"], r["rest"]), (1, {49: 0, 50: 1, 51: 0}))
         self.assertEqual((r["longer"], r["rush"]), ([1, 50], [1, 180]), "a service that ends at one and a half times its price looks like an extension")
+
+    def test_codes_of_a_web_page_go_and_names_stay_whole(self) -> None:
+        for raw, clean in (("Metro de Prueba&nbsp;", "Metro de Prueba"), ("Obras &amp; Servicios", "Obras & Servicios"), ("Compra de material&nbs", "Compra de material"), ("Compra de material&#14", "Compra de material"), ("Compra de material &", "Compra de material"),
+                           ("Invento Mechanical, EM&E", "Invento Mechanical, EM&E"), ("AT&T", "AT&T"), ("Proyecto de R&D", "Proyecto de R&D"), ("Dos  espacios", "Dos espacios")):
+            self.assertEqual(W.plain(raw), clean)
+        self.assertEqual(W.tidy({"a": ["Uno &amp; Dos", 1.23456789, "https://ejemplo.es/?a=1&amp=2"], "b": 123.456}), {"a": ["Uno & Dos", 1.234568, "https://ejemplo.es/?a=1&amp=2"], "b": 123.46})
 
     def test_only_firms_are_named_without_a_tax_id(self) -> None:
         con = duckdb.connect()

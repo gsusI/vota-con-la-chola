@@ -5,7 +5,7 @@ who lobbies, what the courts found or which duties public bodies skip. 1,150 thi
 74 % of the sitemap.
 
 **Where we are going:** one section of light, indexable pages built from official data, each figure with its source, its
-retrieval date and a downloadable table. **Where we are now:** the twelve sections below are built (`ui/site/radar/nav.json`
+retrieval date and a downloadable table. **Where we are now:** the sections below are built (`ui/site/radar/nav.json`
 switches them on). **What is next:** each note says what to refresh and when.
 
 | Slice | Pages | Question it answers |
@@ -14,6 +14,7 @@ switches them on). **What is next:** each note says what to refresh and when.
 | Contratos | `/contratos-publicos/…` | Who wins public contracts, with how much competition, and which bodies depart from what others buying the same do? |
 | Cárteles | `/contratos-publicos/carteles/…` | Which companies were fined for agreeing on public tenders, what did the courts say and what have they won since? |
 | Empresas vetadas | `/contratos-publicos/vetadas/…` | Which companies are banned from public contracts, where, why, and what do they win meanwhile? |
+| Préstamos para armamento | `/contratos-publicos/defensa/` | Which companies does the State lend to at 0 % to build weapons, when is it paid back and what is not published? |
 | Subvenciones | `/subvenciones/…` | Who receives public grants, could others apply, and how late does the public register know? |
 | Lobbies | `/lobbies/…` | Who meets whom, how often, and where is there no register at all? |
 | Corrupción | `/corrupcion/…` | What have the courts found, how long does it take, who was pardoned? |

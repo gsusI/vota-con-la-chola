@@ -49,6 +49,11 @@ figcaption{font-size:.82rem;color:var(--mute);line-height:1.5;margin-top:10px}fi
 .cols b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);z-index:1;padding:0 2px;background:rgba(255,255,255,.88);font:600 .8rem/1.3rem var(--sans);white-space:nowrap}
 .cols u{position:absolute;bottom:100%;left:50%;border-left:1px solid var(--mute)}.cols li:last-child b{left:auto;right:0;transform:none}.cols li:first-child b{left:0;transform:none}
 .cref{position:absolute;left:0;right:0;bottom:calc(1.4rem + (170px - 1.4rem)*var(--y));border-top:1.5px dashed var(--ink2)}.cref span{position:absolute;left:0;top:-1.45rem;transform:none;font-size:.76rem;color:var(--ink2);background:rgba(255,255,255,.85);padding:0 4px}.cref.r span{left:auto;right:0}
+.mir{margin:26px 0 14px}.mir ol{display:flex;height:330px;list-style:none;margin:0;padding:0 0 2.9rem}.mir li{flex:1;min-width:0;position:relative;height:100%;margin:0!important}
+.mir span{position:absolute;left:0;right:0;display:flex}.mir .u{top:0;height:var(--z);align-items:flex-end;border-bottom:1px solid var(--ink)}.mir .d{top:var(--z);bottom:0}
+.mir i{position:absolute;left:1px;right:1px;max-width:24px;margin:0 auto;border-radius:4px 4px 0 0}.mir .u i{bottom:0}.mir .d i{top:0;border-radius:0 0 4px 4px}
+.mir b{position:absolute;left:50%;transform:translateX(-50%);font:600 .8rem/1.3rem var(--sans);white-space:nowrap;background:rgba(255,255,255,.88);padding:0 2px}.mir .u b{bottom:100%}.mir .d b{top:100%}
+.mir em{position:absolute;top:calc(100% + 1.35rem);left:50%;transform:translateX(-50%);font:normal .74rem/1.5rem var(--sans);color:var(--mute);white-space:nowrap}
 .perfil .cols,.perfil .bars{max-width:var(--m);margin-left:auto;margin-right:auto}
 .chart{position:relative}.chart svg{width:100%;height:auto;display:block}.chart .p{display:none}
 .gr{stroke:var(--grid)}.tk{font-size:12px;fill:var(--mute)}.el,.pl{font-size:12.5px;fill:var(--ink)}.al{font-size:12.5px;fill:var(--ink2)}.hd{font-size:13.5px;font-weight:650;fill:var(--ink)}.rl{font-size:12px;fill:var(--ink2)}

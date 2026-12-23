@@ -113,7 +113,6 @@ STORY = {
     ],
 }
 BUSES = {"adjudicado": "2024-04-30", "eur": 635934905, "ofertas": 4, "url": "https://contractaciopublica.cat/ca/detall-publicacio/e695f0fc-9b0c-4aac-96aa-8e37722280cd/300160839"}
-JOINT = "%/300160839"           # published with the tax number of TUSGSAL, but won by a joint venture: not counted as hers
 # Yearly report of the independent supervisor (OIReScon, 2026, module VII) on the bans of the State register and the ones its board dealt
 # with: figures and words the pages use. The build stops if the report does not carry them.
 REPORT = {
@@ -394,10 +393,10 @@ def identify(rows: list[dict], names: Names, known: dict[str, str]) -> None:
 def awards(con, nif: str, since: str, until: str) -> list[dict]:
     """What a company won between two days: awards with a tender behind (without framework ceilings) and minor contracts."""
     cur = con.execute("""
-        select awarded, coalesce(bname, buyer) buyer, bnif, level, region, title, money eur, 'licitación' tipo, link, entry_id || '-' || result_n id from (select s.*, t.buyer from spend s join tenders t using (entry_id)) where wnif = ? and awarded between ? and ? and link not like ?
+        select awarded, coalesce(bname, buyer) buyer, bnif, level, region, title, money eur, 'licitación' tipo, link, entry_id || '-' || result_n id from (select s.*, t.buyer from spend s join tenders t using (entry_id)) where wnif = ? and awarded between ? and ?
         union all
         select awarded, coalesce(bname, buyer), bnif, level, region, title, amt, 'contrato menor', link, entry_id from mn where wnif = ? and amt <= lim and awarded between ? and ?
-        order by awarded, id""", [nif, since, until, JOINT, nif, since, until])
+        order by awarded, id""", [nif, since, until, nif, since, until])
     cols = [d[0] for d in cur.description]
     return [{c: (str(v) if c == "awarded" else float(v) if c == "eur" and v is not None else v) for c, v in zip(cols, r)} for r in cur.fetchall()]
 
@@ -414,7 +413,7 @@ def connect():
 
 def days(con, nif: str) -> list[int]:
     """Days with an award since the first one of the window, for the strip of each company."""
-    return [r[0] for r in con.execute("select distinct date_diff('day', ?::date, awarded) d from spend where wnif = ? and awarded between ? and current_date and link not like ? order by d", [FROM, nif, FROM, JOINT]).fetchall()]
+    return [r[0] for r in con.execute("select distinct date_diff('day', ?::date, awarded) d from spend where wnif = ? and awarded between ? and current_date order by d", [FROM, nif, FROM]).fetchall()]
 
 
 def total(rows: list[dict]) -> dict:

@@ -277,6 +277,7 @@ def hub(d: Data) -> Page:
         (f"/{BASE}sobrecostes/", "Sobrecostes", f"{num(n['over']['rises']['points'][49])} contratos de obra subieron justo hasta el 50 %, el tope legal. {num(n['over']['above'])} contratos costaron más del máximo anunciado."),
         ("/contratos-publicos/carteles/", "Cárteles", "Empresas multadas por pactar concursos públicos y los contratos que han ganado después."),
         ("/contratos-publicos/vetadas/", "Empresas vetadas", "Quién tiene prohibido contratar, con qué administración, por qué y hasta cuándo."),
+        ("/contratos-publicos/defensa/", "Préstamos para armamento", "Dinero prestado sin intereses a quien fabrica para Defensa: cuánto, a quién y cuándo se devuelve."),
         (f"/{BASE}organismos/", "Todos los organismos", f"{num(len(d.buyers))} compradores públicos, con lo que se sale de lo normal en cada uno."),
         (f"/{BASE}empresas/", "Empresas que más ganan", f"Las 100 primeras se llevan el {pct(100 * co['top100'] / co['eur'], 0)} del dinero."),
     ])
@@ -314,7 +315,7 @@ def limits(d: Data) -> list[str]:
     return ["Decimos que algo se sale de lo normal cuando se aleja mucho de lo que hacen quienes compran lo mismo. No prueba una ilegalidad: puede haber una sola empresa capaz de hacer el trabajo, una urgencia o un error al publicar.",
             "Cataluña, País Vasco, Andalucía, Madrid, Galicia, Navarra y La Rioja publican en plataformas propias. Sus licitaciones están aquí; sus contratos menores no, porque no los envían al archivo estatal.",
             f"Contamos lo que cada organismo publica. Quitamos {num(d.nat['coverage']['amounts_out'])} importes imposibles (cero, o muy por encima del máximo del propio contrato) de las sumas, no de los recuentos.",
-            "Los nombres de particulares que ganan contratos no se publican; solo se cuentan. Las uniones temporales de empresas (UTE) tienen NIF propio y no se suman a sus socias."]
+            "Los nombres de particulares que ganan contratos no se publican; solo se cuentan. Las uniones temporales de empresas (UTE) no se suman a sus socias, tampoco cuando el organismo publica la adjudicación con el NIF de una de ellas."]
 
 
 def src_list(d: Data) -> str:
@@ -460,7 +461,7 @@ def direct(d: Data) -> Page:
     tiles = [("Adjudicado sin publicidad", big_eur(di["eur"]), d.span), ("Del dinero total", pct(100 * di["eur"] / di["total_eur"], 1), f"{num(di['n'])} de {num(di['total'])} contratos"),
              ("Organismos fuera de lo normal", num(len(ex)), "lo usan mucho más que quienes compran lo mismo"), ("España y la UE en 2024", "8 % y 6 %", f"contratos sin convocatoria en España y en el país típico de la UE ([Comisión Europea]({SRC['ue']}))")]
     body = (stats(tiles) + f1 + f2 + section("Los mayores contratos sin anuncio previo", t, id="mayores") + section("Quién lo usa más de lo normal", prose("Comparado con el resto de España en el mismo tipo de contrato, sector y tamaño. Ordenados por importe."), t2, id="organismos")
-            + section("Cuándo es legal", prose(f"La ley lo permite en casos cerrados ([artículo 168]({SRC['lcsp']}#a1-80)): solo hay un proveedor posible, el concurso anterior quedó desierto, hay una urgencia que no se pudo prever o el contrato es secreto. Por eso el armamento y los medicamentos con patente encabezan la lista. Lo que conviene mirar es el motivo que da cada expediente."), id="ley"))
+            + section("Cuándo es legal", prose(f"La ley lo permite en casos cerrados ([artículo 168]({SRC['lcsp']}#a1-80)): solo hay un proveedor posible, el concurso anterior quedó desierto, hay una urgencia que no se pudo prever o el contrato es secreto. Por eso el armamento y los medicamentos con patente encabezan la lista. Lo que conviene mirar es el motivo que da cada expediente.", "Los mayores contratos de armamento llegan después de un [préstamo sin intereses del Estado](/contratos-publicos/defensa/) a la misma empresa."), id="ley"))
     return done(Page(path=f"{BASE}sin-publicidad/", title="Contratos sin publicidad: los mayores adjudicados sin concurso", h1=f"{big_eur(di['eur'])} adjudicados sin anunciarlo antes", crumb="Sin publicidad",
                      description=f"Los mayores contratos negociados sin publicidad de España {d.span}: qué se compró, a quién y por cuánto, con el enlace al expediente. Y qué organismos lo usan más de lo normal.",
                      dek="Es el «negociado sin publicidad»: la Administración elige a quién invita. Es legal en casos concretos y muchos tienen una razón clara.", body=body, **pub(d)))
@@ -529,7 +530,7 @@ def suppliers_index(d: Data) -> Page:
                 stacked([("Dinero adjudicado", parts)], ["Las 10 primeras", "De la 11 a la 100", "De la 101 a la 1.000", "Las demás"], ["#17365f", "#2a78d6", "#7fb0e6", "#c3cbd3"], lambda v: pct(v, 0)), dek=f"Adjudicaciones a empresas identificadas, {d.span}.", source=src(d, "placsp", "agregadas"),
                 table_html=table(["Grupo", ("Dinero", "n"), ("%", "n")], [["Las 10 primeras", big_eur(co["top10"]), pct(parts[0], 1)], ["De la 11 a la 100", big_eur(co["top100"] - co["top10"]), pct(parts[1], 1)], ["De la 101 a la 1.000", big_eur(co["top1000"] - co["top100"]), pct(parts[2], 1)], ["Las demás", big_eur(co["eur"] - co["top1000"]), pct(parts[3], 1)]], sort=False))
     body = (f1 + section(f"Las {num(len(ss))} empresas con ficha", prose("Pulsa en una columna para ordenar. El nombre lleva a su ficha, con sus mayores contratos y sus clientes públicos."), t, id="tabla")
-            + section("Cómo leerlo", kit.bullets(["Es lo adjudicado, no lo cobrado: un contrato de cinco años cuenta entero el año en que se gana.", "Cada empresa se cuenta por su NIF. Las filiales de un mismo grupo y las uniones temporales (UTE) van por separado.",
+            + section("Cómo leerlo", kit.bullets(["Es lo adjudicado, no lo cobrado: un contrato de cinco años cuenta entero el año en que se gana.", "Cada empresa se cuenta por su NIF. Las filiales de un mismo grupo van por separado. Lo que gana una unión temporal (UTE) no se suma a ninguna de sus socias.",
                                                   f"Un acuerdo marco es un techo de gasto, no una compra: no suma aquí. [Descarga la tabla completa](/datos/contratos/empresas.csv)."]), id="lectura"))
     top = ss[0]
     return done(Page(path=f"{BASE}empresas/", title="Empresas que más contratos públicos ganan en España", h1=f"Las 100 empresas que más contratos ganan se llevan el {pct(100 * co['top100'] / co['eur'], 0)} del dinero", crumb="Empresas",
@@ -620,6 +621,8 @@ def supplier(d: Data, s: dict, sector_name: dict) -> Page:
         facts.append(f"**Fue la única candidata mucho más de lo normal**: en {num(s['single_n'])} de {num(s['single_base'])} lotes. Vendiendo lo mismo, lo esperable serían {num(s['single_exp'])}.")
     if s["direct_n"]:
         facts.append(f"**{num(s['direct_n'])} {'contrato' if s['direct_n'] == 1 else 'contratos'} sin anuncio previo**, por {big_eur(s['direct_eur'])}" + (f": el {pct(100 * s['direct_eur'] / s['eur'], 0)} de lo que ganó." if s["eur"] and s["direct_eur"] else "."))
+    if s["shared_n"]:
+        facts.append(f"**{num(s['shared_n'])} {'contrato' if s['shared_n'] == 1 else 'contratos'} en unión temporal con otras empresas**, por {big_eur(s['shared_eur'])} para la unión entera. El organismo {'lo publicó' if s['shared_n'] == 1 else 'los publicó'} con el NIF de esta empresa. No {'suma' if s['shared_n'] == 1 else 'suman'} en su cifra: no se publica qué parte le toca.")
     if s["pairs_n"]:
         facts.append(f"**{num(s['pairs_n'])} {'vez' if s['pairs_n'] == 1 else 'veces'}** recibió en un mismo año tres o más contratos menores al límite del mismo organismo.")
     if s["over_n"]:
@@ -640,7 +643,7 @@ def supplier(d: Data, s: dict, sector_name: dict) -> Page:
         body.append(section("Contratos que pasaron del máximo anunciado", table(["Contrato", "Organismo", ("Máximo anunciado", "n"), ("Precio final", "n"), ("De más", "n")], rows, raw=(0, 1)), id="sobrecostes"))
     if len(s["years"]) > 1:
         body.append(section("Cuánto gana cada año", columns([(str(y), e) for y, n, e in s["years"]], big_eur), f'<p class="note">Según la fecha de adjudicación, sin IVA. {d.last[:4]} llega hasta {fecha(d.last[:7])}.</p>', id="anos"))
-    body.append(section("De dónde salen los datos", prose(src(d, "placsp", "agregadas", "menores") + f" [Descarga la tabla](/datos/contratos/empresas.csv). NIF {s['nif']}. Es lo adjudicado sin IVA, no lo cobrado; las uniones temporales (UTE) en las que participa van con su propio NIF y no suman aquí. [Todas las empresas](/{BASE}empresas/)."), id="fuentes"))
+    body.append(section("De dónde salen los datos", prose(src(d, "placsp", "agregadas", "menores") + f" [Descarga la tabla](/datos/contratos/empresas.csv). NIF {s['nif']}. Es lo adjudicado sin IVA, no lo cobrado; lo que ganan las uniones temporales (UTE) en las que participa va aparte y no suma aquí. [Todas las empresas](/{BASE}empresas/)."), id="fuentes"))
     short = s["short"] + (f" ({s['nif']})" if twin else "")
     title = f"{name}: contratos públicos ganados" if len(name) <= 48 and not twin else f"{short}: contratos"
     desc = f"{short} ganó {big_eur(s['eur'])} en {num(s['lots'])} contratos públicos de {num(s['buyers'])} organismos" + (f"; en el {pct(single, 0)} fue la única candidata" if s["single_base"] >= 10 else "") + ". Quién la contrata y sus mayores contratos."

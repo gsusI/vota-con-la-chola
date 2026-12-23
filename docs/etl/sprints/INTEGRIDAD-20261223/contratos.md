@@ -90,6 +90,11 @@ EU Single Market Scoreboard 2024: 33 % in Spain, 28 % in the median country.
   Centralización de la Contratación (S2801213F) puts out, under its own name, contracts another body had already awarded
   against its framework agreements: same company, same day, same cent. The copy is dropped and the body that buys keeps the
   contract (`contracts_build.republished`): 853 awards and 287.9 M EUR in 2024-2026. What only the office publishes stays.
+- **A joint venture published with the tax number of one partner.** 1,076 awards and 5.9 bn EUR in 2024-2026: the platform
+  gives the number of a partner while the name is that of the venture (`contracts_publish.VENTURES`), or an official list
+  says so (`OFFICIAL`). The money goes to nobody, because the share of each partner is not published; the page of the
+  company says how many there are and for how much. Until 2026-12-23 they were added to that partner: Airbus Defence and
+  Space goes from 3,834 to 1,233 M EUR, Acciona Construcción from 671 to 257, Telefónica Soluciones from 2,054 to 1,857.
 - **Winners with the buyer's own tax number.** 62 awards and 852 minor contracts name the body itself as the winner, a slip
   when filling in the form. The award counts for the buyer and nobody is credited: one public company looked like a
   supplier with 148 M EUR in contracts from itself.
@@ -98,6 +103,8 @@ EU Single Market Scoreboard 2024: 33 % in Spain, 28 % in the median country.
 - **Rises.** A final price over ten times the announced ceiling is taken as a typing error (5 files). Of the 5,160 contracts
   over their ceiling, 580 end at exactly one and a half, two or more times the award: extensions the body left out of the
   estimate. An award under 5 % of the estimate is a price per unit and gets no percentage.
+- **Codes of a web page inside titles** (`&nbsp;`, or half of one where the title was cut) go out; names that end in `&E` or
+  `&T` stay whole (`contracts_publish.plain`).
 - **People inside company names.** Some bodies write who signs, a tax id or an email in the name of the firm: they are cut
   out, a person in a joint venture becomes «un particular», and a test looks for ids and emails in every published file.
 - **Share at the limit over contracts of 5,000 EUR or more.** Below that sum the law lets a body leave out what it pays from

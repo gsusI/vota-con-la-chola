@@ -82,6 +82,26 @@ def redact(con: duckdb.DuckDBPyConnection, table: str) -> int:
     return len(fixed)
 
 
+FORM = r"(?:S ?A ?U|S ?L ?U|S ?A|S ?L|S COOP|SOCIEDAD ANONIMA|SOCIEDAD LIMITADA)"
+FOREIGN = r"(?:LDA|LTDA|LTD|GMBH|SARL|S ?R ?L|S ?P ?A|INC)"      # partners from abroad in the name of a joint venture
+JOINT = re.compile(r"\bU ?T ?E\b|UNION TEMPORAL|UNIO TEMPORAL|AGRUPACION TEMPORAL")
+
+
+def norm(s: str | None) -> str:
+    """Capitals, no accents, no punctuation: the shape in which names of winners are compared."""
+    s = "".join(c for c in unicodedata.normalize("NFD", (s or "").upper()) if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^A-Z0-9&+]+", " ", s).strip()
+
+
+def joint(name: str | None) -> bool:
+    """True when a winner is several companies: a UTE, or two names with their legal form in one field."""
+    if JOINT.search(norm(name)):
+        return True
+    n = norm(re.sub(r"\(.*?\)", " ", name or ""))
+    n = re.sub(r"SOCIEDAD (ANONIMA|LIMITADA)( UNIPERSONAL)?|UNIPERSONAL|SOCIEDAD LABORAL", " SA ", n)
+    return len(re.findall(rf"\w{{3,}} (?:{FORM}|{FOREIGN})(?= |$)", n)) > 1
+
+
 def slug(text: str, size: int = 70) -> str:
     text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", text).strip("-")[:size].strip("-")

@@ -372,6 +372,21 @@ def columns(points: list[tuple[str, float | None]], fmt=num, *, ref: tuple[str, 
     return f'<div class="cols" role="img" aria-label="{esc(label)}"><ol>{"".join(cols)}</ol>{r}</div>'
 
 
+def mirror(points: list[tuple[str, float, float]], up: str, down: str, fmt=num, *, colors: tuple[str, str] = SERIES[:2], every: int = 1) -> str:
+    """Two amounts of opposite sense per period, on one scale: `up` grows from the line and `down` hangs from it. points: (label, up, down).
+    The highest of each side carries its value; the rest is in the tooltip."""
+    tops = max(p[1] for p in points), max(p[2] for p in points)
+    whole = sum(tops) or 1
+    peak = [next(i for i, p in enumerate(points) if p[k + 1] == tops[k]) for k in (0, 1)]
+    out = []
+    for i, (lab, a, b) in enumerate(points):
+        half = lambda k, v: f'<i style="height:{100 * v / tops[k]:.2f}%;background:{colors[k]}">{f"<b>{esc(fmt(v))}</b>" if i == peak[k] else ""}</i>' if v else ""  # noqa: B023, E731
+        tip = f"{lab}: {up.lower()}, {fmt(a)}; {down.lower()}, {fmt(b)}"
+        out.append(f'<li data-tip="{esc(tip)}"><span class="u">{half(0, a)}</span><span class="d">{half(1, b)}</span>{f"<em>{esc(lab)}</em>" if i % every == 0 else ""}</li>')
+    label = "; ".join(f"{lab}: {up.lower()} {fmt(a)}, {down.lower()} {fmt(b)}" for lab, a, b in points)
+    return legend(list(zip((up, down), colors))) + f'<div class="mir" role="img" aria-label="{esc(label)}" style="--z:{100 * tops[0] / whole:.2f}%"><ol>{"".join(out)}</ol></div>'
+
+
 def nice_ticks(lo: float, hi: float, n: int = 5) -> list[float]:
     span = hi - lo or 1
     raw = span / n

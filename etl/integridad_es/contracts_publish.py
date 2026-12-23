@@ -10,6 +10,8 @@ from __future__ import annotations
 import argparse
 import calendar
 import csv
+import html
+import html.entities
 import json
 import math
 import re
@@ -66,10 +68,21 @@ def r2(v, nd=2):
     return None if v is None else round(round(float(v), nd + 2), nd)
 
 
+def plain(text: str) -> str:
+    """A title as it reads: some platforms send the codes of a web page inside it ('Metro de Madrid&nbsp;'). A cut may leave half a code."""
+    text = re.sub(r"&(#\d+|#x[0-9a-fA-F]+|[a-zA-Z]{2,8});", lambda m: html.unescape(m[0]), text)
+    half = re.search(r"&(#\w{0,6}|[a-z]{2,8}|)$", text)                        # '&nb' is half a code; the end of 'EM&E' or 'AT&T' is a name
+    if half and (not half[1] or half[1][0] == "#" or any(code.startswith(half[1]) for code in html.entities.html5)):
+        text = text[:half.start()]
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def tidy(v, nd: int = 6):
     """Rounds every float: cents for money, `nd` decimals for shares. Sums made in parallel differ in the last digits."""
     if isinstance(v, (float, Decimal)):
         return round(float(v), nd if abs(v) < 100 else 2)
+    if isinstance(v, str):
+        return plain(v) if "&" in v and not v.startswith("http") else v
     if isinstance(v, dict):
         return {k: tidy(x, nd) for k, x in v.items()}
     return [tidy(x, nd) for x in v] if isinstance(v, (list, tuple)) else v
@@ -103,18 +116,42 @@ class Out:
         print(f"contracts_publish: {name}: {path.stat().st_size / 1e6:.2f} MB")
 
 
+# Joint ventures without a word for it in their name, checked in the file of the award.
+VENTURES = {("TUSGSAL DIREXIS", "A58011339")}     # contractaciopublica.cat .../300160839: night and day buses of the north of Barcelona
+# The name most bodies write for these tax ids is that of a subsidiary.
+OFFICIAL = {"A48010615": "Iberdrola, S.A.", "A78374725": "Repsol, S.A."}
+
+
+def shared(winner: str | None, own: str) -> bool:
+    """An award to several companies published with the tax id of one of them, whose usual name is `own`.
+
+    'UTE Acciona-Dragados-Rover' always is; two names with their legal form only if the second one is another company:
+    'Ingeus SL Ingeus SL' and 'AXA Seguros Generales SA de Seguros y Reaseguros SA' are one."""
+    if not B.joint(winner) or B.joint(own):
+        return False
+    mine, words = set(B.norm(own).split()), B.norm(re.sub(r"\(.*?\)", " ", winner)).split()
+    return bool(B.JOINT.search(B.norm(winner))) or any(len(w) > 3 and w not in mine for w in words)
+
+
 def views(con) -> None:
     """Working views shared by the national, buyer and supplier tables. Companies carry their readable name everywhere.
 
     Money and expected shares are decimals: their sums are exact, so the same archives always give the same files."""
-    named = pandas.DataFrame([(k, company(n)) for k, n in con.execute("select nif, name from suppliers").fetchall()], columns=["nif", "name"]).astype("string")
-    con.register("named_df", named)
-    con.execute("create or replace temp table named as select * from named_df")
-    con.unregister("named_df")
+    def keep(table: str, rows: list[tuple], cols: list[str]) -> None:
+        con.register("rows_df", pandas.DataFrame(rows, columns=cols).astype("string"))
+        con.execute(f"create or replace temp table {table} as select * from rows_df")
+        con.unregister("rows_df")
+
+    keep("named", [(k, OFFICIAL.get(k) or company(n)) for k, n in con.execute("select nif, name from suppliers").fetchall()], ["nif", "name"])
+    # A joint venture has a tax id of its own. Published with the one of a member, the whole award would count as hers: it goes without
+    # a company, and `mate` keeps the tax id it came with.
+    pairs = con.execute("select distinct l.winner, l.wnif, s.name from lots l join named s on s.nif = l.wnif where l.wnif not like 'U%' and l.winner is not null").fetchall()
+    keep("venture", sorted({(w, k) for w, k, own in pairs if (w, k) in VENTURES or shared(w, own)}), ["winner", "nif"])
     con.execute(f"""create or replace temp view aw as
-      select l.* replace (l.money::decimal(18, 2) as money), t.title, t.called, t.deadline, t.folder_id, b.name bname, b.level, b.region, b.slug bslug, s.name sname
-      from lots l join tenders t using (entry_id) left join buyers b on b.nif = l.bnif left join named s on s.nif = l.wnif
+      select l.* replace (l.money::decimal(18, 2) as money, case when v.nif is null then l.wnif end as wnif), v.nif mate, t.title, t.called, t.deadline, t.folder_id, b.name bname, b.level, b.region, b.slug bslug, s.name sname
+      from lots l join tenders t using (entry_id) left join buyers b on b.nif = l.bnif left join venture v on v.nif = l.wnif and v.winner = l.winner left join named s on s.nif = l.wnif and v.nif is null
       where l.y between {YEARS[0]} and {YEARS[-1]}""")
+    con.execute("create or replace temp view alone as select * from scored s anti join venture v on v.nif = s.wnif and v.winner = s.winner")
     # Direct award: negotiated without a call for tenders. Framework set-ups (sys 1, 2) are ceilings, not purchases: out of money.
     con.execute("create or replace temp view spend as select * from aw where sys not in ('1','2')")
     # How many of its contracts would be negotiated without a call if each buyer did as the country does with the same purchases.
@@ -226,7 +263,7 @@ def overruns(o: Out) -> list[dict]:
     A final price over ten times the announced ceiling is taken as a typing error (a row with tecleo=True, never published)."""
     rows = o.rows("""with a as (select entry_id, count(*) lots, max(amt) aw, any_value(winner) w, any_value(wnif) wnif, min(awarded) d, any_value(offers) offers from lots group by 1)
       select t.entry_id, t.bnif, b.name organismo, b.slug bslug, b.level, t.title titulo, t.link enlace, t.est, t.mods, t.kind, t.sys, t.urgency, a.aw, a.wnif, s.name empresa, a.w, a.d, a.offers
-      from tenders t join a using (entry_id) join buyers b on b.nif = t.bnif left join named s on s.nif = a.wnif
+      from tenders t join a using (entry_id) join buyers b on b.nif = t.bnif left join venture v on v.nif = a.wnif and v.winner = a.w left join named s on s.nif = a.wnif and v.nif is null
       where t.n_mods > 0 and t.est > 0 and a.lots = 1 and a.aw > 0 and t.fam = 'main' and t.sys not in ('1','2') and not regexp_matches(lower(t.title), 'acuerdo marco|\\bam\\b')""")
     out = []
     for r in rows:
@@ -237,7 +274,7 @@ def overruns(o: Out) -> list[dict]:
         final = max(finals)
         if abs(final - r["aw"] - sum(deltas)) > 0.02 * final or r["aw"] > 1.02 * r["est"] or final < r["aw"]:
             continue  # the three amounts must agree with each other
-        ute = bool(re.search(r"\b(UTE|U\.T\.E)|UNI[OÓ]N TEMPORAL", r["w"] or "", re.I))
+        ute = B.joint(r["w"])
         out.append({"organismo": r["organismo"], "bslug": r["bslug"], "bnif": r["bnif"], "nivel": r["level"], "titulo": r["titulo"], "tipo": B.KINDS.get(r["kind"], "otros"), "empresa": r["empresa"] or (company(r["w"]) if ute else None),
                     "wnif": r["wnif"] if r["empresa"] else None, "adjudicado": str(r["d"]), "ofertas": r["offers"], "importe": r["aw"], "valor_estimado": r["est"], "final": final, "cambios": len(deltas),
                     "sube_pct": final / r["aw"] - 1 if r["aw"] >= 0.05 * r["est"] else None,  # below that the award is a price per unit
@@ -331,13 +368,15 @@ def supplier_table(o: Out) -> list[dict]:
     for r in o.rows("""select wnif, any_value(sname) as name, count(*) lots, sum(money) eur, count(distinct coalesce(bnif, entry_id)) buyers, count(*) filter(where proc = '3') direct_n, sum(money) filter(where proc = '3') direct_eur
                        from spend where sname is not null group by 1"""):
         out[r["wnif"]] = r
-    for r in o.rows("select wnif, count(*) single_base, sum(single) single_n, sum(expected::decimal(9, 6)) single_exp from scored where wnif is not null group by 1"):
+    for r in o.rows("select wnif, count(*) single_base, sum(single) single_n, sum(expected::decimal(9, 6)) single_exp from alone where wnif is not null group by 1"):
         if r["wnif"] in out:
             out[r["wnif"]].update({k: r[k] for k in ("single_base", "single_n", "single_exp")})
+    for r in o.rows("select mate wnif, count(*) shared_n, sum(money) shared_eur from spend where mate is not null group by 1"):
+        out.setdefault(r["wnif"], {"wnif": r["wnif"], "name": o.rows("select name from named where nif = ?", r["wnif"])[0]["name"], "lots": 0, "eur": 0, "buyers": 0, "direct_n": 0, "direct_eur": 0}).update({k: r[k] for k in ("shared_n", "shared_eur")})
     for r in o.rows("select wnif, any_value(sname) as name, count(*) minors, sum(amt) minors_eur, count(*) filter(where near) near_n, count(distinct bnif) minor_buyers from mn where sname is not null and y between 2023 and 2026 and amt <= lim group by 1"):
         out.setdefault(r["wnif"], {"wnif": r["wnif"], "name": r["name"], "lots": 0, "eur": 0, "buyers": 0, "direct_n": 0, "direct_eur": 0}).update({k: r[k] for k in ("minors", "minors_eur", "near_n", "minor_buyers")})
     for r in out.values():
-        for k in ("eur", "direct_eur", "single_base", "single_n", "single_exp", "minors", "minors_eur", "near_n", "minor_buyers"):
+        for k in ("eur", "direct_eur", "single_base", "single_n", "single_exp", "minors", "minors_eur", "near_n", "minor_buyers", "shared_n", "shared_eur"):
             r[k] = r.get(k) or 0
     kept = B.addresses("empresa")
     seen = set(kept.values())
@@ -370,7 +409,7 @@ PERSON = re.compile(r"(?i)\b(don|doña|dña\.?|dª\.?|d\.)\s+(?!benito\b)([a-zá
 
 def company(name: str) -> str:
     """The name of a firm in one readable spelling, without the people or tax ids that some bodies write next to it."""
-    clean = spelling(IDS.sub("", SIGNS.sub("", name)))
+    clean = spelling(IDS.sub("", SIGNS.sub("", html.unescape(name).replace("&' || '", "&"))))       # the escape of a database left inside the name
     return PERSON.sub("un particular", clean) if re.search(r"(?i)\bute\b|uni[oó]n temporal", clean) else clean
 
 
@@ -477,8 +516,9 @@ def details(o: Out, buyers: list[dict], suppliers: list[dict], pairs: list[dict]
     def weight(b):
         return b["lots"] + b["minors"] / 25 + (b["eur"] or 0) / 2e6 + 3 * len(pair_b.get(b["nif"], ()))
     chosen_b = choose((b for b in buyers if b["lots"] >= 25 or b["minors"] >= 150), "nif", weight, BUYER_PAGES, B.addresses("organismo"))
-    chosen_s = choose((s for s in suppliers if s["lots"] >= 10 or (s["eur"] or 0) >= 5e6 or len(pair_s.get(s["wnif"], ())) >= 2), "wnif",
-                      lambda s: s["lots"] + (s["eur"] or 0) / 4e5 + s["minors"] / 25 + 3 * len(pair_s.get(s["wnif"], ())), SUPPLIER_PAGES, B.addresses("empresa"))
+    # What it won with others, published with its tax id, counts to have a page, never in its figures.
+    chosen_s = choose((s for s in suppliers if s["lots"] + s["shared_n"] >= 10 or (s["eur"] or 0) + s["shared_eur"] >= 5e6 or len(pair_s.get(s["wnif"], ())) >= 2), "wnif",
+                      lambda s: s["lots"] + s["shared_n"] + ((s["eur"] or 0) + s["shared_eur"]) / 4e5 + s["minors"] / 25 + 3 * len(pair_s.get(s["wnif"], ())), SUPPLIER_PAGES, B.addresses("empresa"))
     in_b, in_s = {b["nif"] for b in chosen_b}, {s["wnif"] for s in chosen_s}
 
     pages_b = []
@@ -495,7 +535,7 @@ def details(o: Out, buyers: list[dict], suppliers: list[dict], pairs: list[dict]
     pages_s = []
     for s in chosen_s:
         k = s["wnif"]
-        pages_s.append({"nif": k, "name": s["name"], "slug": s["slug"], **{c: r2(s[c], 1) for c in ("lots", "eur", "buyers", "direct_n", "direct_eur", "single_base", "single_n", "minors", "minors_eur", "near_n", "minor_buyers")},
+        pages_s.append({"nif": k, "name": s["name"], "slug": s["slug"], **{c: r2(s[c], 1) for c in ("lots", "eur", "buyers", "direct_n", "direct_eur", "single_base", "single_n", "minors", "minors_eur", "near_n", "minor_buyers", "shared_n", "shared_eur")},
                         "single_exp": r2(s["single_exp"], 2), "years": [[r["y"], r["n"], r2(r["eur"], 0)] for r in by_year_s.get(k, [])],
                         "top": [[r["bnif"] or None, bname.get(r["bnif"], (B.tidy(r["bname"] or ""),))[0], r["n"], r2(r["eur"], 0)] for r in top_b.get(k, [])],
                         "big": [{**r, "bn": None if r["b"] else B.tidy(r["bn"] or ""), "e": r2(r["e"], 0), "d": str(r["d"])} for r in big_s.get(k, [])],
@@ -560,7 +600,7 @@ def main() -> None:
                               "menores_publicados_tarde": b["late_share"]} for b in sorted(buyers, key=lambda b: (-(b["lots"] + b["minors"]), b["nif"])) if b["lots"] >= 5 or b["minors"] >= 20])
     o.csv("empresas.csv", [{"nif": s["wnif"], "empresa": s["name"], "adjudicaciones": s["lots"], "importe_eur": s["eur"], "organismos": s["buyers"], "lotes_con_concurrencia_posible": s["single_base"], "lotes_un_solo_licitador": s["single_n"],
                             "un_solo_licitador_esperados": s["single_exp"], "negociado_sin_publicidad": s["direct_n"], "negociado_sin_publicidad_eur": s["direct_eur"], "contratos_menores": s["minors"], "contratos_menores_eur": s["minors_eur"],
-                            "menores_al_limite": s["near_n"]} for s in sorted(suppliers, key=lambda s: (-round(s["eur"] + s["minors_eur"], 2), s["wnif"])) if s["lots"] >= 2 or s["minors"] >= 5])
+                            "menores_al_limite": s["near_n"], "adjudicaciones_en_ute": s["shared_n"], "importe_ute_eur": s["shared_eur"]} for s in sorted(suppliers, key=lambda s: (-round(s["eur"] + s["minors_eur"], 2), s["wnif"])) if s["lots"] >= 2 or s["minors"] >= 5])
     o.csv("menores-repetidos.csv", open_rows(pairs, "bnif organismo organo wnif empresa ejercicio tipo limite contratos al_limite importe importe_al_limite fechas"))
     o.csv("menores-mismo-dia.csv", [{**r, "enlace": p["detalle"][0]["l"]} for r, p in zip(open_rows(days, "bnif organismo organo wnif empresa fecha tipo limite contratos al_limite importe"), days)])
     o.csv("sobrecostes.csv", open_rows([x | {"titulo": cut(x["titulo"], 120)} for x in over], "bnif organismo nivel titulo tipo empresa wnif adjudicado ofertas importe valor_estimado final cambios sube_pct sobre_estimado enlace"))

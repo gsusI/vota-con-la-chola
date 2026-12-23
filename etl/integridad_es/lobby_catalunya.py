@@ -153,25 +153,31 @@ NOT_SPENDING = ("Administratiu especial",)   # the company pays: 428 million of 
 TYPOS = {("SA-2023-39", "21"): "670 millones por un lote de medicamentos; el siguiente lote del mismo concurso es de 12"}
 
 
-def money() -> tuple[dict[str, dict], dict, dict]:
-    """tax number -> {year: {sub, loan, con}} in euros for WINDOW, plus what was left out."""
-    import duckdb   # here, so that the rest of the module can be tested without it
-    db = duckdb.connect()
+def awards(db, years: tuple[str, ...] = WINDOW) -> None:
+    """Contracts of the Generalitat and its bodies in the DuckDB session `db`: table `k` as published, `ok` without what is not a purchase,
+    and `one` with each award once (file, tax number, year, euros, whether it comes from the yearly list of small contracts, day, department)."""
     db.execute(f"""create table k as select *, try_cast(import_adjudicacio_sense as double) as eur, substr(data_adjudicacio_contracte, 1, 4) as y,
                    regexp_replace(upper(identificacio_adjudicatari), '[^A-Z0-9]', '', 'g') as nif, es_agregada = 'SÍ' as agg
                    from read_csv('{RAW}/gencat_contratos.csv.gz', all_varchar=true, header=true, quote='"', escape='"')
-                   where substr(data_adjudicacio_contracte, 1, 4) in {WINDOW}""")
-    q = lambda s: db.execute(s).fetchall()  # noqa: E731
+                   where substr(data_adjudicacio_contracte, 1, 4) in {years}""")
     typos = ", ".join(f"('{a}', '{b}')" for a, b in TYPOS)
     db.execute(f"""create table ok as select * from k where eur > 0 and fase_publicacio <> 'Anul·lació' and coalesce(resultat, '') not in ('Desistiment', 'Desert', 'Renúncia')
                    and coalesce(racionalitzacio_contractacio, '') not in ('Acord Marc', 'Sistema Dinàmic d''adquisició') and tipus_contracte not in {NOT_SPENDING + ('',)}
                    and (codi_expedient, coalesce(numero_lot, '')) not in ({typos}) and regexp_matches(nif, '^[A-HJNP-W][0-9]{{7}}[0-9A-J]$')""")
     # One tender shows up again when it changes phase, or inside the yearly list of small contracts: count it once.
     db.execute("""create table one as
-        with solo as (select codi_expedient e, coalesce(numero_lot, '') l, nif, y, eur from ok where not agg group by all),
-             list as (select codi_expedient e, coalesce(numero_lot, '') l, nif, y, eur, data_adjudicacio_contracte d from ok where agg group by all)
-        select e, nif, y, eur, false as agg from solo
-        union all select e, nif, y, eur, true from list where (e, nif, eur) not in (select e, nif, eur from solo)""")
+        with solo as (select codi_expedient e, coalesce(numero_lot, '') l, nif, y, eur, min(substr(data_adjudicacio_contracte, 1, 10)) d, coalesce(min(nom_departament_ens), '') dep from ok where not agg group by 1, 2, 3, 4, 5),
+             list as (select codi_expedient e, coalesce(numero_lot, '') l, nif, y, eur, data_adjudicacio_contracte d, coalesce(min(nom_departament_ens), '') dep from ok where agg group by 1, 2, 3, 4, 5, 6)
+        select e, nif, y, eur, false as agg, d, dep from solo
+        union all select e, nif, y, eur, true, substr(d, 1, 10), dep from list where (e, nif, eur) not in (select e, nif, eur from solo)""")
+
+
+def money() -> tuple[dict[str, dict], dict, dict]:
+    """tax number -> {year: {sub, loan, con}} in euros for WINDOW, plus what was left out."""
+    import duckdb   # here, so that the rest of the module can be tested without it
+    db = duckdb.connect()
+    q = lambda s: db.execute(s).fetchall()  # noqa: E731
+    awards(db)
     out: dict[str, dict] = defaultdict(lambda: {y: {"sub": 0.0, "loan": 0.0, "con": 0.0} for y in WINDOW})
     exact = "sum(cast(eur as decimal(24, 6)))"       # adding decimals gives the same euros whatever the order of the rows
     for nif, y, e in q(f"select nif, y, {exact} from one group by all"):

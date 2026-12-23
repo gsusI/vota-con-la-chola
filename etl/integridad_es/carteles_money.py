@@ -16,13 +16,13 @@ from __future__ import annotations
 
 import json
 import re
-import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
 import duckdb
 
 from etl.integridad_es import carteles_catalog as cat, carteles_fines as fines
+from etl.integridad_es.contracts_build import FORM, joint, norm
 from etl.integridad_es.contracts_publish import YEARS
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,9 +38,6 @@ def standing(row: dict) -> bool:
     return row["status"] in STANDS and row["today"] != 0
 
 
-FORM = r"(?:S ?A ?U|S ?L ?U|S ?A|S ?L|S COOP|SOCIEDAD ANONIMA|SOCIEDAD LIMITADA)"
-FOREIGN = r"(?:LDA|LTDA|LTD|GMBH|SARL|S ?R ?L|S ?P ?A|INC)"      # partners from abroad in the name of a joint venture
-JOINT = re.compile(r"\bU ?T ?E\b|UNION TEMPORAL|UNIO TEMPORAL|AGRUPACION TEMPORAL")
 # How the name of a joint venture has to state each member. Short names only when no other company uses them.
 MEMBER = {
     "A81638108": r"\bACCIONA CONSTRUCCION\b", "A15139314": r"\bDRAGADOS\b", "A28854727": r"\bFCC CONSTRUCCION\b", "A28019206": r"\bFERROVIAL CONSTRUCCION\b",
@@ -56,23 +53,9 @@ MEMBER = {
 }
 
 
-def norm(s: str | None) -> str:
-    s = "".join(c for c in unicodedata.normalize("NFD", (s or "").upper()) if unicodedata.category(c) != "Mn")
-    return re.sub(r"[^A-Z0-9&+]+", " ", s).strip()
-
-
 def bare(name: str) -> str:
     """'Pavasal Empresa Constructora, S.A.' -> 'PAVASAL EMPRESA CONSTRUCTORA'."""
     return re.sub(rf"\s+{FORM}( UNIPERSONAL)?$", "", norm(re.sub(r"\(.*?\)", " ", name))).strip()
-
-
-def joint(name: str) -> bool:
-    """True when a winner is several companies: a UTE, or two names with their legal form in one field."""
-    if JOINT.search(norm(name)):
-        return True
-    n = norm(re.sub(r"\(.*?\)", " ", name or ""))
-    n = re.sub(r"SOCIEDAD (ANONIMA|LIMITADA)( UNIPERSONAL)?|UNIPERSONAL|SOCIEDAD LABORAL", " SA ", n)
-    return len(re.findall(rf"\w{{3,}} (?:{FORM}|{FOREIGN})(?= |$)", n)) > 1
 
 
 def members(nifs: dict[str, str]) -> dict[str, re.Pattern]:

@@ -13,7 +13,7 @@ import re
 import kit
 from kit import Page, esc, link, num
 
-ORDER = ("contratos", "corrupcion", "subvenciones", "sueldos", "lobbies", "puertas", "partidos", "municipios", "carteles", "doble_vara", "deberes", "vetos")
+ORDER = ("contratos", "corrupcion", "subvenciones", "sueldos", "lobbies", "puertas", "partidos", "municipios", "carteles", "doble_vara", "deberes", "defensa", "vetos")
 # What each live section adds to the page's promise: the words for the title and for the opening sentence.
 TOPICS = {"corrupcion": ("corrupción", "sentencias por corrupción"), "contratos": ("contratos", "contratos públicos"), "subvenciones": ("subvenciones", "subvenciones"), "lobbies": ("lobbies", "lobbies"),
           "sueldos": ("sueldos", "sueldos de los políticos"), "puertas": ("puertas giratorias", "puertas giratorias"), "partidos": ("partidos", "dinero de los partidos"),

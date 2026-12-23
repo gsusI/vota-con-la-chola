@@ -10,10 +10,14 @@ registry keeps the tax number of the Spanish ones and the company that consolida
 published three times a day. The large one (3.5 million companies, 500 MB) is read once and not kept: only the Spanish
 companies and the ones that own them stay on disk, with the sha256 of the whole file in the manifest.
 
+Two groups publish the list of companies they control in a document of their own (Vinci and Ferrovial), and the State holding (SEPI)
+publishes its stakes in companies it does not control: those three documents are kept as they are.
+
 Files, out of git, in etl/data/raw/integridad/empresas/:
   relaciones.csv.zip   as published: who consolidates whom
   espanolas.csv.gz     lei, nif, name, status and legal form of every company with a Spanish address or tax number
   matrices.csv.gz      lei, name and country of the owners of those
+  listas/              vinci-sociedades.pdf, ferrovial-cuentas.pdf, sepi.html and their manifest.json
 """
 from __future__ import annotations
 
@@ -40,6 +44,11 @@ LATEST = "https://goldencopy.gleif.org/api/v2/golden-copies/publishes/latest"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; open-data-research)", "Accept-Encoding": "identity"}
 NIF = re.compile(r"^(?:ES)?([A-HJNP-W]\d{7}[0-9A-J])$")
 DIRECT, ULTIMATE = "IS_DIRECTLY_CONSOLIDATED_BY", "IS_ULTIMATELY_CONSOLIDATED_BY"
+DOCS = {
+    "vinci-sociedades.pdf": "https://www.vinci.com/sites/default/files/medias/file/2026/06/vinci-full-list-controlled-companies-2026-en.pdf",
+    "ferrovial-cuentas.pdf": "https://static-iai.ferrovial.com/wp-content/uploads/sites/14/2026/05/14093919/estados-financieros-consolidados.pdf",
+    "sepi.html": "https://www.sepi.es/es/sectores/empresas?title=All&tid=All&field_participacion_target_id=21",
+}
 FIELDS = ("lei", "nif", "nombre", "pais", "estado", "registro", "matriz_directa", "matriz_ultima")
 
 
@@ -146,9 +155,26 @@ def fetch() -> None:
     print(json.dumps({k: v.get("records") for k, v in manifest["files"].items()}))
 
 
+def documents(refresh: bool) -> None:
+    """The three documents of DOCS, as published."""
+    folder = RAW / "listas"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / "manifest.json"
+    man = json.loads(path.read_text()) if path.exists() else {}
+    for name, url in DOCS.items():
+        if name in man and not refresh:
+            continue
+        r = requests.get(url, headers=HEADERS, timeout=180)
+        r.raise_for_status()
+        (folder / name).write_bytes(r.content)
+        man[name] = {"url": url, "retrieved": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), "sha256": hashlib.sha256(r.content).hexdigest(), "bytes": len(r.content)}
+        path.write_text(json.dumps(man, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
+        print(name, len(r.content), flush=True)
+
+
 def check() -> int:
-    manifest = json.loads((RAW / "manifest.json").read_text())
-    bad = [k for k, v in manifest["files"].items() if hashlib.sha256((RAW / k).read_bytes()).hexdigest() != v["sha256"]]
+    manifest, docs = json.loads((RAW / "manifest.json").read_text())["files"], json.loads((RAW / "listas/manifest.json").read_text())
+    bad = [k for k, v in {**manifest, **{f"listas/{k}": v for k, v in docs.items()}}.items() if hashlib.sha256((RAW / k).read_bytes()).hexdigest() != v["sha256"]]
     print("bad:", bad or "none")
     return 1 if bad else 0
 
@@ -162,5 +188,4 @@ if __name__ == "__main__":
         sys.exit(check())
     if a.refresh or not (RAW / "manifest.json").exists():
         fetch()
-    else:
-        print("nothing to fetch; --refresh to do it again")
+    documents(a.refresh)
