@@ -1,14 +1,26 @@
 name: Integridad PLACSP
 
-# Downloads the official procurement archives (PLACSP open data) next to a fast connection and keeps only the
-# compact Parquet the integrity radar needs. Run by hand; artifacts are fetched with `just integridad-placsp-pull`.
+# Downloads the official procurement archives (PLACSP open data) and keeps only the compact Parquet the integrity
+# radar needs. Run by hand; `just integridad-placsp-pull <run id>` brings the artifacts back.
+#
+# The portal serves each connection at about 18 KB/s (measured 2026-12-23 from here and from a home line) and
+# ignores Range, so: use the MONTHLY archives (still served for past years, although the portal only links the yearly
+# ones), and let each job hold a few downloads at once. A 200 MB month takes about 3 hours.
 on:
   workflow_dispatch:
     inputs:
       targets:
-        description: "Space-separated family:period (main:2024 minor:202611 aggregated:2023)"
+        description: "Space-separated family:period, or a range (main:202401-202412 minor:202611 aggregated:2023)"
         required: true
         default: "main:202611 minor:202611 aggregated:202611"
+      per_job:
+        description: "Downloads held at once by each job"
+        required: true
+        default: "2"
+      max_parallel:
+        description: "Jobs at once"
+        required: true
+        default: "8"
 
 permissions:
   contents: read
@@ -21,30 +33,42 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
-      targets: ${{ steps.list.outputs.targets }}
+      groups: ${{ steps.list.outputs.groups }}
     steps:
       - id: list
         env:
           TARGETS: ${{ github.event.inputs.targets }}
+          PER_JOB: ${{ github.event.inputs.per_job }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os, re
-          targets = os.environ["TARGETS"].split()
-          bad = [t for t in targets if not re.fullmatch(r"(main|minor|aggregated):\d{4}(\d{2})?", t)]
-          if bad or not targets:
-              raise SystemExit(f"invalid targets: {bad}")
-          print("targets=" + json.dumps(targets))
+          out = []
+          for t in os.environ["TARGETS"].split():
+              m = re.fullmatch(r"(main|minor|aggregated):(\d{4}(?:\d{2})?)(?:-(\d{6}))?", t)
+              if not m:
+                  raise SystemExit(f"invalid target: {t}")
+              fam, a, b = m.groups()
+              if not b:
+                  out.append(f"{fam}:{a}")
+                  continue
+              y, mo = int(a[:4]), int(a[4:])
+              while f"{y}{mo:02d}" <= b:
+                  out.append(f"{fam}:{y}{mo:02d}")
+                  y, mo = (y, mo + 1) if mo < 12 else (y + 1, 1)
+          n = max(1, min(4, int(os.environ["PER_JOB"])))
+          groups = [" ".join(out[i:i + n]) for i in range(0, len(out), n)]
+          print("groups=" + json.dumps(groups))
           PY
 
   extract:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 358
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: ${{ fromJson(github.event.inputs.max_parallel) }}
       matrix:
-        target: ${{ fromJson(needs.plan.outputs.targets) }}
+        group: ${{ fromJson(needs.plan.outputs.groups) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,32 +79,41 @@ jobs:
       - run: python3 -m pip install -q "pyarrow>=18" lxml duckdb
       - name: Download and extract
         env:
-          TARGET: ${{ matrix.target }}
+          GROUP: ${{ matrix.group }}
         run: |
-          family="${TARGET%%:*}"; period="${TARGET##*:}"
-          base="https://contrataciondelsectorpublico.gob.es/sindicacion"
-          case "$family" in
-            main) url="$base/sindicacion_643/licitacionesPerfilesContratanteCompleto3_${period}.zip" ;;
-            minor) url="$base/sindicacion_1143/contratosMenoresPerfilesContratantes_${period}.zip" ;;
-            aggregated) url="$base/sindicacion_1044/PlataformasAgregadasSinMenores_${period}.zip" ;;
-          esac
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
-          df -h /
-          for attempt in 1 2 3 4; do
-            if curl -fsSL --retry 3 --retry-delay 20 --max-time 5400 -o archive.zip -w "%{size_download} bytes at %{speed_download} B/s in %{time_total}s\n" "$url" && python3 -m zipfile -t archive.zip; then ok=1; break; fi
-            echo "attempt $attempt failed"; sleep $((attempt * 60))
-          done
-          test "${ok:-0}" = 1
-          python3 etl/integridad_es/placsp_extract.py --zip archive.zip --family "$family" --period "$period" --url "$url" --out-dir parts --workers 4
+          mkdir -p parts zips
+          one() {
+            family="${1%%:*}"; period="${1##*:}"
+            base="https://contrataciondelsectorpublico.gob.es/sindicacion"
+            case "$family" in
+              main) url="$base/sindicacion_643/licitacionesPerfilesContratanteCompleto3_${period}.zip" ;;
+              minor) url="$base/sindicacion_1143/contratosMenoresPerfilesContratantes_${period}.zip" ;;
+              aggregated) url="$base/sindicacion_1044/PlataformasAgregadasSinMenores_${period}.zip" ;;
+            esac
+            zip="zips/${family}_${period}.zip"
+            for attempt in 1 2 3; do
+              if curl -fsSL --max-time 20500 -o "$zip" -w "$1 %{size_download} bytes at %{speed_download} B/s in %{time_total}s\n" "$url" && python3 -m zipfile -t "$zip" > /dev/null; then
+                python3 etl/integridad_es/placsp_extract.py --zip "$zip" --family "$family" --period "$period" --url "$url" --out-dir parts --workers 2 && rm -f "$zip" && return 0
+              fi
+              echo "$1 attempt $attempt failed"; sleep $((attempt * 45))
+            done
+            echo "$1" >> failed.txt
+          }
+          for t in $GROUP; do one "$t" & done
+          wait
           ls -la parts
+          if [ -f failed.txt ]; then echo "FAILED:"; cat failed.txt; exit 1; fi
       - name: Artifact name
         id: name
+        if: always()
         env:
-          TARGET: ${{ matrix.target }}
-        run: echo "name=placsp-${TARGET/:/-}" >> "$GITHUB_OUTPUT"
+          GROUP: ${{ matrix.group }}
+        run: echo "name=placsp-$(echo "$GROUP" | tr ': ' '-_')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: ${{ steps.name.outputs.name }}
           path: parts/
           retention-days: 14
           compression-level: 0
+          if-no-files-found: warn
