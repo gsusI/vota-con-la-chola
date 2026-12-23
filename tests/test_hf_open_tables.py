@@ -49,6 +49,11 @@ class Card(unittest.TestCase):
         self.assertTrue(body.rstrip().endswith("Texto técnico con `latest.json`."))
         self.assertNotIn("# Vota Con La Chola - Snapshots ETL", body)
 
+    def test_the_card_says_which_tables_exclude_commercial_use(self):
+        self.assertNotIn("BY-NC", o.compose(OLD, TABLES, "someone/data"))
+        limited = [*TABLES, {"name": "partidos-sanciones", "dataset": "partidos", "title": "Multas", "rows": 1, "path": "tablas/partidos-sanciones.parquet", "non_commercial": True}]
+        self.assertIn("(`partidos-sanciones`) llevan [CC BY-NC 4.0]", o.compose(OLD, limited, "someone/data"))
+
     def test_writing_the_card_twice_changes_nothing(self):
         once = o.compose(OLD, TABLES, "someone/data")
         self.assertEqual(o.compose(once, TABLES, "someone/data"), once)

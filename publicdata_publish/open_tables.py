@@ -17,8 +17,8 @@ SITE = "https://votaconlachola.org"
 REPO_URL = "https://github.com/gsusI/vota-con-la-chola"
 PREFIX = "tablas"
 MARK = "<!-- copia tecnica de la base de datos -->"
-TITLE = "Datos públicos de España: ayuntamientos, contratos, corrupción, lobbies y votos"
-TAGS = ("spain", "politics", "government", "corruption", "public-procurement", "lobbying", "municipalities", "parliament", "transparency", "open-data")
+TITLE = "Datos públicos de España: ayuntamientos, contratos, corrupción, lobbies, sueldos, partidos y votos"
+TAGS = ("spain", "politics", "government", "corruption", "public-procurement", "lobbying", "party-finance", "municipalities", "parliament", "transparency", "open-data")
 
 
 def datasets() -> list[dict]:
@@ -61,7 +61,8 @@ def export(dest: Path) -> list[dict[str, Any]]:
             table = table.cast(pa.schema([pa.field(c, types[c], metadata={"description": field_for(c, fields)[1]}) for c in columns]))
             name = config_name(path)
             pq.write_table(table, dest / f"{name}.parquet", compression="zstd")
-            out.append({"name": name, "dataset": d["id"], "title": title, "rows": table.num_rows, "path": f"{PREFIX}/{name}.parquet"})
+            out.append({"name": name, "dataset": d["id"], "title": title, "rows": table.num_rows, "path": f"{PREFIX}/{name}.parquet",
+                        "non_commercial": path.startswith(sys.modules["kit"].NON_COMMERCIAL)})   # kit comes with the dictionary
     return out
 
 
@@ -80,8 +81,10 @@ def front_matter(tables: list[dict], snapshot_configs: str) -> str:
 def intro(tables: list[dict], repo: str) -> str:
     sets = datasets()
     updated, rows = max(d["updated"] for d in sets), sum(t["rows"] for t in tables)
+    limited = ", ".join(f"`{t['name']}`" for t in tables if t.get("non_commercial"))
+    court = f"Excepción: las del Tribunal de Cuentas ({limited}) llevan [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.es), porque el Tribunal solo autoriza el uso no comercial. " if limited else ""
     out = ["", f"# {TITLE}", "",
-           f"**English.** Official public data from Spain, cleaned, joined and typed: every town hall (mayor, party, pay, debt, days to pay suppliers, accounts filed), public contracts by body and company, corruption cases in court, pardons, lobby meetings, missed legal deadlines and votes in Congress. {len(tables)} tables, {rows:,} rows, every column described and every source linked. Updated {updated}. Column names are in Spanish.", "",
+           f"**English.** Official public data from Spain, cleaned, joined and typed: every town hall (mayor, party, pay, debt, days to pay suppliers, accounts filed), public contracts by body and company, bid rigging fines, corruption cases in court, pardons, lobby meetings, revolving doors, pay of politicians, party money, missed legal deadlines and votes in Congress. {len(tables)} tables, {rows:,} rows, every column described and every source linked. Updated {updated}. Column names are in Spanish.", "",
            f"**Español.** Datos oficiales de España, limpios, unidos y con tipos: {len(tables)} tablas y {_n(rows)} filas, con cada columna descrita y cada fuente enlazada. Son los mismos que usa [votaconlachola.org]({SITE}/). Actualizado el {updated}.", "",
            "## Empezar", "", "```python", "from datasets import load_dataset", "", f'pueblos = load_dataset("{repo}", "municipios", split="train").to_pandas()',
            'print(pueblos.groupby("comunidad")["deuda_2025"].sum().sort_values(ascending=False))', "```", "",
@@ -100,7 +103,7 @@ def intro(tables: list[dict], repo: str) -> str:
             f"- **Cómo se hace cada tabla y qué no puede decir:** [metodología]({SITE}/metodologia-integridad/). La descripción de cada columna viaja en los metadatos del Parquet y en [datapackage.json]({SITE}/datos/datapackage.json).",
             f"- **¿Un error?** [Avísanos]({REPO_URL}/issues) con el enlace a la fuente oficial.", "",
             "## Licencia y cita", "",
-            f"Las tablas de `{PREFIX}/` se publican con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es): cita «Vota Con La Chola» y la fuente oficial de la tabla. El resto conserva las condiciones de cada fuente ([detalle]({REPO_URL}/blob/main/docs/legal/data-rights.md)).", "",
+            f"Las tablas de `{PREFIX}/` se publican con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es): cita «Vota Con La Chola» y la fuente oficial de la tabla. {court}El resto conserva las condiciones de cada fuente ([detalle]({REPO_URL}/blob/main/docs/legal/data-rights.md)).", "",
             "```bibtex", "@misc{votaconlachola,", "  title  = {Vota Con La Chola: datos públicos de España}, ", f"  year   = {{{updated[:4]}}},", f"  url    = {{{SITE}/datos/}},", f"  note   = {{Actualizado el {updated}}}", "}", "```", "",
             "## Copia técnica de la base de datos", "", MARK, ""]
     return "\n".join(out)

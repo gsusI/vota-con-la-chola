@@ -13,8 +13,6 @@ from pathlib import Path
 
 import kit
 
-LICENSE = {"name": "CC-BY-4.0", "path": "https://creativecommons.org/licenses/by/4.0/deed.es", "title": "Creative Commons Reconocimiento 4.0"}
-
 TOWN = {
     "ine": ("string", "Código INE del municipio, 5 cifras (los ceros de la izquierda cuentan)"),
     "municipio": ("string", "Nombre oficial del municipio"),

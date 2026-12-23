@@ -57,6 +57,17 @@ class OpenTables(unittest.TestCase):
                 for name in fields:
                     self.assertTrue(any(h == name or (name.endswith("*") and h.startswith(name[:-1])) for h in header), f"{rel}: {name} ya no existe")
 
+    def test_tables_of_the_court_of_auditors_are_not_offered_for_commercial_use(self) -> None:
+        """Its legal notice allows non-commercial use only (docs/legal/data-rights.md): a table that links to it carries that licence."""
+        court = re.compile(rb"https?://(?:www\.)?(?:tcu|cuentaspartidospoliticos)\.es")
+        for rel, path in self.tables():
+            if rel != "datos/partidos/fuentes.csv" and court.search(path.read_bytes()):   # that one is our own list of files
+                self.assertIs(kit.license_of(rel), kit.CC_BY_NC, rel)
+        limited = [f for f in self.files if kit.license_of(f) is kit.CC_BY_NC]
+        self.assertEqual(len(limited), 9)
+        self.assertTrue(kit.dataset_ld("x/", "", "", [("/" + limited[0], "text/csv")], [])["license"].endswith("/by-nc/4.0/"))
+        self.assertTrue(kit.dataset_ld("x/", "", "", [("/datos/municipios/municipios.csv", "text/csv")], [])["license"].endswith("/by/4.0/"))
+
     def test_values_match_their_type_and_no_person_id_leaks(self) -> None:
         for rel, path in self.tables():
             with path.open(encoding="utf-8", newline="") as fh:

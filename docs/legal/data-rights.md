@@ -63,6 +63,35 @@ Fuentes sin ficha en `LEGAL_PROFILE_BY_SOURCE` se tratan como:
 - `pendiente` por defecto
 - requieren revisión manual antes de cualquier reutilización comercial sensible.
 
+### Tablas abiertas de `/datos/` (radar de integridad)
+
+Condiciones leídas en la página de cada organismo el `2026-12-23`. Las tablas son de elaboración propia: cruzan, resumen y
+limpian datos de la fuente, que siempre se cita. Se publican con CC BY 4.0, salvo las que dependen de una fuente que no
+permite el uso comercial (`license_of()` en `ui/site/radar/catalog.py`; `tests/test_integridad_datos.py` lo comprueba).
+
+| Fuente | Qué permite | Dónde lo dice | Tablas |
+|---|---|---|---|
+| INE | CC BY 4.0 | https://www.ine.es/dyngs/AYU/index.htm?cid=125 | municipios, corrupción, sueldos, partidos |
+| Ministerio de Hacienda: deuda, periodo medio de pago, Plataforma de Contratación, BDNS | Reutilización con fines comerciales y no comerciales, con cita de la fuente y su fecha y sin desnaturalizar los datos (RD 1495/2011) | https://www.hacienda.gob.es/es-ES/Paginas/Avisolegal.aspx | municipios, contratos, cárteles, partidos |
+| IGAE | Reproducción total o parcial, con cita del origen | https://www.igae.pap.hacienda.gob.es/sitios/igae/es-ES/Ayuda/Paginas/AvisoLegal.aspx | deberes |
+| IMSERSO, Consejo de Transparencia, Ministerio de Sanidad, Portal de la Transparencia | Reutilización comercial y no comercial con cita y fecha | https://imserso.es/aviso-legal, https://consejodetransparencia.es/aviso-legal, https://www.sanidad.gob.es/avisoLegal/home.htm, https://transparencia.gob.es/utilidades/aviso-legal/reutilizacion | deberes, puertas, sueldos |
+| BOE | Licencia tipo de la Agencia (Resolución de 27 de junio de 2024), con cita | https://www.boe.es/informacion/aviso_legal/index.php | todas |
+| Congreso y Senado | Aviso legal del Congreso y CC BY 4.0 del Senado (tabla de arriba) | https://www.congreso.es/es/avisoLegal | enmiendas, doble vara, sueldos |
+| Generalitat de Catalunya | Llicència oberta d'ús d'informació - Catalunya: reutilizar y transformar, con cita | https://web.gencat.cat/ca/generalitat/dades-indicadors/dades-obertes/llicencies | lobbies |
+| Generalitat Valenciana y Ayuntamiento de Madrid | CC BY (4.0 en Madrid) | https://dadesobertes.gva.es/dataset/sec-regia-actividades, https://datos.madrid.es/pages/condiciones-de-uso | lobbies |
+| Comisión Europea, Registro de Transparencia de la UE, Eurostat | CC BY 4.0 (Decisión de 12 de diciembre de 2011) | https://commission.europa.eu/legal-notice_en | lobbies, deberes |
+| Parlamento Europeo | Reutilización con cita y sin alterar el contenido | https://www.europarl.europa.eu/legal-notice/es/ | partidos |
+| Transparencia Internacional | Índice de Percepción de la Corrupción con CC BY 4.0, sin cambiar los datos | https://www.transparency.org/en/copyright-enquiries | corrupción |
+| Consejo de Europa (GRECO) | Fuera del uso informativo hace falta permiso; no para extractos de menos de 500 palabras. Se publica un resumen propio en español | https://www.coe.int/en/web/portal/copyright-licensing-permissions | corrupción (`recomendaciones_europa.csv`) |
+| Fiscalía General del Estado | Prohíbe reproducir su web, salvo los textos oficiales del art. 13 de la Ley de Propiedad Intelectual. Se publican cifras sueltas de la Memoria, no su contenido | https://www.fiscal.es/aviso-legal | corrupción (`fiscalia_anticorrupcion.csv`) |
+| Consejo General del Poder Judicial | Su aviso legal no dice nada de reutilización. Cifras del repositorio de corrupción y enlaces a notas y sentencias | https://www.poderjudicial.es/cgpj/es/Poder-Judicial/Aviso-Legal/ | corrupción |
+| CNMC | Su web no publica condiciones para los expedientes, que son actos oficiales (art. 13 de la Ley de Propiedad Intelectual). Se publican importes, fechas y citas breves | https://www.cnmc.es/ | cárteles |
+| **Tribunal de Cuentas** | **«Solo se autoriza el uso de la información contenida en este sitio web con fines no comerciales»** | https://www.tcu.es/es/informacion-legal/aviso-legal/ | partidos: las tablas del Tribunal llevan **CC BY-NC 4.0** |
+| Rendición de cuentas (Tribunal de Cuentas) | Su aviso solo limita las imágenes y el material gráfico | https://www.rendiciondecuentas.es/es/avisolegal/ | municipios (cuentas presentadas) |
+| Bolsas y Mercados Españoles | No permite copiar su web. No se publica nada suyo: la composición histórica del Ibex solo sirve para marcar «sí» o «no» | https://www.bolsasymercados.es/es/legal/aviso-legal.html | puertas (columna del Ibex) |
+
+Es una lectura de los avisos, no un dictamen jurídico. Quien quiera dar un uso comercial a una tabla debe leer además el de su fuente.
+
 ## 3) Reglas de cumplimiento aplicables
 
 1. Mantener explícita la atribución de origen en derivados y visualizaciones.

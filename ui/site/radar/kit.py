@@ -164,12 +164,23 @@ def article_ld(p: Page) -> dict:
     return d
 
 
+CC_BY = {"name": "CC-BY-4.0", "path": "https://creativecommons.org/licenses/by/4.0/deed.es", "title": "Creative Commons Reconocimiento 4.0"}
+CC_BY_NC = {"name": "CC-BY-NC-4.0", "path": "https://creativecommons.org/licenses/by-nc/4.0/deed.es", "title": "Creative Commons Reconocimiento-NoComercial 4.0"}
+# The Court of Auditors allows the use of its information for non-commercial purposes only (docs/legal/data-rights.md).
+NON_COMMERCIAL = ("datos/partidos/tribunal-", "datos/partidos/sanciones.csv", "datos/partidos/cuentas-presentadas.csv", "datos/partidos/elecciones-2023-gastos.csv")
+
+
+def license_of(path: str) -> dict:
+    """Licence of an open table: never wider than what its source allows."""
+    return CC_BY_NC if path.lstrip("/").startswith(NON_COMMERCIAL) else CC_BY
+
+
 def dataset_ld(path: str, name: str, description: str, files: list[tuple[str, str]], sources: list[tuple[str, str]],
                temporal: str | None = None, modified: str | None = None, keywords: list[str] | None = None) -> dict:
     """files: [(site path, MIME)], sources: [(name, url)]."""
     d = {"@type": "Dataset", "@id": f"{SITE}/{path}#dataset", "name": name, "description": description, "url": f"{SITE}/{path}",
          "inLanguage": "es-ES", "isAccessibleForFree": True, "creator": ORG, "publisher": ORG,
-         "license": "https://creativecommons.org/licenses/by/4.0/", "spatialCoverage": {"@type": "Place", "name": "España"},
+         "license": (CC_BY_NC if any(license_of(f) is CC_BY_NC for f, _ in files) else CC_BY)["path"].removesuffix("deed.es"), "spatialCoverage": {"@type": "Place", "name": "España"},
          "distribution": [{"@type": "DataDownload", "encodingFormat": m, "contentUrl": SITE + f} for f, m in files],
          "isBasedOn": [{"@type": "CreativeWork", "name": n, "url": u} for n, u in sources]}
     if temporal:
