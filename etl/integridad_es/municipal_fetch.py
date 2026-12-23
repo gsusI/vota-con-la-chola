@@ -25,6 +25,10 @@ DEBT = HAC + "/cdi/sist financiacion y deuda/informacioneells/"
 OLD_DEBT = HAC + "/sgfal/dgcfel/deudaviva/"
 ISPA = "https://digital.gob.es/content/dam/portal-mtdfp/funcion-publica/dgfp/ispa/ispa2025/retrib_2024/"
 RENDICION = "https://www.rendiciondecuentas.es/es/observatorioderendicion/"
+# Town coordinates (only to place each one on a map): Wikidata, CC0, by INE code (property P772).
+COORDS = "https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": (
+    "SELECT ?ine (SAMPLE(?lat) AS ?la) (SAMPLE(?lon) AS ?lo) WHERE { ?m wdt:P772 ?ine; p:P625/psv:P625 ?c. "
+    "?c wikibase:geoLatitude ?lat; wikibase:geoLongitude ?lon. } GROUP BY ?ine")})
 
 DEBT_FILES = {
     2013: OLD_DEBT + "deuda viva ayuntamientos 2013_v20140709.xls",
@@ -57,16 +61,17 @@ def sources() -> dict[str, str]:
     out["ine_pobmun.zip"] = "https://www.ine.es/pob_xls/pobmun.zip"
     out["ine_diccionario26.xlsx"] = "https://www.ine.es/daco/daco42/codmun/diccionario26.xlsx"
     out["cuentas_no_rendidas.pdf"] = RENDICION + "cuentaNoRendidas2015.pdf"
+    out["coordenadas_wikidata.csv"] = COORDS
     return out
 
 
-MAGIC = {".xlsx": b"PK", ".zip": b"PK", ".xls": b"\xd0\xcf", ".pdf": b"%PDF"}
+MAGIC = {".csv": b"ine,", ".xlsx": b"PK", ".zip": b"PK", ".xls": b"\xd0\xcf", ".pdf": b"%PDF"}
 
 
 def fetch(url: str) -> bytes:
     parts = urllib.parse.urlsplit(url)
     safe = urllib.parse.urlunsplit(parts._replace(path=urllib.parse.quote(parts.path)))
-    req = urllib.request.Request(safe, headers={"User-Agent": UA, "Accept": "*/*"})
+    req = urllib.request.Request(safe, headers={"User-Agent": UA, "Accept": "text/csv" if "sparql" in url else "*/*"})
     with urllib.request.urlopen(req, timeout=180) as r:  # noqa: S310 - fixed official hosts
         return r.read()
 

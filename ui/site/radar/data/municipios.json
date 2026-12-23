@@ -1,0 +1,254 @@
+{
+ "quarters": [
+  "2023-06",
+  "2023-09",
+  "2023-12",
+  "2024-03",
+  "2024-06",
+  "2024-09",
+  "2024-12",
+  "2025-03",
+  "2025-06",
+  "2025-09",
+  "2025-12",
+  "2026-03",
+  "2026-06",
+  "2026-09"
+ ],
+ "last_quarter": "2026-09",
+ "council_snapshot": "2026-02-12",
+ "accounts_updated": "2026-12-21",
+ "accounts_other_entities": {
+  "MANCOMUNIDAD": 341,
+  "ENTIDAD LOCAL MENOR": 805,
+  "DIPUTACIÓN": 2,
+  "AGRUPACIÓN DE MUNICI": 5,
+  "COMARCA": 2
+ },
+ "retrieved": "2026-12-23",
+ "caps_2023": [
+  [
+   500001,
+   116160.05
+  ],
+  [
+   300001,
+   104544.03
+  ],
+  [
+   150001,
+   92928.03
+  ],
+  [
+   75001,
+   87120.59
+  ],
+  [
+   50001,
+   75504.62
+  ],
+  [
+   20001,
+   63888.61
+  ],
+  [
+   10001,
+   58080.05
+  ],
+  [
+   5001,
+   52272.61
+  ],
+  [
+   1000,
+   46464.02
+  ],
+  [
+   0,
+   34848.05
+  ]
+ ],
+ "cap_factor_2024": 1.025,
+ "files": {
+  "coordenadas_wikidata.csv": {
+   "url": "https://query.wikidata.org/sparql?query=SELECT+%3Fine+%28SAMPLE%28%3Flat%29+AS+%3Fla%29+%28SAMPLE%28%3Flon%29+AS+%3Flo%29+WHERE+%7B+%3Fm+wdt%3AP772+%3Fine%3B+p%3AP625%2Fpsv%3AP625+%3Fc.+%3Fc+wikibase%3AgeoLatitude+%3Flat%3B+wikibase%3AgeoLongitude+%3Flon.+%7D+GROUP+BY+%3Fine",
+   "sha256": "f0e103bedc978c3a0e6c5ea6eb6d1733fad6ba7726c3acaf2204af72ad4c82e8",
+   "retrieved": "2026-12-23"
+  },
+  "cuentas_no_rendidas.pdf": {
+   "url": "https://www.rendiciondecuentas.es/es/observatorioderendicion/cuentaNoRendidas2015.pdf",
+   "sha256": "81078da774256da73134cdcd6867e852845e5175207afacc802c774b19113fa3",
+   "retrieved": "2026-12-23"
+  },
+  "deuda_ayuntamientos_2013.xls": {
+   "url": "https://www.hacienda.gob.es/sgfal/dgcfel/deudaviva/deuda viva ayuntamientos 2013_v20140709.xls",
+   "sha256": "f5a4d5de06bb7d9b3b8e332e35ebfb12979adef61f630dd154d0e78046330791",
+   "retrieved": "2026-12-23"
+  },
+  "deuda_ayuntamientos_2014.xls": {
+   "url": "https://www.hacienda.gob.es/sgfal/dgcfel/deudaviva/deuda viva ayuntamientos 2014__ovel_20150630.xls",
+   "sha256": "50bc19409ae141f8e0a17185296ba2cc41062a40bb133ec45d0221a42a541cd6",
+   "retrieved": "2026-12-23"
+  },
+  "deuda_ayuntamientos_2015.xls": {
+   "url": "https://www.hacienda.gob.es/sgfal/dgcfel/deudaviva/deuda viva ayuntamientos 2015__ovel_20160506.xls",
+   "sha256": "a260eceac55b24f37e60a90a227b910a22cd39e6d6ab50404ec6a7fdc5e26363",
+   "retrieved": "2026-12-23"
+  },
+  "deuda_ayuntamientos_2016.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/sist financiacion y deuda/informacioneells/2016/deuda_viva_ayuntamientos_2016__ovel_20170630.xlsx",
+   "sha256": "aa8298a53f386bb22c5e88140265589a992718a87c26bcd8bcbdd448f1445a48",
+   "retrieved": "2026-12-23"
+  },
+  "deuda_ayuntamientos_2017.xls": {
+   "url": "https://www.hacienda.gob.es/cdi/sist financiacion y deuda/informacioneells/2017/deuda viva ayuntamientos 201712.xls",
+   "sha256": "9ed23eca893316515bd2a36036f6a8e3aa71034c0ed051ac5b7869a2d7266778",
+   "retrieved": "2026-12-23"
+  },
+  "deuda_ayuntamientos_2018.xls": {
+   "url": "https://www.hacienda.gob.es/cdi/sist financiacion y deuda/informacioneells/2018/deuda_viva_ayuntamientos_20181231.xls",
+   "sha256": "2b29a8cdda74cd79422bc3718f6def4be6012949a508ba99ee0e539acb23d771",
+   "retrieved": "2026-12-23"
+  },
+  "deuda_ayuntamientos_2019.xls": {
+   "url": "https://www.hacienda.gob.es/cdi/sist financiacion y deuda/informacioneells/2019/deuda_viva_ayuntamientos_20191231.xls",
+   "sha256": "4d7c0010b531f3e7f1893a0f85b3a2f3557c292e309c18bcf04def87328d7ffb",
+   "retrieved": "2026-12-23"
+  },
+  "deuda_ayuntamientos_2020.xls": {
+   "url": "https://www.hacienda.gob.es/cdi/sist financiacion y deuda/informacioneells/2020/deuda-viva-ayuntamientos-20201231.xls",
+   "sha256": "c2591f082ac9a94fadc5ae4c83260bfa418eade7132c5d03883e749153a5b48c",
+   "retrieved": "2026-12-23"
+  },
+  "deuda_ayuntamientos_2021.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/sist financiacion y deuda/informacioneells/2021/deuda-viva-ayuntamientos-20211231.xlsx",
+   "sha256": "1d6c4de84daabfd670df7baf3c256a03379d33a1c06f85eaed7d49dc53efcd5b",
+   "retrieved": "2026-12-23"
+  },
+  "deuda_ayuntamientos_2022.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/sist financiacion y deuda/informacioneells/2022/deuda-viva-ayuntamientos-202212.xlsx",
+   "sha256": "fcaa277f11bed8e89902982efc5ff67a3dfc836cc2a38cd440daee30443a06eb",
+   "retrieved": "2026-12-23"
+  },
+  "deuda_ayuntamientos_2023.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/sist financiacion y deuda/informacioneells/2023/deuda-viva-ayuntamientos-202312.xlsx",
+   "sha256": "da28727eea41532c1a5220e50f07b99ffb5a1bdd5f3e8d11e895f5e42974edf2",
+   "retrieved": "2026-12-23"
+  },
+  "deuda_ayuntamientos_2024.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/sist financiacion y deuda/informacioneells/2024/deuda-viva-ayuntamientos-202412.xlsx",
+   "sha256": "fb4204b891d7ade5e691d377a2214ea652fd6ac66e8dad064221ea9a83c344ca",
+   "retrieved": "2026-12-23"
+  },
+  "deuda_ayuntamientos_2025.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/sist financiacion y deuda/informacioneells/2025/deuda-viva-ayuntamientos-202512.xlsx",
+   "sha256": "030cb3fc2189a0f792aad57f8d13b7c9aef3068a03033ce19ed66e5862b239f7",
+   "retrieved": "2026-12-23"
+  },
+  "deuda_diputaciones_2025.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/sist financiacion y deuda/informacioneells/2025/deuda-viva-dipycab-202512.xlsx",
+   "sha256": "9e4450121f56f3d5dbda6777af8212fe509108dbf461c55791d18e23248fae53",
+   "retrieved": "2026-12-23"
+  },
+  "ine_diccionario26.xlsx": {
+   "url": "https://www.ine.es/daco/daco42/codmun/diccionario26.xlsx",
+   "sha256": "07f8e8d64eba73fe9d425196fe82f4e09a9886a287abd650e88ca8d98dd49052",
+   "retrieved": "2026-12-23"
+  },
+  "ine_pobmun.zip": {
+   "url": "https://www.ine.es/pob_xls/pobmun.zip",
+   "sha256": "fb961d7a3fa6640c6b91a39b79a6d9d73c064209f8203571a7397b56f558b5ef",
+   "retrieved": "2026-12-23"
+  },
+  "ispa2024_ayuntamientos_sin_remitir.xlsx": {
+   "url": "https://digital.gob.es/content/dam/portal-mtdfp/funcion-publica/dgfp/ispa/ispa2025/retrib_2024/ayuntamientos_sin_remitir.xlsx",
+   "sha256": "dc8c4ed0cb2d7a154e776aeaddf1b5b3434882c7311766312726f20063fa08f0",
+   "retrieved": "2026-12-23"
+  },
+  "ispa2024_presidentes_diputaciones.xlsx": {
+   "url": "https://digital.gob.es/content/dam/portal-mtdfp/funcion-publica/dgfp/ispa/ispa2025/retrib_2024/presidentes_diputaciones.xlsx",
+   "sha256": "4e9f1515301845096fa25ba10bfc279d0be96b20765dad50ebc49dd2d5c89d0e",
+   "retrieved": "2026-12-23"
+  },
+  "ispa2024_retribuciones_alcaldes.xlsx": {
+   "url": "https://digital.gob.es/content/dam/portal-mtdfp/funcion-publica/dgfp/ispa/ispa2025/retrib_2024/retribuciones_alcaldes.xlsx",
+   "sha256": "a50ad815396c6c1af965594ed1b1697ad610c65e0b1be3a1cb82e97db6d3fd2f",
+   "retrieved": "2026-12-23"
+  },
+  "ispa2024_retribuciones_concejales.xlsx": {
+   "url": "https://digital.gob.es/content/dam/portal-mtdfp/funcion-publica/dgfp/ispa/ispa2025/retrib_2024/retribuciones_concejales.xlsx",
+   "sha256": "b3eb50330bed4fb846e8f302b62f7bf9612ca4d9c9c2a384f5784bc66cb8396e",
+   "retrieved": "2026-12-23"
+  },
+  "pmp-2023-06.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/pmp/publicacion-pmp-2023-06.xlsx",
+   "sha256": "b2d95a15157149b1df2efa9e2c6bccb23a5ba52a2410cdaff4d6204279c472d0",
+   "retrieved": "2026-12-23"
+  },
+  "pmp-2023-09.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/pmp/publicacion-pmp-2023-09.xlsx",
+   "sha256": "63c9271e1d50ae998a91a5100f4fc945206e452c99519b4c3762957e1f0d3e97",
+   "retrieved": "2026-12-23"
+  },
+  "pmp-2023-12.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/pmp/publicacion-pmp-2023-12.xlsx",
+   "sha256": "9a9b2cce643495ab6612ff29181338f6aaf2ea426accf46bf1f6f0db929fe5bf",
+   "retrieved": "2026-12-23"
+  },
+  "pmp-2024-03.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/pmp/publicacion-pmp-2024-03.xlsx",
+   "sha256": "e310435ec773c5e557fe199b9d2c458638676c8580bfe2ad8dd9317f5a16cdc6",
+   "retrieved": "2026-12-23"
+  },
+  "pmp-2024-06.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/pmp/publicacion-pmp-2024-06.xlsx",
+   "sha256": "19dfe9342d17b35f070f891afdf407235428bb520102127b7c2bcb8e57ae2949",
+   "retrieved": "2026-12-23"
+  },
+  "pmp-2024-09.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/pmp/publicacion-pmp-2024-09.xlsx",
+   "sha256": "24e7af796ac7da5e25d97d9e8bf3ab12f628fc6b8f1e4baccf5854ef6c36526f",
+   "retrieved": "2026-12-23"
+  },
+  "pmp-2024-12.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/pmp/publicacion-pmp-2024-12.xlsx",
+   "sha256": "e003725f39ab846346c3526547201ffbb7e33bf01ea3462a34df937d80be8484",
+   "retrieved": "2026-12-23"
+  },
+  "pmp-2025-03.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/pmp/publicacion-pmp-2025-03.xlsx",
+   "sha256": "8bc3c9b387926b7b3855deb59d9d8774d20a2bfb208738a4e515ded25e83a39d",
+   "retrieved": "2026-12-23"
+  },
+  "pmp-2025-06.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/pmp/publicacion-pmp-2025-06.xlsx",
+   "sha256": "1ca570aa95b3da815958eab94e1a6b118bf0e8b7e15c6a365b913ac42620bef9",
+   "retrieved": "2026-12-23"
+  },
+  "pmp-2025-09.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/pmp/publicacion-pmp-2025-09.xlsx",
+   "sha256": "9f3f93276101a2d0ad5d203ca91e630367beaddfe683e3bd0a2a41d1acee1485",
+   "retrieved": "2026-12-23"
+  },
+  "pmp-2025-12.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/pmp/publicacion-pmp-2025-12.xlsx",
+   "sha256": "bd28212508b2be64dccd7325624ee8dc054688b7dc6026327aac245697e80ec3",
+   "retrieved": "2026-12-23"
+  },
+  "pmp-2026-03.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/pmp/publicacion-pmp-2026-03.xlsx",
+   "sha256": "9b7b29844e20828bcf2705ffa2c78298e9dd9dee317c5c04af69de4535f9e596",
+   "retrieved": "2026-12-23"
+  },
+  "pmp-2026-06.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/pmp/publicacion-pmp-2026-06.xlsx",
+   "sha256": "7025a713da864a070e15410960e76bacb20439a3d0a5fc59e4fd0c7c588105d5",
+   "retrieved": "2026-12-23"
+  },
+  "pmp-2026-09.xlsx": {
+   "url": "https://www.hacienda.gob.es/cdi/pmp/publicacion-pmp-2026-09.xlsx",
+   "sha256": "6fb03927b8e234ea03cd9dfbeb11372c81bbeb1003ed352794aa5de24a0fbfa0",
+   "retrieved": "2026-12-23"
+  }
+ }
+}
