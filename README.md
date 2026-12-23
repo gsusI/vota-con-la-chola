@@ -1,6 +1,6 @@
 # Vota Con La Chola
 
-**Comprueba qué hacen con tu dinero y con tu voto.** Sentencias por corrupción, lobbies, cuentas de los 8.132 ayuntamientos, plazos legales incumplidos y votos del Congreso, con el documento oficial de cada cifra y todas las tablas abiertas.
+**Comprueba qué hacen con tu dinero y con tu voto.** Contratos públicos, sentencias por corrupción, lobbies, cuentas de los 8.132 ayuntamientos, plazos legales incumplidos y votos del Congreso, con el documento oficial de cada cifra y todas las tablas abiertas.
 
 **[votaconlachola.org](https://votaconlachola.org/) · [Datos abiertos](https://votaconlachola.org/datos/) · [Cómo se hace](https://votaconlachola.org/metodologia-integridad/) · [Avisar de un error](https://github.com/gsusI/vota-con-la-chola/issues/new/choose) · [In English](#in-english)**
 
@@ -17,6 +17,7 @@ Cifras a 23 de diciembre de 2026.
 | Pregunta | Lo que dicen los registros oficiales | Tablas |
 |---|---|---|
 | **[¿Presenta mi ayuntamiento sus cuentas y paga a tiempo?](https://votaconlachola.org/municipios/)** También deuda y sueldo de la alcaldía | 964 ayuntamientos no han presentado las cuentas de 2024; 490 deben tres años seguidos | [municipios](https://votaconlachola.org/datos/#municipios) |
+| **[¿Quién gana los contratos públicos y contra cuántos rivales?](https://votaconlachola.org/contratos-publicos/)** Organismo a organismo y empresa a empresa | En 35 de cada 100 licitaciones se presenta una sola empresa; 117.575 contratos menores se quedan a 500 € o menos del límite legal y 452 contratos de obra suben justo hasta el tope del 50 % | [contratos](https://votaconlachola.org/datos/#contratos) |
 | **[¿Cuánta corrupción llega a sentencia y cuánto tarda?](https://votaconlachola.org/corrupcion/)** También indultos y comparación europea | 3,3 años de mediana entre la acusación de Anticorrupción y el juicio; 0 de 19 recomendaciones del Consejo de Europa aplicadas del todo | [corrupción](https://votaconlachola.org/datos/#corrupcion) |
 | **[¿Qué lobbies se reúnen con quién?](https://votaconlachola.org/lobbies/)** Con los contratos y las ayudas que recibe cada uno | Solo 2 de 17 comunidades publican con quién se reúne cada alto cargo; el Gobierno central, no | [lobbies](https://votaconlachola.org/datos/#lobbies) |
 | **[¿Quién escribe las enmiendas?](https://votaconlachola.org/lobbies/enmiendas-calcadas/)** | 599 textos iguales firmados por partidos distintos | [enmiendas](https://votaconlachola.org/datos/#enmiendas) |
@@ -72,11 +73,11 @@ Las tablas completas del proyecto (representantes, votaciones, iniciativas, cont
 Fuentes, trampas de cada fichero y órdenes para repetirlo todo: [`docs/etl/sprints/INTEGRIDAD-20261223/`](docs/etl/sprints/INTEGRIDAD-20261223/README.md).
 
 ```bash
-# Solo lo necesario para las páginas de datos y sus tablas: 60 MB en vez de 1,9 GB
+# Solo lo necesario para las páginas de datos y sus tablas: 90 MB en vez de 1,9 GB
 git clone --depth 1 --filter=blob:none --sparse https://github.com/gsusI/vota-con-la-chola && cd vota-con-la-chola
 git sparse-checkout set ui/site/radar ui/site/public/datos ui/site/public/accountability-dossiers/data etl/integridad_es tests
 python3 -m unittest tests.test_integridad_datos        # comprueba las tablas abiertas
-python3 ui/site/radar/build.py --out /tmp/radar        # construye las 9.700 páginas en unos segundos
+python3 ui/site/radar/build.py --out /tmp/radar        # construye las 12.500 páginas en unos segundos
 python3 -m http.server -d /tmp/radar
 ```
 
@@ -92,7 +93,7 @@ Hacia dónde va: [`ROADMAP.md`](ROADMAP.md). En qué punto está cada fuente: [t
 
 ## In English
 
-Vota Con La Chola is an open source watchdog of Spanish public life built only on official records: corruption rulings and pardons, lobbying, the accounts of all 8,132 town halls, legal duties that public bodies miss, and every roll-call vote of the Congreso. Each figure links to the document it comes from.
+Vota Con La Chola is an open source watchdog of Spanish public life built only on official records: public contracts, corruption rulings and pardons, lobbying, the accounts of all 8,132 town halls, legal duties that public bodies miss, and every roll-call vote of the Congreso. Each figure links to the document it comes from.
 
 - **Open tables** (CSV, one dictionary, [Frictionless Data Package](https://votaconlachola.org/datos/datapackage.json)): <https://votaconlachola.org/datos/>
 - **Full database in Parquet:** [Hugging Face](https://huggingface.co/datasets/JesusIC/vota-con-la-chola-data)

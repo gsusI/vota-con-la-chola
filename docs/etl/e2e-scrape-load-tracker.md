@@ -2,17 +2,18 @@
 
 Objetivo: **una sola lista** de trabajo operativo para completar el extremo a extremo (extract -> transform -> load -> publish) por tipo de dato.
 
-## Integridad: ayuntamientos, corrupción, lobbies, deberes incumplidos y doble vara (`2026-12-23`)
+## Integridad: ayuntamientos, contratos, corrupción, lobbies, deberes incumplidos y doble vara (`2026-12-23`)
 
-Estado: PARCIAL. Publicadas cinco secciones; contratos públicos en construcción. Ahora: páginas ligeras de un solo fichero (`ui/site/radar`, Python estándar) con datos oficiales, su fecha y su CSV:
+Estado: DONE las seis secciones; siguen abiertas las ampliaciones de abajo. Ahora: páginas ligeras de un solo fichero (`ui/site/radar`, Python estándar) con datos oficiales, su fecha y su CSV:
 - `/municipios/`: los `8.132` ayuntamientos en una ficha cada uno (alcaldía, sueldo, deuda, días de pago, cuentas). `964` no han presentado las cuentas de 2024 y `490` deben tres años seguidos.
+- `/contratos-publicos/`: `754.315` adjudicaciones desde enero de 2024 (`233,2` mil millones €, cada una contada una vez aunque la plataforma la publique dos) y `3,6` millones de contratos menores desde 2018. El `35` % de lo que sale a competición tiene un solo candidato; `117.575` menores se quedan a 500 € o menos del límite y `452` contratos de obra suben de precio justo hasta el tope legal del 50 % (`2` lo pasan por un punto). Cinco comprobaciones por organismo frente a quien compra lo mismo, `1.300` fichas de organismos y `1.500` de empresas. Contrastado con el informe oficial de 2025 (OIReScon): `41,9` % de lotes con un candidato en ambos.
 - `/corrupcion/`: personas llevadas a juicio, sentencias, indultos, prisión y comparación europea; registro de sentencias firmes con su fuente; una página por comunidad.
 - `/lobbies/`: quién se reúne con quién en Cataluña (`66.548` reuniones) y Bruselas, cruzado con contratos y ayudas del mismo NIF; solo `2` de `17` comunidades publican con quién se reúne cada alto cargo. `/lobbies/enmiendas-calcadas/`: `599` textos que firman partidos distintos (`1.598` de `17.110` enmiendas).
 - `/deberes-incumplidos/`: dependencia, listas de espera, presupuestos, mandatos caducados, infracciones de la UE, transparencia, inversión, pago a proveedores y temporalidad, cada uno con el plazo legal que lo fija.
 - `/doble-vara/`: `17` casos de mismo texto y distinto voto, con lo que lo contradice (`43` síes de `57` cuando un partido encuentra su propio texto firmado por otro).
 - `/datos/`: diccionario de columnas de todos los ficheros abiertos y `datapackage.json`; `tests/test_integridad_datos.py` falla si un CSV o una columna no está descrito o si lleva el documento de una persona.
 
-Regla editorial: solo hechos observados y resoluciones oficiales (`docs/method/integrity-signal-policy.md`); ningún dato se presenta como prueba de delito y ninguna página da por hecha una revisión humana que no ha ocurrido. A dónde vamos: que cualquier persona pueda buscar su ayuntamiento, una empresa o una organización y ver lo que dicen los registros oficiales. Siguiente: 1) `/contratos-publicos/` cuando terminen de bajar los meses que faltan (`Integridad PLACSP`); 2) ampliar las enmiendas a las demás leyes de la XIV y la XV cuando congreso.es vuelva a responder. Bloqueos del día: `docs/etl/name-and-shame-access-blockers.md` (incidentes `nso-2026-12-*`). Evidencia, método y órdenes: `docs/etl/sprints/INTEGRIDAD-20261223/`.
+Regla editorial: solo hechos observados y resoluciones oficiales (`docs/method/integrity-signal-policy.md`); ningún dato se presenta como prueba de delito y ninguna página da por hecha una revisión humana que no ha ocurrido. A dónde vamos: que cualquier persona pueda buscar su ayuntamiento, una empresa o una organización y ver lo que dicen los registros oficiales. Siguiente: 1) añadir cada mes de contratos cuando salga su archivo (`gh workflow run integridad-placsp.yml`, `just integridad-placsp-pull`, `just integridad-contratos`); 2) ampliar las enmiendas a las demás leyes de la XIV y la XV cuando congreso.es vuelva a responder. Bloqueos del día: `docs/etl/name-and-shame-access-blockers.md` (incidentes `nso-2026-12-*`). Evidencia, método y órdenes: `docs/etl/sprints/INTEGRIDAD-20261223/`.
 
 ## Decisiones por partido: empleo, autónomos, sanidad e inmigración (`2026-11-11`)
 

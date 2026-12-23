@@ -10,7 +10,7 @@ retrieval date and a downloadable table.
 | Slice | Pages | Question it answers |
 |---|---|---|
 | Ayuntamientos | `/municipios/…` (one per town) | Who governs, what they earn, what they owe, do they pay on time and file their accounts? |
-| Contratos | `/contratos-publicos/…` | Where does public procurement show the warning signs used by the EU and the literature? |
+| Contratos | `/contratos-publicos/…` | Who wins public contracts, with how much competition, and which bodies depart from what others buying the same do? |
 | Lobbies | `/lobbies/…` | Who meets whom, how often, and where is there no register at all? |
 | Corrupción | `/corrupcion/…` | What have the courts found, how long does it take, who was pardoned? |
 | Deberes incumplidos | `/deberes-incumplidos/…` | Which legal duties do the State and the regions skip? |
@@ -22,6 +22,7 @@ retrieval date and a downloadable table.
   `manifest.json` (url, sha256, bytes, retrieved). Derived working files in `etl/data/derived/integridad/<slice>/`.
 - What the site build reads: `ui/site/radar/data/<slice>*.json` (small, committed, <= 2 MB each) and the open data
   people download: `ui/site/public/datos/<slice>/*.csv` (committed, <= 8 MB each, UTF-8, comma, header row, ISO dates).
+  Contracts are the exception (see `contratos.md`, Size).
 - Pages: `ui/site/radar/pages/<slice>.py` with `pages(ctx)`. Read `ui/site/radar/kit.py` (blocks and charts) and preview
   with `python3 ui/site/radar/build.py --out /tmp/radar-<slice> --only <slice>`. Standard library only in `ui/site/radar`.
 - Tests: `tests/test_integridad_<slice>.py` (unittest, offline, small fixtures): parsing traps, totals that must add up,
