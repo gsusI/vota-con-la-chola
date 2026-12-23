@@ -1764,6 +1764,12 @@ integridad-contratos:
   .venv-integridad/bin/python -m etl.integridad_es.contracts_publish
   .venv-integridad/bin/python -m unittest tests.test_integridad_contratos tests.test_integridad_datos
 
+# The two sections that read contratos.duckdb: run it after `integridad-contratos`.
+integridad-cruces:
+  .venv-integridad/bin/python etl/integridad_es/carteles_build.py
+  .venv-integridad/bin/python etl/integridad_es/puertas_build.py
+  .venv-integridad/bin/python -m unittest tests.test_integridad_carteles tests.test_integridad_puertas
+
 # Lossless disk reclaim: byte-identical local data files become copy-on-write
 # clones (APFS/reflink). Runs on the host; Docker bind mounts cannot clone.
 storage-dedupe-dry-run:

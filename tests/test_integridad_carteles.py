@@ -167,11 +167,10 @@ class Money(unittest.TestCase):
         con.execute("create table buyers (nif varchar, name varchar)")
         con.execute("create table tenders (entry_id varchar, title varchar)")
         con.execute("create table lots (entry_id varchar, result_n int, lot_id varchar, bnif varchar, wnif varchar, winner varchar, cpv varchar, money double, awarded date, link varchar, offers int, sys varchar)")
-        con.executemany("insert into buyers values (?,?)", [("S0000001A", "Ministerio de Prueba"), ("P0000002B", "Ayuntamiento de Prueba"), (M.CENTRAL, "Central de compras")])
+        con.executemany("insert into buyers values (?,?)", [("S0000001A", "Ministerio de Prueba"), ("P0000002B", "Ayuntamiento de Prueba")])
         lots = [("1", 1, "S0000001A", UNO, "Uno Inventada, S.A.", "30120000", 100.0, "2024-02-01", "0"),                        # before the decision
                 ("2", 1, "S0000001A", UNO, "UNO INVENTADA SA", "30120000", 200.0, "2024-07-01", "0"),
-                ("3", 1, M.CENTRAL, UNO, "Uno Inventada, S.A.", "30120000", 200.0, "2024-07-01", "0"),                          # the same purchase, published again
-                ("4", 1, M.CENTRAL, UNO, "Uno Inventada, S.A.", "30120000", 50.0, "2024-08-01", "0"),                           # published once
+                ("4", 1, "P0000002B", UNO, "Uno Inventada, S.A.", "30120000", 50.0, "2024-08-01", "0"),                         # another body
                 ("5", 1, "P0000002B", "U00000009", "UTE UNO INVENTADA - DOS DE PRUEBA", "30120000", 1000.0, "2025-01-01", "0"),  # two fined members, one contract
                 ("6", 1, "S0000001A", UNO, "Uno Inventada, S.A.", "30120000", 9000.0, "2025-01-01", "1"),                       # framework: a ceiling
                 ("7", 1, "S0000001A", DOS, "Dos de Prueba, S.L.", "45000000", 40.0, "2025-02-01", "0"),                         # another activity
@@ -182,7 +181,7 @@ class Money(unittest.TestCase):
         con.executemany("insert into tenders values (?, 'Contrato de prueba')", [(str(i),) for i in range(1, 11)])
         con.close()
         cls.con = duckdb.connect()
-        cls.copies = M.load(cls.con, db, "2025-06-30")
+        M.load(cls.con, db, "2025-06-30")
         M.who(cls.con, {r["nif"]: r["name"] for r in cls.ROWS if M.standing(r)})
         cls.out = M.per_case(cls.con, cls.CASE, cls.ROWS)
 
@@ -194,10 +193,6 @@ class Money(unittest.TestCase):
     def test_which_fines_stand(self) -> None:
         self.assertEqual([M.standing({"status": s, "today": t}) for s, t in (("confirmada", 1.0), ("rebajada", None), ("rebajada", 0.0), ("sin_sentencia", 1.0), ("anulada", 0.0), ("devuelta", 1.0), ("exenta", 0.0), ("desconocida", 1.0))],
                          [True, True, False, True, False, False, False, False])
-
-    def test_a_purchase_published_twice_counts_once(self) -> None:
-        self.assertEqual(self.copies, {"n": 1, "money": 200.0})
-        self.assertEqual(self.con.execute("select sum(money) from s where bnif = ?", [M.CENTRAL]).fetchone()[0], 50.0, "what only the central office publishes stays")
 
     def test_after_the_decision_and_only_of_companies_whose_fine_stands(self) -> None:
         self.assertEqual((self.out["since"], self.out["nifs"]), ("2024-06-01", 2))

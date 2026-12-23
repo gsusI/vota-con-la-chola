@@ -1,7 +1,7 @@
 # Public contracts (`/contratos-publicos/`)
 
-**Where we are:** 2,808 pages (hub, seven checks and rankings, 1,300 contracting bodies, 1,500 companies), a block on every
-town hall page with contracts, 8 open CSV files and 41 offline tests. **What is next:** add each month when its archive is
+**Where we are:** 2,810 pages (hub, seven checks and rankings, 1,300 contracting bodies, 1,502 companies), a block on every
+town hall page with contracts, 8 open CSV files and offline tests for every trap below. **What is next:** add each month when its archive is
 out (`Integridad PLACSP` workflow), and follow up companies that win under several tax numbers of one group. Data retrieved
 on 2026-12-23; contracts awarded up to 30 November 2026.
 
@@ -10,7 +10,8 @@ on 2026-12-23; contracts awarded up to 30 November 2026.
 ```bash
 gh workflow run integridad-placsp.yml -f targets="main:202612 aggregated:202612 minor:202612"   # the portal is slow: 2-3 h per month
 just integridad-placsp-pull <run id>       # Parquet into etl/data/derived/integridad/placsp (not versioned)
-just integridad-contratos                  # contratos.duckdb, open CSV, radar/data/contratos, tests
+just integridad-contratos                  # contratos.duckdb, open CSV, radar/data/contratos, tests (about 1 min)
+just integridad-cruces                     # cartels and revolving doors read contratos.duckdb: rebuild them after it
 python3 ui/site/radar/build.py --out /tmp/radar --only contratos
 ```
 
@@ -22,8 +23,8 @@ python3 ui/site/radar/build.py --out /tmp/radar --only contratos
 | `aggregated` | Tenders the regional platforms send to PLACSP | January 2024 to November 2026 |
 | `minor` | Minor contracts published on PLACSP | 2018 to November 2026 |
 
-865,796 tenders, 1,045,162 awarded lots and 3,642,939 minor contracts after keeping the newest version of each file. The
-main window of the pages is January 2024 to November 2026 (754,315 awards, 233.2 bn EUR without tax); minor contracts run
+865,795 tenders, 1,044,104 awarded lots and 3,642,939 minor contracts after keeping the newest version of each file. The
+main window of the pages is January 2024 to November 2026 (753,462 awards, 232.9 bn EUR without tax); minor contracts run
 from 2018, and the checks per body from 2023.
 
 ## The five checks
@@ -67,13 +68,13 @@ everything not negotiated without a call):
 
 | 2025 | Ours | Official |
 |---|---|---|
-| Awarded lots | 241,885 | 250,226 |
-| Money | 98.77 bn EUR | 112.33 bn EUR |
+| Awarded lots | 241,583 | 250,226 |
+| Money | 98.74 bn EUR | 112.33 bn EUR |
 | Without a call, lots | 9.5 % | 9.8 % |
 | Without a call, money | 27.4 % | 26.5 % |
 | One bidder | 41.9 % | 41.9 % |
 
-Most of the money gap is explained: 3.82 bn EUR are awards the platform carries twice (below) and the rest of what we drop
+Most of the money gap is explained: 3.86 bn EUR are awards the platform carries twice (below) and the rest of what we drop
 are impossible amounts. With both left in and by date of the award notice, our files give 244,893 lots and 107.31 bn EUR
 (−2 % and −4 %). The report says it does not modify the data of the platform except for obvious errors. The remaining 4 % is
 unexplained. With our stricter definition (only lots any company could win) the 2025 figure for one bidder is 35.0 %.
@@ -85,6 +86,13 @@ EU Single Market Scoreboard 2024: 33 % in Spain, 28 % in the median country.
   again with the tax id of the venture; other lots repeat the whole ceiling once per winner. If the rows of a lot add up to
   more than its budget, the lot counts once; with several companies behind, nobody is credited (`contracts_build.once`). In
   2024-2026: 5,058 rows for 2,121 lots, 10.5 bn EUR that would have been counted twice, mostly railway and road works.
+- **The central purchasing office publishes again what others award.** The Dirección General de Racionalización y
+  Centralización de la Contratación (S2801213F) puts out, under its own name, contracts another body had already awarded
+  against its framework agreements: same company, same day, same cent. The copy is dropped and the body that buys keeps the
+  contract (`contracts_build.republished`): 853 awards and 287.9 M EUR in 2024-2026. What only the office publishes stays.
+- **Winners with the buyer's own tax number.** 62 awards and 852 minor contracts name the body itself as the winner, a slip
+  when filling in the form. The award counts for the buyer and nobody is credited: one public company looked like a
+  supplier with 148 M EUR in contracts from itself.
 - **Framework agreements are ceilings.** System codes 1 and 2 never add up as money, and neither do files whose own title
   starts with «acuerdo marco» when the field says «none» (0.6 bn EUR).
 - **Rises.** A final price over ten times the announced ceiling is taken as a typing error (5 files). Of the 5,160 contracts
@@ -102,8 +110,17 @@ EU Single Market Scoreboard 2024: 33 % in Spain, 28 % in the median country.
   institution). Names come from the platform tree, matched node by node; the tax number decides what is one body, except for
   the regional platforms, which do not send it: those carry a key of ours that never leaves the build.
 - **Overruns** compare the price after the last published change with the estimated value, which already includes extensions
-  and foreseen changes. Only one-lot files whose initial price, changes and final price add up: 22,401.
+  and foreseen changes. Only one-lot files whose initial price, changes and final price add up: 22,396.
 - **People** who win contracts are counted, never named; a tax id of a person inside a title is replaced by `[DNI]`.
+
+## Stable addresses and repeatable builds
+
+- `etl/integridad_es/contratos_direcciones.csv` keeps the address of every page ever published, by tax number. A better
+  spelling of a name changes the title, never the address. Commit it with each rebuild.
+- A page stays while the body or company is within 5 % of the cut (`contracts_publish.SLACK`), so nobody enters and leaves
+  the site for a few euros.
+- Two builds from the same archives give the same bytes: decimals instead of floats for sums, and a tie-break in every
+  ranking. Checked with six full builds.
 
 ## What the data cannot say
 
@@ -115,4 +132,4 @@ EU Single Market Scoreboard 2024: 33 % in Spain, 28 % in the median country.
 ## Size
 
 `ui/site/radar/data/contratos/` holds 13.6 MB (two files of about 6 MB, one entry per page) and `sobrecostes.csv` is 8.4 MB:
-the only exceptions to the limits in the sprint README. Pages: 47 MB of HTML, 2,808 static files.
+the only exceptions to the limits in the sprint README. Pages: 47 MB of HTML, 2,810 static files.

@@ -3,8 +3,7 @@
 Counting rules:
   - money and period are those of /contratos-publicos/ (contracts_publish): awards of tenders from January 2024 to the end of the
     last monthly archive, without VAT, without framework set-ups (they are ceilings, not purchases) and without minor contracts;
-  - the State's central purchasing office publishes again the contracts that other bodies sign under its framework agreements:
-    same winner, same day and same amount, two files. They count once, in the body that uses them;
+  - what the platform publishes twice counts once: contracts_build has already taken the copies out;
   - only fines that no court has annulled count, and only from the day of the decision when it is later than January 2024;
   - an award belongs to a company when it carries its tax number and the winner is that company alone;
   - a joint venture (UTE) has a tax number of its own. We add it only when its name states the member with the words of
@@ -31,7 +30,6 @@ DB = ROOT / "etl/data/derived/integridad/contratos.duckdb"
 FROM = f"{YEARS[0]}-01-01"
 COVERAGE = ROOT / "ui/site/radar/data/contratos/nacional.json"
 INDRA = "A28599033"
-CENTRAL = "S2801213F"                                          # Dirección General de Racionalización y Centralización de la Contratación
 STANDS = ("confirmada", "rebajada", "sin_sentencia")          # fines that no court has annulled or sent back
 
 
@@ -87,17 +85,13 @@ def last_day() -> str:
     return json.loads(COVERAGE.read_text(encoding="utf-8"))["coverage"]["last"]
 
 
-def load(con, db: Path = DB, last: str | None = None) -> dict:
-    """`s`: one row per award that is money spent, with the columns this module needs. Returns the copies left out."""
+def load(con, db: Path = DB, last: str | None = None) -> None:
+    """`s`: one row per award that is money spent, with the columns this module needs."""
     con.execute(f"attach '{db.as_posix()}' as k (read_only)")
     con.execute(f"""create temp table s as
       select l.entry_id, l.result_n, l.lot_id, l.bnif, l.wnif, l.winner, l.cpv, l.money, l.awarded, l.link, l.offers, t.title, b.name bname
       from k.lots l join k.tenders t using (entry_id) left join k.buyers b on b.nif = l.bnif
       where l.awarded between '{FROM}' and '{last or last_day()}' and l.sys not in ('1','2')""")
-    twice = f"bnif = '{CENTRAL}' and money > 0 and (wnif, awarded, money) in (select (wnif, awarded, money) from s where bnif <> '{CENTRAL}' and wnif is not null and money > 0)"
-    n, eur = con.execute(f"select count(*), coalesce(sum(money), 0) from s where {twice}").fetchone()
-    con.execute(f"delete from s where {twice}")
-    return {"n": n, "money": round(eur, 2)}
 
 
 def who(con, nifs: dict[str, str]) -> None:
@@ -197,7 +191,7 @@ def largest_buyer(con, nif: str, rx: str) -> dict:
 
 def run(db: Path = DB) -> dict:
     con = duckdb.connect()
-    copies = load(con, db)
+    load(con, db)
     rows = defaultdict(list)
     names: dict[str, str] = {}
     first: dict[str, str] = {}
@@ -217,7 +211,7 @@ def run(db: Path = DB) -> dict:
         n, eur = con.execute(f"select count(*), coalesce(sum(money),0) from (select distinct entry_id, result_n, lot_id, money from m_all where {cond})").fetchone()
         grand[key] = {"n": n, "money": round(eur, 2)}
     by = cat.by_id()
-    return {"national": {"n": total_n, "money": round(total, 2), "from": str(lo), "to": str(hi), "copies": copies}, "grand": grand, "first": first,
+    return {"national": {"n": total_n, "money": round(total, 2), "from": str(lo), "to": str(hi)}, "grand": grand, "first": first,
             "cases": {c["id"]: per_case(con, c, rows[c["id"]]) for c in cat.CASES}, "firms": per_company(con, first),
             # The only decisions with enough awards on both sides of their date.
             "before_after": {k: before_after(con, by[k], rows[k]) for k in ("agencias-viaje", "alimentos-prisiones")},

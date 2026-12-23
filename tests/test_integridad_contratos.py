@@ -178,8 +178,9 @@ class Build(unittest.TestCase):
         folder = lambda i, **k: {"entry_id": str(i), "updated": "2026-05-01T10:00:00+02:00", "status": "RES", "folder_id": f"E{i}", "title": f"Contrato {i}", "link": f"https://e/{i}", "contract_type": "2", "cpv": "90910000", "procedure": "1", "system": "0", **cls.TOWN, **k}  # noqa: E731
         award = lambda i, **k: {"entry_id": str(i), "updated": "2026-05-01T10:00:00+02:00", "result_n": 1, "result_code": "8", "award_date": "2026-04-01", "offers": 1.0, "n_winners": 1, "winner": "Empresa de Prueba, S.A.", "winner_nif": "A-28017895", "amount_eur": 100.0, "lot_budget_eur": 100.0, **k}  # noqa: E731
         old = {"updated": "2026-03-01T10:00:00+02:00"}
+        central = {"buyer": "Central de compras", "buyer_nif": B.CENTRAL, "buyer_platform_id": "2", "procedure": "7", "system": "3", "buyer_parents": f"Central de compras > {AGE} > {SP}"}
         parquet(d, "main_202605_folders.parquet", [folder(1), folder(1, status="PUB", **old), folder(2, system="1"), folder(3), folder(4, procedure="3"), folder(5, status="ANUL"), folder(6, title="Obra de Fulana Inventada 12345678Z"),
-                                                      folder(7), folder(8), folder(9), folder(10), folder(11)], X.FOLDER_SCHEMA)
+                                                      folder(7), folder(8), folder(9), folder(10), folder(11), folder(12, **central), folder(13, **central), folder(14, procedure="3")], X.FOLDER_SCHEMA)
         parquet(d, "main_202605_awards.parquet", [award(1), award(1, offers=9.0, **old), award(2, amount_eur=1e6, lot_budget_eur=1e6), award(3, amount_eur=1e6), award(4), award(5), award(6, winner="Fulana Inventada Prueba", winner_nif="12345678Z"),
                                                      # 7: a joint venture, first with a registry number and then with its tax id
                                                      award(7, winner="UTE UNO-DOS", winner_nif="303283"), award(7, result_n=2, winner="UTE Uno Dos, Ley 18/1982", winner_nif="U70749395"),
@@ -188,12 +189,17 @@ class Build(unittest.TestCase):
                                                      award(9, amount_eur=40.0), award(9, result_n=2, amount_eur=40.0),
                                                      # 10: the same, half price, so both fit in the budget. 11: two firms that share a lot
                                                      award(10, amount_eur=45.0, winner_nif="303284"), award(10, result_n=2, amount_eur=45.0, winner_nif="U22806442"),
-                                                     award(11, amount_eur=60.0), award(11, result_n=2, amount_eur=40.0, winner="Firma 2, S.L.", winner_nif="B06982052")], X.AWARD_SCHEMA)
+                                                     award(11, amount_eur=60.0), award(11, result_n=2, amount_eur=40.0, winner="Firma 2, S.L.", winner_nif="B06982052"),
+                                                     # 12: the central purchasing office publishes 11 again. 13: only it publishes this one
+                                                     award(12, amount_eur=60.0), award(13, amount_eur=61.0),
+                                                     award(14, winner="UTE Tres Cuatro", winner_nif="P2807900B")], X.AWARD_SCHEMA)
         parquet(d, "aggregated_202605_folders.parquet", [folder(20, **{k: None for k in cls.TOWN}, link="https://contractaciopublica.cat/1") | {"buyer": "Ajuntament de Reus", "buyer_parents": "Entitats locals"}], X.FOLDER_SCHEMA)
         parquet(d, "aggregated_202605_awards.parquet", [award(20, offers=3.0, award_date=None)], X.AWARD_SCHEMA)
         small = [(30, "2026-01-10", 14900.0), (31, "2026-02-10", 14800.0), (32, "2026-02-10", 14700.0), (33, "2026-03-01", 100.0), (34, "2018-03-08", 17000.0), (35, "2018-03-09", 17000.0)]
         parquet(d, "minor_202605_folders.parquet", [folder(i, procedure="6", can_date="2026-05-20") for i, _, _ in small], X.FOLDER_SCHEMA)
         parquet(d, "minor_202605_awards.parquet", [award(i, award_date=day, amount_eur=eur) for i, day, eur in small], X.AWARD_SCHEMA)
+        cls.real, B.ADDRESSES = B.ADDRESSES, d / "direcciones.csv"
+        B.ADDRESSES.write_text("tipo,nif,direccion\nempresa,A28017895,nombre-de-antes\norganismo,P2807900B,ayuntamiento-de-siempre\n", encoding="utf-8")
         cls.con = B.build(d, d / "x.duckdb")
         W.views(cls.con)
         cls.out = object.__new__(W.Out)
@@ -201,6 +207,7 @@ class Build(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls) -> None:
+        B.ADDRESSES = cls.real
         cls.con.close()
         cls.tmp.cleanup()
 
@@ -222,6 +229,27 @@ class Build(unittest.TestCase):
         self.assertEqual(got["10"], [("U22806442", 1, 45.0)])
         self.assertEqual(got["11"], [("A28017895", 1, 60.0), ("B06982052", 1, 40.0)], "a lot shared between two firms adds up to its price")
         self.assertEqual(self.one("select lots, rows_before, eur_before, eur_after from once where y = 2026"), (3, 7, 590.0, 245.0))
+
+    def test_the_central_purchasing_office_does_not_count_the_contracts_of_others_again(self) -> None:
+        self.assertEqual(self.con.execute("select entry_id, money from lots where bnif = ?", [B.CENTRAL]).fetchall(), [("13", 61.0)], "what only the central office publishes stays")
+        self.assertEqual(self.one("select sum(money) from lots where entry_id = '11'")[0], 100.0, "the body that signs keeps its contract")
+        self.assertEqual(self.one("select lots, eur from republished where y = 2026"), (1, 60.0))
+
+    def test_a_body_does_not_win_its_own_contract(self) -> None:
+        self.assertEqual(self.one("select winner, wnif, money from lots where entry_id = '14'"), ("UTE Tres Cuatro", None, 100.0), "the buyer wrote its own tax number")
+
+    def test_a_published_address_never_changes(self) -> None:
+        self.assertEqual(self.one("select slug from buyers where nif = 'P2807900B'")[0], "ayuntamiento-de-siempre")
+        firms = {s["wnif"]: s["slug"] for s in W.supplier_table(self.out)}
+        self.assertEqual(firms["A28017895"], "nombre-de-antes", "the name may change, the address does not")
+        self.assertEqual(firms["B06982052"], "firma-2-s-l")
+        self.assertEqual(W.register("empresa", [{"nif": "A28017895", "slug": "otro"}, {"nif": "B06982052", "slug": "firma-2-s-l"}]), 1)
+        self.assertEqual(B.addresses("empresa"), {"A28017895": "nombre-de-antes", "B06982052": "firma-2-s-l"})
+
+    def test_a_page_stays_while_it_is_near_the_cut(self) -> None:
+        rows = [{"nif": f"N{i:03}", "w": 300 - i} for i in range(300)]
+        got = [r["nif"] for r in W.choose(rows, "nif", lambda r: r["w"], 100, {"N103": "a", "N200": "b"})]
+        self.assertEqual((len(got), got[-1]), (101, "N103"), "one of the two old pages is close enough")
 
     def test_negotiated_contracts_are_not_open_competition(self) -> None:
         self.assertEqual({r[0] for r in self.con.execute("select entry_id from open_lots").fetchall()}, {"1", "3", "6", "7", "8", "9", "10", "11", "20"})

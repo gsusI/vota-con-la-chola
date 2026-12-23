@@ -14,6 +14,7 @@ import json
 import math
 import re
 from collections import defaultdict
+from decimal import Decimal
 from pathlib import Path
 
 import duckdb
@@ -31,6 +32,7 @@ NEAR = 0.9                          # "just under the limit": the last tenth
 # better than bodies that do not (with every contract as base, the share mostly measured that: correlation 0.88).
 FLOOR = 5000
 BUYER_PAGES, SUPPLIER_PAGES = 1300, 1500
+SLACK = 1.05                        # a page already published stays while it is this close to the cut: pages do not come and go
 # https://www.hacienda.gob.es/rsc/oirescon/informe-anual-supervision-2026/ias2026-modulo1.pdf
 OFFICIAL_2025 = {"lots": 250226, "eur": 112331.76e6, "direct_n": 24521, "direct_eur": 29727.82e6, "rest": 225695, "single": 94639, "levels": {"Estado": [60490, 53501.63e6], "Local": [110410, 25722.55e6], "Autonómica": [79326, 33107.59e6]}}
 CPV = {"03": "productos agrícolas y ganaderos", "09": "energía y combustibles", "14": "productos de minería", "15": "alimentos y bebidas", "16": "maquinaria agrícola", "18": "ropa y calzado",
@@ -60,7 +62,17 @@ def cut(text: str, size: int) -> str:
 
 
 def r2(v, nd=2):
-    return None if v is None else round(float(v), nd)
+    """Rounds twice, so that what a sum in parallel leaves in the last digits never decides a half."""
+    return None if v is None else round(round(float(v), nd + 2), nd)
+
+
+def tidy(v, nd: int = 6):
+    """Rounds every float: cents for money, `nd` decimals for shares. Sums made in parallel differ in the last digits."""
+    if isinstance(v, (float, Decimal)):
+        return round(float(v), nd if abs(v) < 100 else 2)
+    if isinstance(v, dict):
+        return {k: tidy(x, nd) for k, x in v.items()}
+    return [tidy(x, nd) for x in v] if isinstance(v, (list, tuple)) else v
 
 
 class Out:
@@ -72,7 +84,7 @@ class Out:
     def rows(self, sql: str, *args) -> list[dict]:
         cur = self.con.execute(sql, args)
         cols = [d[0] for d in cur.description]
-        return [dict(zip(cols, r)) for r in cur.fetchall()]
+        return [{c: float(v) if isinstance(v, Decimal) else v for c, v in zip(cols, r)} for r in cur.fetchall()]
 
     def one(self, sql: str) -> dict:
         return self.rows(sql)[0]
@@ -82,23 +94,25 @@ class Out:
             w = csv.DictWriter(fh, fieldnames=list(rows[0]), lineterminator="\n")
             w.writeheader()
             for r in rows:
-                w.writerow({k: ("" if v is None else round(v, 4) if isinstance(v, float) else v) for k, v in r.items()})
+                w.writerow({k: "" if v is None else tidy(v, 4) for k, v in r.items()})
         print(f"contracts_publish: {name}: {len(rows):,} rows, {(OPEN / name).stat().st_size / 1e6:.1f} MB")
 
     def json(self, name: str, data) -> None:
         path = DATA / name
-        path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str) + "\n", encoding="utf-8")
+        path.write_text(json.dumps(tidy(data), ensure_ascii=False, separators=(",", ":"), default=str) + "\n", encoding="utf-8")
         print(f"contracts_publish: {name}: {path.stat().st_size / 1e6:.2f} MB")
 
 
 def views(con) -> None:
-    """Working views shared by the national, buyer and supplier tables. Companies carry their readable name everywhere."""
+    """Working views shared by the national, buyer and supplier tables. Companies carry their readable name everywhere.
+
+    Money and expected shares are decimals: their sums are exact, so the same archives always give the same files."""
     named = pandas.DataFrame([(k, company(n)) for k, n in con.execute("select nif, name from suppliers").fetchall()], columns=["nif", "name"]).astype("string")
     con.register("named_df", named)
     con.execute("create or replace temp table named as select * from named_df")
     con.unregister("named_df")
     con.execute(f"""create or replace temp view aw as
-      select l.*, t.title, t.called, t.deadline, t.folder_id, b.name bname, b.level, b.region, b.slug bslug, s.name sname
+      select l.* replace (l.money::decimal(18, 2) as money), t.title, t.called, t.deadline, t.folder_id, b.name bname, b.level, b.region, b.slug bslug, s.name sname
       from lots l join tenders t using (entry_id) left join buyers b on b.nif = l.bnif left join named s on s.nif = l.wnif
       where l.y between {YEARS[0]} and {YEARS[-1]}""")
     # Direct award: negotiated without a call for tenders. Framework set-ups (sys 1, 2) are ceilings, not purchases: out of money.
@@ -107,16 +121,16 @@ def views(con) -> None:
     con.execute("""create or replace temp view nego as
       with b as (select *, coalesce(left(cpv, 2), '') div, case when money < 15000 then 'a' when money < 60000 then 'b' when money < 140000 then 'c' when money < 1000000 then 'd' when money is null then 'x' else 'e' end size, (proc = '3')::int direct, coalesce(kind, '') what from spend),
            c as (select what, div, size, count(*) n, avg(direct) p from b group by all), k as (select what, avg(direct) p from b group by 1)
-      select b.*, case when c.n >= 30 then c.p else k.p end expected from b join c using (what, div, size) join k using (what)""")
+      select b.*, (case when c.n >= 30 then c.p else k.p end)::decimal(9, 6) expected from b join c using (what, div, size) join k using (what)""")
     # Minor contracts, one row each. `big`: the base of the shares at the limit.
     con.execute(f"""create or replace temp view mn as
-      select m.*, b.name bname, b.level, b.region, b.slug bslug, s.name sname, m.amt >= {NEAR} * m.lim and m.amt <= m.lim near, m.amt >= {FLOOR} and m.amt <= m.lim big, (m.kind = '3') works
+      select m.* replace (m.amt::decimal(18, 2) as amt), b.name bname, b.level, b.region, b.slug bslug, s.name sname, m.amt >= {NEAR} * m.lim and m.amt <= m.lim near, m.amt >= {FLOOR} and m.amt <= m.lim big, (m.kind = '3') works
       from minors m left join buyers b on b.nif = m.bnif left join named s on s.nif = m.wnif where m.amt > 0 and m.kind in ('1','2','3')""")
     # Share at the limit that a buyer, or a supplier, would have if it did as the country does with the same purchases.
     con.execute("""create or replace temp view mscored as
       with b as (select *, coalesce(left(cpv, 2), '') div from mn where big and y between 2023 and 2026),
            c as (select kind, div, count(*) n, avg(near::int) p from b group by all), k as (select kind, avg(near::int) p from b group by 1)
-      select b.*, case when c.n >= 300 then c.p else k.p end expected from b join c using (kind, div) join k using (kind)""")
+      select b.*, (case when c.n >= 300 then c.p else k.p end)::decimal(9, 6) expected from b join c using (kind, div) join k using (kind)""")
 
 
 def national(o: Out) -> dict:
@@ -134,7 +148,7 @@ def national(o: Out) -> dict:
     d["coverage"]["read"] = max(json.loads(p.read_text(encoding="utf-8")).get("retrieved_at", "")[:10] for p in B.PARQUET.glob("*_receipt.json"))
     # Years whose twelve monthly archives of minor contracts are all here.
     d["full_minor_years"] = [y for y in range(2018, 2027) if ["minor", str(y)] in files or sum(f == "minor" and p.startswith(str(y)) for f, p in files) == 12]
-    d["coverage"]["minors"] = o.rows("select y, count(*) n, sum(amt) eur from minors where y between 2018 and 2026 and amt > 0 and amt <= lim group by 1 order by 1")
+    d["coverage"]["minors"] = o.rows("select y, count(*) n, sum(amt::decimal(18, 2)) eur from minors where y between 2018 and 2026 and amt > 0 and amt <= lim group by 1 order by 1")
     d["single_year"] = o.rows(f"""select y, count(*) n, avg((offers = 1)::int) filter(where proc <> '3' and offers >= 1) official, count(*) filter(where proc <> '3' and offers >= 1) n_official,
                                   avg((offers = 1)::int) filter(where {comp}) open, count(*) filter(where {comp}) n_open from lots where y between 2023 and 2026 group by 1 order by 1""")
     d["single_level"] = o.rows(f"select level, count(*) n, avg((offers = 1)::int) share from aw where {comp} and level is not null group by 1 order by 3 desc")
@@ -155,10 +169,12 @@ def national(o: Out) -> dict:
     # every lot awarded in 2025 outside framework set-ups, one bidder over everything not negotiated without a call.
     cols = "count(*) lots, sum(money) eur, count(*) filter(where proc = '3') direct_n, sum(money) filter(where proc = '3') direct_eur, count(*) filter(where proc <> '3') rest, count(*) filter(where proc <> '3' and offers = 1) single"
     d["benchmark"] = {"ours": o.one(f"select {cols} from spend where y = 2025"), "official": OFFICIAL_2025,
-                      "levels": {r["level"]: [r["lots"], r["eur"]] for r in o.rows(f"select level, {cols} from spend where y = 2025 and level is not null group by 1")},
-                      "as_published": o.one("select lots, eur from as_published where y = 2025"), "once": o.one("select lots, rows_before, eur_before - eur_after eur from once where y = 2025")}
+                      "levels": {r["level"]: [r["lots"], r["eur"]] for r in o.rows(f"select level, {cols} from spend where y = 2025 and level is not null group by 1 order by 1")},
+                      "as_published": o.one("select lots, eur from as_published where y = 2025"), "once": o.one("select lots, rows_before, eur_before - eur_after eur from once where y = 2025"),
+                      "republished": o.one("select lots, eur from republished where y = 2025")}
     # Awards the platform carries more than once (contracts_build.once), over the whole window.
     d["once"] = o.one("select sum(lots)::bigint lots, sum(rows_before)::bigint rows_before, sum(eur_before) eur_before, sum(eur_after) eur_after from once where y between 2024 and 2026")
+    d["republished"] = o.one("select sum(lots)::bigint lots, sum(eur) eur from republished where y between 2024 and 2026")
     d["concentration"] = o.one("""with s as (select wnif, sum(money) eur from spend where sname is not null group by 1), r as (select eur, row_number() over (order by eur desc) k from s)
                                   select count(*) companies, sum(eur) eur, sum(eur) filter(where k <= 10) top10, sum(eur) filter(where k <= 100) top100, sum(eur) filter(where k <= 1000) top1000 from r""")
     d["town_single"] = o.one("select avg(single) s from scored join buyers b on b.nif = bnif where b.town")["s"]
@@ -187,21 +203,21 @@ def repeated(o: Out) -> list[dict]:
 
     By contracting body and not by tax id: a regional government signs with one id through a hundred boards that buy on their own."""
     rows = o.rows(f"""
-      select bnif, bname organismo, bslug, mode(buyer) organo, wnif, sname empresa, y ejercicio, case when works then 'obras' else 'servicios y suministros' end tipo, max(lim) limite,
+      select bnif, bname organismo, bslug, mode(buyer order by buyer) organo, wnif, sname empresa, y ejercicio, case when works then 'obras' else 'servicios y suministros' end tipo, max(lim) limite,
         count(*) contratos, count(*) filter(where near) al_limite, sum(amt) importe, sum(amt) filter(where near) importe_al_limite, count(distinct awarded) filter(where near) fechas,
-        list({{'t': left(title, 160), 'e': amt, 'd': awarded, 'l': link}} order by awarded, amt desc) filter(where near) detalle
+        list({{'t': left(title, 160), 'e': amt, 'd': awarded, 'l': link}} order by awarded, amt desc, link) filter(where near) detalle
       from mn where sname is not null and bname is not null and amt <= lim and y between 2018 and 2026 and awarded >= '2018-03-09'
-      group by bnif, bname, bslug, coalesce(bpid, buyer), wnif, sname, y, works having count(*) filter(where near) >= 3 order by al_limite desc, importe_al_limite desc, bnif, wnif""")
+      group by bnif, bname, bslug, coalesce(bpid, buyer), wnif, sname, y, works having count(*) filter(where near) >= 3 order by al_limite desc, importe_al_limite desc, bnif, wnif, organo, ejercicio, tipo, coalesce(bpid, buyer)""")
     return rows
 
 
 def same_day(o: Out) -> list[dict]:
     """Same contracting body, same company, same award date: contracts that together exceed the limit each one respects."""
     return o.rows(f"""
-      select bnif, bname organismo, bslug, mode(buyer) organo, wnif, sname empresa, awarded fecha, case when works then 'obras' else 'servicios y suministros' end tipo, max(lim) limite,
-        count(*) contratos, count(*) filter(where near) al_limite, sum(amt) importe, list({{'t': left(title, 160), 'e': amt, 'l': link}} order by amt desc)[1:12] detalle
+      select bnif, bname organismo, bslug, mode(buyer order by buyer) organo, wnif, sname empresa, awarded fecha, case when works then 'obras' else 'servicios y suministros' end tipo, max(lim) limite,
+        count(*) contratos, count(*) filter(where near) al_limite, sum(amt) importe, list({{'t': left(title, 160), 'e': amt, 'l': link}} order by amt desc, link)[1:12] detalle
       from mn where sname is not null and bname is not null and amt <= lim and awarded >= '2018-03-09' and y <= 2026
-      group by bnif, bname, bslug, coalesce(bpid, buyer), wnif, sname, awarded, works having count(*) >= 2 and sum(amt) > max(lim) and count(*) filter(where near) >= 2 order by importe desc, bnif, wnif""")
+      group by bnif, bname, bslug, coalesce(bpid, buyer), wnif, sname, awarded, works having count(*) >= 2 and sum(amt) > max(lim) and count(*) filter(where near) >= 2 order by importe desc, bnif, wnif, organo, fecha, tipo, coalesce(bpid, buyer)""")
 
 
 def overruns(o: Out) -> list[dict]:
@@ -226,7 +242,7 @@ def overruns(o: Out) -> list[dict]:
                     "wnif": r["wnif"] if r["empresa"] else None, "adjudicado": str(r["d"]), "ofertas": r["offers"], "importe": r["aw"], "valor_estimado": r["est"], "final": final, "cambios": len(deltas),
                     "sube_pct": final / r["aw"] - 1 if r["aw"] >= 0.05 * r["est"] else None,  # below that the award is a price per unit
                     "sobre_estimado": final - r["est"], "enlace": r["enlace"], "emergencia": r["urgency"] == "3", "tecleo": final > 10 * r["est"]})
-    return sorted(out, key=lambda x: -x["sobre_estimado"])
+    return sorted(out, key=lambda x: (-x["sobre_estimado"], x["enlace"]))
 
 
 RENTAL = re.compile(r"(?i)alquiler|arrendamiento|maquinaria|cami[oó]n|retro|dumper|excavadora")
@@ -258,7 +274,7 @@ def rises(over: list[dict]) -> dict:
 def direct_awards(o: Out) -> tuple[list[dict], list[dict]]:
     """Negotiated without a call for tenders: the biggest contracts, and the sectors that use it most."""
     top = o.rows("""select bnif, bname organismo, bslug, level nivel, left(title, 220) titulo, case when sname is not null then wnif end wnif, sname empresa, n_winners, money importe, awarded fecha, kind, left(cpv, 2) cpv, link enlace
-                    from spend where proc = '3' and money > 0 and bname is not null order by money desc limit 1000""")
+                    from spend where proc = '3' and money > 0 and bname is not null order by money desc, link, result_n, wnif limit 1000""")
     by = o.rows("""select left(cpv, 2) div, count(*) filter(where proc = '3') n, count(*) total, sum(money) filter(where proc = '3') eur, sum(money) total_eur from spend group by 1 having count(*) filter(where proc = '3') >= 40 order by 4 desc""")
     return top, [r | {"name": CPV.get(r["div"], "otros")} for r in by]
 
@@ -294,7 +310,7 @@ def buyer_table(o: Out) -> list[dict]:
                     out[r["bnif"]][c] = r[c]
 
     add("select bnif, count(*) lots, sum(money) eur, count(*) filter(where proc = '3') direct_n, sum(money) filter(where proc = '3') direct_eur, count(distinct wnif) winners from spend group by 1")
-    add("select bnif, count(*) single_base, sum(single) single_n, sum(expected) single_exp from scored group by 1")
+    add("select bnif, count(*) single_base, sum(single) single_n, sum(expected::decimal(9, 6)) single_exp from scored group by 1")
     add("select bnif, count(*) direct_base, sum(expected) direct_exp from nego group by 1")
     add("""select bnif, median(1 - amt / budget) discount from aw where proc in ('1','9') and sys = '0' and offers >= 1 and amt > 0 and budget > 0 and amt / budget between 0.2 and 1.001 group by 1 having count(*) >= 20""")
     add("select bnif, count(*) minors, sum(amt) minors_eur from mn where y between 2023 and 2026 and amt <= lim group by 1")
@@ -315,7 +331,7 @@ def supplier_table(o: Out) -> list[dict]:
     for r in o.rows("""select wnif, any_value(sname) as name, count(*) lots, sum(money) eur, count(distinct coalesce(bnif, entry_id)) buyers, count(*) filter(where proc = '3') direct_n, sum(money) filter(where proc = '3') direct_eur
                        from spend where sname is not null group by 1"""):
         out[r["wnif"]] = r
-    for r in o.rows("select wnif, count(*) single_base, sum(single) single_n, sum(expected) single_exp from scored where wnif is not null group by 1"):
+    for r in o.rows("select wnif, count(*) single_base, sum(single) single_n, sum(expected::decimal(9, 6)) single_exp from scored where wnif is not null group by 1"):
         if r["wnif"] in out:
             out[r["wnif"]].update({k: r[k] for k in ("single_base", "single_n", "single_exp")})
     for r in o.rows("select wnif, any_value(sname) as name, count(*) minors, sum(amt) minors_eur, count(*) filter(where near) near_n, count(distinct bnif) minor_buyers from mn where sname is not null and y between 2023 and 2026 and amt <= lim group by 1"):
@@ -323,10 +339,11 @@ def supplier_table(o: Out) -> list[dict]:
     for r in out.values():
         for k in ("eur", "direct_eur", "single_base", "single_n", "single_exp", "minors", "minors_eur", "near_n", "minor_buyers"):
             r[k] = r.get(k) or 0
-    seen: set[str] = set()
-    for r in sorted(out.values(), key=lambda r: -(r["eur"] + r["minors_eur"])):
+    kept = B.addresses("empresa")
+    seen = set(kept.values())
+    for r in sorted(out.values(), key=lambda r: (-round(r["eur"] + r["minors_eur"], 2), r["wnif"])):
         base = B.slug(r["name"]) or r["wnif"].lower()
-        r["slug"] = base if base not in seen else f"{base}-{r['wnif'].lower()}"
+        r["slug"] = kept.get(r["wnif"]) or (base if base not in seen else f"{base}-{r['wnif'].lower()}")
         seen.add(r["slug"])
     return list(out.values())
 
@@ -392,6 +409,24 @@ def spelling(name: str) -> str:
     return ("".join(parts) + form).strip()
 
 
+def choose(rows, key: str, weight, size: int, published: dict[str, str]) -> list[dict]:
+    """Who gets a page: the first `size` by weight, and those that already have one while they stay just behind."""
+    ranked = sorted(rows, key=lambda r: (-round(weight(r), 6), r[key]))
+    return ranked[:size] + [r for r in ranked[size:int(size * SLACK)] if r[key] in published]
+
+
+def register(kind: str, pages: list[dict]) -> int:
+    """Writes down the addresses of the new pages. A page that leaves keeps its own, in case it comes back."""
+    rows = list(csv.DictReader(B.ADDRESSES.read_text(encoding="utf-8").splitlines())) if B.ADDRESSES.exists() else []
+    known = {(r["tipo"], r["nif"]) for r in rows}
+    new = [{"tipo": kind, "nif": p["nif"], "direccion": p["slug"]} for p in pages if (kind, p["nif"]) not in known]
+    with B.ADDRESSES.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=("tipo", "nif", "direccion"), lineterminator="\n")
+        w.writeheader()
+        w.writerows(sorted(rows + new, key=lambda r: (r["tipo"], r["nif"])))
+    return len(new)
+
+
 def details(o: Out, buyers: list[dict], suppliers: list[dict], pairs: list[dict], over: list[dict], more_b: set[str], more_s: set[str]) -> tuple[list[dict], list[dict]]:
     """What each buyer page and each supplier page lists."""
     con = o.con
@@ -408,17 +443,17 @@ def details(o: Out, buyers: list[dict], suppliers: list[dict], pairs: list[dict]
     by_year_b = grouped("select bnif, y, count(*) n, sum(money) eur from spend where bnif is not null group by all order by y", "bnif")
     by_year_s = grouped("select wnif, y, count(*) n, sum(money) eur from spend where sname is not null group by all order by y", "wnif")
     top_s = grouped(f"""select bnif, wnif, count(*) n, sum(money) eur, count(*) filter(where offers = 1 and sys = '0' and proc in {B.COMPETITIVE}) alone from spend where bnif is not null and sname is not null
-                       group by bnif, wnif qualify row_number() over (partition by bnif order by sum(money) desc nulls last) <= 8""", "bnif")
+                       group by bnif, wnif qualify row_number() over (partition by bnif order by sum(money) desc nulls last, wnif) <= 8 order by bnif, eur desc nulls last, wnif""", "bnif")
     people = {r["bnif"]: r["n"] for r in o.rows("select bnif, count(*) n from spend where bnif is not null and regexp_matches(wnif, '^[0-9XYZKLM][0-9]{7}[A-Z]$') group by 1")}
     top_b = grouped("""select wnif, coalesce(bnif, '') bnif, any_value(coalesce(bname, buyer)) bname, count(*) n, sum(money) eur from (select s.*, t.buyer from spend s join tenders t using (entry_id)) where sname is not null
-                       group by wnif, coalesce(bnif, ''), case when bnif is null then buyer end qualify row_number() over (partition by wnif order by sum(money) desc nulls last) <= 10""", "wnif")
+                       group by wnif, coalesce(bnif, ''), case when bnif is null then buyer end qualify row_number() over (partition by wnif order by sum(money) desc nulls last, coalesce(bnif, ''), any_value(buyer)) <= 10 order by wnif, eur desc nulls last, bnif, bname""", "wnif")
     cols = "left(title, 180) t, money e, offers o, proc p, awarded d, link l"
     firm = f"case when sname is null and regexp_matches(upper(winner), '{FIRM}') then winner end"
-    big_b = grouped(f"select bnif, case when sname is not null then wnif end w, {firm} wn, n_winners nw, {cols} from spend where bnif is not null and money > 0 qualify row_number() over (partition by bnif order by money desc) <= 8", "bnif")
-    big_s = grouped(f"select wnif, bnif b, bname bn, {cols} from spend where sname is not null and money > 0 qualify row_number() over (partition by wnif order by money desc) <= 8", "wnif")
+    big_b = grouped(f"select bnif, case when sname is not null then wnif end w, {firm} wn, n_winners nw, {cols} from spend where bnif is not null and money > 0 qualify row_number() over (partition by bnif order by money desc, link, result_n) <= 8 order by bnif, money desc, link, result_n", "bnif")
+    big_s = grouped(f"select wnif, bnif b, bname bn, {cols} from spend where sname is not null and money > 0 qualify row_number() over (partition by wnif order by money desc, link, result_n) <= 8 order by wnif, money desc, link, result_n", "wnif")
     minor_s = grouped("""select bnif, wnif, count(*) n, sum(amt) eur, count(*) filter(where near) near from mn where bnif is not null and sname is not null and y between 2023 and 2026 and amt <= lim
-                         group by bnif, wnif qualify row_number() over (partition by bnif order by sum(amt) desc) <= 6""", "bnif")
-    sector_s = grouped("select wnif, left(cpv, 2) div, count(*) n, sum(money) eur from spend where sname is not null group by wnif, left(cpv, 2) qualify row_number() over (partition by wnif order by count(*) desc) <= 4", "wnif")
+                         group by bnif, wnif qualify row_number() over (partition by bnif order by sum(amt) desc, wnif) <= 6 order by bnif, eur desc, wnif""", "bnif")
+    sector_s = grouped("select wnif, left(cpv, 2) div, count(*) n, sum(money) eur from spend where sname is not null group by wnif, left(cpv, 2) qualify row_number() over (partition by wnif order by count(*) desc, left(cpv, 2)) <= 4 order by wnif, n desc, div", "wnif")
     pair_b, pair_s = defaultdict(list), defaultdict(list)
     for p in pairs:
         pair_b[p["bnif"]].append(p)
@@ -441,8 +476,9 @@ def details(o: Out, buyers: list[dict], suppliers: list[dict], pairs: list[dict]
     # A page needs something to say: enough awards or minor contracts. The biggest first, up to the static-file budget.
     def weight(b):
         return b["lots"] + b["minors"] / 25 + (b["eur"] or 0) / 2e6 + 3 * len(pair_b.get(b["nif"], ()))
-    chosen_b = sorted((b for b in buyers if b["lots"] >= 25 or b["minors"] >= 150), key=lambda b: -weight(b))[:BUYER_PAGES]
-    chosen_s = sorted((s for s in suppliers if s["lots"] >= 10 or (s["eur"] or 0) >= 5e6 or len(pair_s.get(s["wnif"], ())) >= 2), key=lambda s: -(s["lots"] + (s["eur"] or 0) / 4e5 + s["minors"] / 25 + 3 * len(pair_s.get(s["wnif"], ()))))[:SUPPLIER_PAGES]
+    chosen_b = choose((b for b in buyers if b["lots"] >= 25 or b["minors"] >= 150), "nif", weight, BUYER_PAGES, B.addresses("organismo"))
+    chosen_s = choose((s for s in suppliers if s["lots"] >= 10 or (s["eur"] or 0) >= 5e6 or len(pair_s.get(s["wnif"], ())) >= 2), "wnif",
+                      lambda s: s["lots"] + (s["eur"] or 0) / 4e5 + s["minors"] / 25 + 3 * len(pair_s.get(s["wnif"], ())), SUPPLIER_PAGES, B.addresses("empresa"))
     in_b, in_s = {b["nif"] for b in chosen_b}, {s["wnif"] for s in chosen_s}
 
     pages_b = []
@@ -500,6 +536,7 @@ def main() -> None:
     direct, nat["direct_sector"] = direct_awards(o)
     nat["party"] = by_party(o)
     pages_b, pages_s = details(o, buyers, suppliers, pairs, over, {d["bnif"] for d in direct[:120]}, {d["wnif"] for d in direct[:120] if d["wnif"]})
+    print(f"contracts_publish: new addresses: {register('organismo', pages_b)} bodies, {register('empresa', pages_s)} companies")
     nat["counts"] = {"buyers": len(buyers), "suppliers": len(suppliers), "buyer_pages": len(pages_b), "supplier_pages": len(pages_s)}
     o.json("nacional.json", nat)
     o.json("organismos.json", pages_b)
@@ -520,10 +557,10 @@ def main() -> None:
     o.csv("organismos.csv", [{"nif": real(b["nif"]), "organismo": b["name"], "administracion": b["level"], "comunidad": b["region"], "municipio_ine": b["ine"], "adjudicaciones": b["lots"], "importe_eur": b["eur"], "empresas_distintas": b["winners"],
                               "lotes_con_concurrencia_posible": b["single_base"], "lotes_un_solo_licitador": b["single_n"], "un_solo_licitador_esperados": b["single_exp"], "rebaja_mediana": b["discount"], "negociado_sin_publicidad": b["direct_n"],
                               "negociado_sin_publicidad_esperados": b["direct_exp"], "negociado_sin_publicidad_eur": b["direct_eur"], "contratos_menores": b["minors"], "contratos_menores_eur": b["minors_eur"], "menores_desde_5000_eur": b["near_base"], "menores_al_limite": b["near_n"], "menores_al_limite_esperados": b["near_exp"],
-                              "menores_publicados_tarde": b["late_share"]} for b in sorted(buyers, key=lambda b: -(b["lots"] + b["minors"])) if b["lots"] >= 5 or b["minors"] >= 20])
+                              "menores_publicados_tarde": b["late_share"]} for b in sorted(buyers, key=lambda b: (-(b["lots"] + b["minors"]), b["nif"])) if b["lots"] >= 5 or b["minors"] >= 20])
     o.csv("empresas.csv", [{"nif": s["wnif"], "empresa": s["name"], "adjudicaciones": s["lots"], "importe_eur": s["eur"], "organismos": s["buyers"], "lotes_con_concurrencia_posible": s["single_base"], "lotes_un_solo_licitador": s["single_n"],
                             "un_solo_licitador_esperados": s["single_exp"], "negociado_sin_publicidad": s["direct_n"], "negociado_sin_publicidad_eur": s["direct_eur"], "contratos_menores": s["minors"], "contratos_menores_eur": s["minors_eur"],
-                            "menores_al_limite": s["near_n"]} for s in sorted(suppliers, key=lambda s: -(s["eur"] + s["minors_eur"])) if s["lots"] >= 2 or s["minors"] >= 5])
+                            "menores_al_limite": s["near_n"]} for s in sorted(suppliers, key=lambda s: (-round(s["eur"] + s["minors_eur"], 2), s["wnif"])) if s["lots"] >= 2 or s["minors"] >= 5])
     o.csv("menores-repetidos.csv", open_rows(pairs, "bnif organismo organo wnif empresa ejercicio tipo limite contratos al_limite importe importe_al_limite fechas"))
     o.csv("menores-mismo-dia.csv", [{**r, "enlace": p["detalle"][0]["l"]} for r, p in zip(open_rows(days, "bnif organismo organo wnif empresa fecha tipo limite contratos al_limite importe"), days)])
     o.csv("sobrecostes.csv", open_rows([x | {"titulo": cut(x["titulo"], 120)} for x in over], "bnif organismo nivel titulo tipo empresa wnif adjudicado ofertas importe valor_estimado final cambios sube_pct sobre_estimado enlace"))

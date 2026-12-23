@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PARQUET = ROOT / "etl/data/derived/integridad/placsp"
 DB = ROOT / "etl/data/derived/integridad/contratos.duckdb"
 MUNICIPIOS = ROOT / "ui/site/public/datos/municipios/municipios.csv"
+ADDRESSES = ROOT / "etl/integridad_es/contratos_direcciones.csv"      # every page ever published: tipo, nif, direccion
 
 # Codes of the official lists (CODICE 2.07-2.10).
 PROCEDURES = {"1": "abierto", "2": "restringido", "3": "negociado sin publicidad", "4": "negociado con publicidad", "5": "diálogo competitivo",
@@ -31,6 +32,7 @@ PROCEDURES = {"1": "abierto", "2": "restringido", "3": "negociado sin publicidad
               "11": "derivado de asociación para la innovación", "12": "basado en sistema dinámico", "13": "licitación con negociación",
               "100": "normas internas", "999": "otros"}
 COMPETITIVE = ("1", "2", "4", "5", "9", "13")  # anyone, or anyone who qualifies, could bid
+CENTRAL = "S2801213F"                          # Dirección General de Racionalización y Centralización de la Contratación
 KINDS = {"1": "suministros", "2": "servicios", "3": "obras"}
 AWARDED = ("8", "9")                            # awarded, signed
 # Ley 9/2017 art. 118: minor contracts below 40,000 EUR (works) or 15,000 EUR (the rest), without VAT, since 9 March 2018.
@@ -113,6 +115,13 @@ def level_of(path: list[str], name: str) -> tuple[str, str | None]:
 
 BOARD = re.compile(r"^(secretar[ií]a|director|direcci[oó]n|gerencia|presidencia|consejer[ií]a|conseller[ií]a|vicepresidencia|delegaci[oó]n|servicio$|subdirecci[oó]n|departamento)", re.I)
 ANY_BOARD = re.compile(r"^(secretar[ií]a general(?: t[eé]cnica)?|direcci[oó]n(?: general| gerencia)?|gerencia|presidencia|vicepresidencia|servicio|departamento|direcci[oó]n de la agencia|subsecretar[ií]a)$", re.I)
+
+
+def addresses(kind: str) -> dict[str, str]:
+    """nif -> address of the pages already published. An address never changes, even when the name of the company or body does."""
+    if not ADDRESSES.exists():
+        return {}
+    return {r["nif"]: r["direccion"] for r in csv.DictReader(ADDRESSES.read_text(encoding="utf-8").splitlines()) if r["tipo"] == kind}
 
 
 def canon(node: str) -> str:
@@ -280,11 +289,11 @@ def build(parquet: Path, db: Path) -> duckdb.DuckDBPyConnection:
       select entry_id, updated, family fam, status, folder_id, title, link, buyer, {buyer_nif('buyer_nif')} bnif, buyer_platform_id bpid, buyer_dir3 dir3,
         string_split(buyer_parents, ' > ') parents, contract_type kind, split_part(cpv, ',', 1) cpv, nuts, estimated_eur est, budget_eur budget, procedure proc,
         case when coalesce(system, '0') = '0' and regexp_matches(lower(strip_accents(title)), '{FRAMEWORK}') then '1' else coalesce(system, '0') end sys, urgency, try_cast(cn_date as date) called, try_cast(deadline as date) deadline, try_cast(can_date as date) noticed, n_mods, mods,
-        row_number() over (partition by fam, coalesce(buyer_nif, buyer), folder_id, left(title, 200) order by updated::timestamptz desc) copy
+        row_number() over (partition by fam, coalesce(buyer_nif, buyer), folder_id, left(title, 200) order by updated::timestamptz desc, entry_id desc) copy
       from latest""")
     con.execute("delete from tenders where copy > 1")
     con.execute("alter table tenders drop column copy")
-    con.execute("update tenders set bnif = i.nif from (select bpid, mode(bnif) nif from tenders where bnif is not null and bpid is not null group by 1) i where tenders.fam = 'main' and tenders.bnif is null and tenders.bpid = i.bpid")
+    con.execute("update tenders set bnif = i.nif from (select bpid, mode(bnif order by bnif) nif from tenders where bnif is not null and bpid is not null group by 1) i where tenders.fam = 'main' and tenders.bnif is null and tenders.bpid = i.bpid")
     con.execute(f"""
       create table lots as
       select a.entry_id, a.result_n, t.fam, t.bnif, t.kind, t.cpv, t.proc, t.sys, t.link, a.lot_id, cast(a.offers as int) offers,
@@ -300,6 +309,7 @@ def build(parquet: Path, db: Path) -> duckdb.DuckDBPyConnection:
     con.execute("""alter table lots add column money double""")
     con.execute("""update lots set money = amt where amt > 0 and amt < 5e9 and (budget is null or budget <= 0 or amt <= 1.5 * budget)""")
     print(f"contracts_build: awards counted once: {once(con)}")
+    print(f"contracts_build: awards the central purchasing office publishes again: {republished(con)}")
 
     con.execute(f"""
       create table minors as
@@ -319,11 +329,11 @@ def build(parquet: Path, db: Path) -> duckdb.DuckDBPyConnection:
     # Old files lack the buyer's tax id: take it from another file of the same profile, or of the same name.
     con.execute("""
       create temp table ids as
-      select bpid, mode(bnif) nif from (select bpid, bnif from minors where bnif is not null union all select bpid, bnif from tenders where bnif is not null) where bpid is not null group by 1""")
+      select bpid, mode(bnif order by bnif) nif from (select bpid, bnif from minors where bnif is not null union all select bpid, bnif from tenders where bnif is not null) where bpid is not null group by 1""")
     con.execute("update minors set bnif = ids.nif from ids where minors.bnif is null and minors.bpid = ids.bpid")
     con.execute("""
       create temp table names as
-      select buyer, mode(bnif) nif from (select buyer, bnif from minors where bnif is not null union all select buyer, bnif from tenders where bnif is not null) group by 1 having count(distinct bnif) = 1""")
+      select buyer, mode(bnif order by bnif) nif from (select buyer, bnif from minors where bnif is not null union all select buyer, bnif from tenders where bnif is not null) group by 1 having count(distinct bnif) = 1""")
     con.execute("update minors set bnif = names.nif from names where minors.bnif is null and minors.buyer = names.buyer")
     con.execute(f"""alter table minors add column lim double""")
     con.execute(f"""update minors set lim = case when kind = '3' then (case when awarded < '{LIMIT_DATE}' then 50000 else 40000 end) else (case when awarded < '{LIMIT_DATE}' then 18000 else 15000 end) end""")
@@ -332,6 +342,9 @@ def build(parquet: Path, db: Path) -> duckdb.DuckDBPyConnection:
 
     print(f"contracts_build: titles with a person's id taken out: {redact(con, 'tenders') + redact(con, 'minors')}")
     buyers(con)
+    # A body cannot win its own contract: when the winner carries the tax number of the buyer, the number is a typing error.
+    own = [con.execute(f"update {t} set wnif = null where wnif = bnif").fetchone()[0] for t in ("lots", "minors")]
+    print(f"contracts_build: winners with the buyer's own tax number, left without it: {own[0]} awards, {own[1]} minor contracts")
     suppliers(con)
     checks(con)
     return con
@@ -367,16 +380,30 @@ def once(con: duckdb.DuckDBPyConnection) -> dict:
     # award notice), which is how the official supervisor counts.
     con.execute("""
       create table once as
-      select k.y, count(*) lots, sum(a.n)::bigint rows_before, sum(a.total) eur_before, sum(k.money) eur_after
+      select k.y, count(*) lots, sum(a.n)::bigint rows_before, sum(a.total::decimal(18, 2))::double eur_before, sum(k.money::decimal(18, 2))::double eur_after
       from kept k join again a on a.entry_id = k.entry_id and a.lot = coalesce(k.lot_id, '') group by 1 order by 1""")
     con.execute("""
       create table as_published as
-      select year(coalesce(t.noticed, l.awarded)) y, count(*) lots, sum(l.amt) filter(where l.amt < 5e9) eur
+      select year(coalesce(t.noticed, l.awarded)) y, count(*) lots, sum(l.amt::decimal(18, 2)) filter(where l.amt < 5e9)::double eur
       from lots l join tenders t using (entry_id) where l.sys not in ('1', '2') group by 1 order by 1""")
     con.execute("delete from lots using again a where lots.entry_id = a.entry_id and coalesce(lots.lot_id, '') = a.lot and lots.sys not in ('1', '2')")
     con.execute("insert into lots select * from kept")
     r = con.execute("select sum(lots), sum(rows_before), sum(eur_before), sum(eur_after) from once").fetchone()
     return {"lots": int(r[0] or 0), "rows": int(r[1] or 0), "eur_before": round(r[2] or 0), "eur_after": round(r[3] or 0)}
+
+
+def republished(con: duckdb.DuckDBPyConnection) -> dict:
+    """Leave out what the State's central purchasing office publishes again.
+
+    Under its own name it puts on the platform the contracts other bodies sign under its framework agreements, and many of those
+    bodies publish them too: same company, same day, same amount to the cent. The body that signs keeps the contract; what only
+    the central office publishes stays under its name."""
+    paid = "sys not in ('1', '2') and wnif is not null and money > 0"
+    again = f"bnif = '{CENTRAL}' and {paid} and (wnif, awarded, money) in (select (wnif, awarded, money) from lots where bnif <> '{CENTRAL}' and {paid})"
+    con.execute(f"create table republished as select y, count(*) lots, sum(money::decimal(18, 2))::double eur from lots where {again} group by 1 order by 1")
+    con.execute(f"delete from lots where {again}")
+    n, eur = con.execute("select coalesce(sum(lots), 0), coalesce(sum(eur), 0) from republished").fetchone()
+    return {"lots": int(n), "eur": round(eur)}
 
 
 HOSTS = {"contractaciopublica.cat": ("cat", "Cataluña"), "www.contratacion.euskadi.eus": ("eus", "País Vasco"), "www.juntadeandalucia.es": ("and", "Andalucía"),
@@ -463,12 +490,12 @@ def town_index() -> dict[tuple[str, str], str]:
     return out
 
 
-def regional_buyers(con: duckdb.DuckDBPyConnection, rows: list[tuple], slugs: set[str]) -> None:
+def regional_buyers(con: duckdb.DuckDBPyConnection, rows: list[tuple], slugs: set[str], kept: dict[str, str]) -> None:
     """Gives the buyers of the regional platforms an identity: the tax id of the same institution if the State platform has
     it, or a key of our own ('cat:ajuntament-de-reus'), never shown as a tax id."""
     by_ine, by_name = {r[6]: r[0] for r in rows if r[6] and r[8]}, {slug(r[1]): r[0] for r in rows}
     towns, seen, pairs = town_index(), {}, []
-    found = con.execute("select distinct split_part(link, '/', 3), buyer, array_to_string(parents, ' > ') from tenders where fam = 'aggregated' and bnif is null and buyer is not null").fetchall()
+    found = con.execute("select distinct split_part(link, '/', 3), buyer, array_to_string(parents, ' > ') from tenders where fam = 'aggregated' and bnif is null and buyer is not null order by all").fetchall()
     for host, buyer, parents in found:
         if host not in HOSTS:
             continue
@@ -479,7 +506,7 @@ def regional_buyers(con: duckdb.DuckDBPyConnection, rows: list[tuple], slugs: se
         pairs.append((host, buyer, parents or "", key))
         if key.startswith(f"{code}:") and key not in seen:
             base = slug(name)
-            seen[key] = (key, name, buyer, level, region, None, ine, base if base not in slugs else f"{base}-{code}", bool(ine))
+            seen[key] = (key, name, buyer, level, region, None, ine, kept.get(key) or (base if base not in slugs else f"{base}-{code}"), bool(ine))
             slugs.add(seen[key][7])
     con.register("found_df", pa.table({"host": [p[0] for p in pairs], "buyer": [p[1] for p in pairs], "parents": [p[2] for p in pairs], "bkey": [p[3] for p in pairs]}))
     con.execute("""create temp table found as select * from found_df""")
@@ -495,12 +522,15 @@ def buyers(con: duckdb.DuckDBPyConnection) -> None:
     for nif, parents, n, last in con.execute("""select bnif, parents, count(*), max(day) from (select bnif, parents, left(updated, 10) as day from tenders union all select bnif, parents, cast(published as varchar) from minors)
                                           where bnif is not null and parents is not null group by all""").fetchall():
         tree.setdefault(nif, []).append((list(reversed(parents)), n, last or ""))
-    for nif, buyer, code in con.execute("select bnif, mode(buyer), mode(dir3) from (select bnif, buyer, dir3 from tenders union all select bnif, buyer, dir3 from minors) where bnif is not null group by 1").fetchall():
+    for paths in tree.values():
+        paths.sort()
+    for nif, buyer, code in con.execute("select bnif, mode(buyer order by length(buyer) desc, buyer), mode(dir3 order by dir3) from (select bnif, buyer, dir3 from tenders union all select bnif, buyer, dir3 from minors) where bnif is not null group by 1").fetchall():
         label[nif], dir3[nif] = buyer, code or ""
     towns = {r["ine"]: r["municipio"] for r in csv.DictReader(MUNICIPIOS.read_text(encoding="utf-8").splitlines())}
     size = dict(con.execute("select bnif, count(*) from (select bnif from tenders union all select bnif from minors) where bnif is not null group by 1").fetchall())
-    rows, names, slugs = [], set(), set()
-    for nif in sorted(label, key=lambda k: (not re.fullmatch(r"P\d{5}00[A-J]", k), -size[k])):
+    kept = addresses("organismo")
+    rows, names, slugs = [], set(), set(kept.values())
+    for nif in sorted(label, key=lambda k: (not re.fullmatch(r"P\d{5}00[A-J]", k), -size[k], k)):
         buyer, path = label[nif], entity(tree.get(nif, []))
         # The State directory code carries the INE code; the tax id nearly always does, so it counts only if the name agrees.
         m = re.fullmatch(r"L01(\d{5})\d", dir3[nif])
@@ -522,10 +552,10 @@ def buyers(con: duckdb.DuckDBPyConnection) -> None:
         name = next((n for n in options if n not in names), f"{options[0]} ({nif})")
         names.add(name)
         base = slug(name) or nif.lower()
-        key = base if base not in slugs else f"{base}-{nif.lower()}"
+        key = kept.get(nif) or (base if base not in slugs else f"{base}-{nif.lower()}")
         slugs.add(key)
         rows.append((nif, name, buyer, level, region, province, ine, key, bool(ine and re.fullmatch(r"P\d{5}00[A-J]", nif))))
-    regional_buyers(con, rows, slugs)
+    regional_buyers(con, rows, slugs, kept)
     con.execute("create table buyers (nif varchar, name varchar, body varchar, level varchar, region varchar, province varchar, ine varchar, slug varchar, town boolean)")
     con.executemany("insert into buyers values (?,?,?,?,?,?,?,?,?)", rows)
 
@@ -541,8 +571,9 @@ def valid_nif(nif: str) -> bool:
 
 
 def suppliers(con: duckdb.DuckDBPyConnection) -> None:
-    """Legal persons only, with a valid tax id. The name is the spelling used most often with it, never an email address."""
-    found = con.execute("""select wnif, coalesce(mode(winner) filter (where not regexp_matches(winner, '@[A-Za-z0-9-]+[.]')), 'Empresa ' || wnif), count(*) from (select wnif, winner from lots union all select wnif, winner from minors)
+    """Legal persons only, with a valid tax id. The name is the spelling used most often with it, the fullest one if
+    several are used the same, never an email address."""
+    found = con.execute("""select wnif, coalesce(mode(winner order by regexp_matches(winner, '(?i)^\\s*u\\.?t\\.?e\\b') = (wnif like 'U%') desc, length(winner) <= 60 desc, length(winner) desc, winner) filter (where not regexp_matches(winner, '@[A-Za-z0-9-]+[.]')), 'Empresa ' || wnif), count(*) from (select wnif, winner from lots union all select wnif, winner from minors)
                            where wnif is not null and winner is not null group by 1""").fetchall()
     rows = [r for r in found if valid_nif(r[0])]
     con.execute("create table suppliers (nif varchar, name varchar, n bigint)")
@@ -565,7 +596,7 @@ def checks(con: duckdb.DuckDBPyConnection) -> None:
     con.execute("""create view scored as select o.*, c.p expected from open_lots o join cells c on c.kind = o.kind and c.div = left(o.cpv, 2) and c.size = o.size where o.y between 2024 and 2026""")
 
 
-TABLES = ("tenders", "lots", "minors", "buyers", "suppliers", "cells", "once", "as_published")
+TABLES = ("tenders", "lots", "minors", "buyers", "suppliers", "cells", "once", "republished", "as_published")
 
 
 def main() -> None:
