@@ -1,147 +1,106 @@
 # Vota Con La Chola
 
-**[Explorar adjudicaciones](https://votaconlachola.org/spending/) · [Reproducir una consulta](docs/examples/placsp-launch/README.md) · [Contribuir](docs/community/placsp-launch-tasks.md)**
+**Comprueba qué hacen con tu dinero y con tu voto.** Sentencias por corrupción, lobbies, cuentas de los 8.132 ayuntamientos, plazos legales incumplidos y votos del Congreso, con el documento oficial de cada cifra y todas las tablas abiertas.
 
-Pregunta de entrada: ¿a quién se adjudicó, cuánto y en qué expedientes? La demo muestra los 2.632 resultados elegibles de enero de 2025 dentro del corpus congelado, con fuentes verificables. Validación comunitaria pendiente.
+**[votaconlachola.org](https://votaconlachola.org/) · [Datos abiertos](https://votaconlachola.org/datos/) · [Cómo se hace](https://votaconlachola.org/metodologia-integridad/) · [Avisar de un error](https://github.com/gsusI/vota-con-la-chola/issues/new/choose) · [In English](#in-english)**
 
-![Vota Con La Chola - portada](docs/screenshots/cover-graph-congreso-diputados-depth-3-active-lens-all.png)
+![Licencia MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-blue.svg)
+[![Datos](https://img.shields.io/badge/datos-CSV%20y%20Parquet-blue)](https://votaconlachola.org/datos/)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-dataset-blue)](https://huggingface.co/datasets/JesusIC/vota-con-la-chola-data)
 
-[![ETL Tracker Gate](https://github.com/gsusI/vota-con-la-chola/actions/workflows/etl-tracker-gate.yml/badge.svg)](https://github.com/gsusI/vota-con-la-chola/actions/workflows/etl-tracker-gate.yml)
-![Licencia MIT](https://img.shields.io/badge/license-MIT-blue.svg)
-![Estado del proyecto](https://img.shields.io/badge/status-mvp-orange.svg)
-[![HF Dataset](https://img.shields.io/badge/HF-dataset-blue)](https://huggingface.co/datasets/JesusIC/vota-con-la-chola-data)
+[![Portada de votaconlachola.org: mapa de los ayuntamientos que no han presentado sus cuentas y los datos principales de cada sección](docs/screenshots/portada-20261223.png)](https://votaconlachola.org/)
 
-Herramienta abierta y orientada a la evidencia para ayudar a decidir tu voto: cruza tus prioridades con lo que actores políticos y partidos **dicen** y **hacen**, con explicaciones trazables y fuentes auditables.
+## Qué puedes comprobar
 
-Este repo es intencionalmente **ultraligero**: SQLite reproducible para control/snapshots, objetos content-addressed para documentos, artefactos analíticos/publicación acotados y trazabilidad por defecto.
+Cifras a 23 de diciembre de 2026.
 
-## Prioridad inmediata: lanzamiento útil para la comunidad
+| Pregunta | Lo que dicen los registros oficiales | Tablas |
+|---|---|---|
+| **[¿Presenta mi ayuntamiento sus cuentas y paga a tiempo?](https://votaconlachola.org/municipios/)** También deuda y sueldo de la alcaldía | 964 ayuntamientos no han presentado las cuentas de 2024; 490 deben tres años seguidos | [municipios](https://votaconlachola.org/datos/#municipios) |
+| **[¿Cuánta corrupción llega a sentencia y cuánto tarda?](https://votaconlachola.org/corrupcion/)** También indultos y comparación europea | 3,3 años de mediana entre la acusación de Anticorrupción y el juicio; 0 de 19 recomendaciones del Consejo de Europa aplicadas del todo | [corrupción](https://votaconlachola.org/datos/#corrupcion) |
+| **[¿Qué lobbies se reúnen con quién?](https://votaconlachola.org/lobbies/)** Con los contratos y las ayudas que recibe cada uno | Solo 2 de 17 comunidades publican con quién se reúne cada alto cargo; el Gobierno central, no | [lobbies](https://votaconlachola.org/datos/#lobbies) |
+| **[¿Quién escribe las enmiendas?](https://votaconlachola.org/lobbies/enmiendas-calcadas/)** | 599 textos iguales firmados por partidos distintos | [enmiendas](https://votaconlachola.org/datos/#enmiendas) |
+| **[¿Qué obligaciones legales se incumplen?](https://votaconlachola.org/deberes-incumplidos/)** Dependencia, listas de espera, presupuestos, normas europeas | 108.583 personas llevan seis meses o más esperando la ayuda a la dependencia | [deberes](https://votaconlachola.org/datos/#deberes) |
+| **[¿Vota cada partido lo mismo si cambia quién firma?](https://votaconlachola.org/doble-vara/)** | 17 veces no; cuando un partido encuentra su propio texto firmado por otro, vota a favor 43 veces de 57 | [doble vara](https://votaconlachola.org/datos/#doble-vara) |
+| **[¿A quién votar?](https://votaconlachola.org/citizen/vota/)** Test con votaciones reales del Congreso | 3.910 votaciones, partido a partido | [votaciones por tema](https://votaconlachola.org/citizen/vota/temas/) |
+| **[¿A quién se adjudicó y cuánto?](https://votaconlachola.org/spending/)** | Buscador de adjudicaciones de la Plataforma de Contratación | [reproducción](docs/examples/placsp-launch/README.md) |
 
-Primera entrega: investigar contratación pública con una cohorte mensual fechada de PLACSP. Pregunta de entrada: **«¿A quién adjudicó este organismo, cuánto y en qué expedientes, dentro de enero de 2025?»**. El recorrido une pregunta, consulta, resultado, expediente oficial y reproducción.
+## Usa los datos en un minuto
 
-**Ahora:** cohorte completa de enero dentro del corpus congelado, demo y descarga anónima verificadas. **Destino:** una respuesta comprobable y reutilizable por desarrolladores de datos, periodistas y fiscalizadores cívicos. **Siguiente:** recoger reproducciones externas y revisar adopción. Una adjudicación no equivale a un pago; la cohorte no representa toda la contratación pública.
+Sin clave ni registro. Cada fichero lleva su [diccionario de columnas](https://votaconlachola.org/datos/) y todos están descritos en un [datapackage.json](https://votaconlachola.org/datos/datapackage.json).
 
-Los seis hitos siguientes resumen el [plan canónico y sus condiciones de aceptación](ROADMAP.md#hitos-de-lanzamiento); su estado operativo se mantiene en el [tracker de lanzamiento](docs/etl/e2e-scrape-load-tracker.md#lanzamiento-comunitario-con-foco-2026-09-05).
+```python
+import pandas as pd
 
-1. **L0 — Corte defendible.** Fijar release inmutable, procedencia, fechas, cobertura, exclusiones y hashes; reconciliar anuncios, adjudicaciones, lotes y versiones, con fuentes verificables para cada resultado.
-2. **L1 — Reutilización real.** Entregar CSV/Parquet, tres consultas SQL parametrizadas, resultados esperados, diccionario y reproducción desde descarga anónima en un entorno vacío.
-3. **L2 — Demo pública.** Ampliar `/spending/` con órgano, proveedor y periodo; resultado compartible, CSV y acceso directo a evidencia. Mostrar fecha y límites del mismo corte validado.
-4. **L3 — Entrada de colaboradores.** Facilitar reproducción y tres rutas de aportación, con seis tareas pequeñas que indiquen entrada, salida, validación y responsable; reconocer contribuciones por dataset, consulta y revisión.
-5. **L4 — Verificación.** Comprobar recorrido, privacidad, datos reales y coincidencia de hashes/resultados entre descarga y web. Buscar tres pruebas externas del recorrido y dos reproducciones de consultas; mientras falten, identificar la entrega como alfa técnica con validación comunitaria pendiente.
-6. **L5 — Presentación y adopción.** Publicar release GitHub, vídeo de 60–90 segundos y ejemplo reproducible; preparar convocatoria para una tarea concreta. Enviar solo con autorización específica y revisar adopción real a los 14 días de difusión.
-
-Comandos y secuencia de implementación: [roadmap técnico](docs/roadmap-tecnico.md#lanzamiento-comunitario-primer-trabajo). Este lanzamiento acotado tiene prioridad sobre la expansión; no cierra los requisitos globales de escala ni sustituye la misión ciudadana.
-
-## Sobre el repo (para colaboradores)
-
-**Resumen para GitHub / About:**
-
-- Infraestructura cívica de evidencia pública para transparencia política reproducible.
-- Enfoque operativo en la trazabilidad: cada afirmación pública puede reconducirse a consulta y fuente.
-- Público objetivo actual: ciudadanía de decisión rápida, periodistas de verificación y analistas ciudadanos.
-- Estado: MVP funcional con prioridades claras de mejora continua y documentación de calidad.
-
-## Visión y misión
-
-Visión:
-- Que cualquier persona en España pueda decidir su voto con la misma exigencia con la que audita una cuenta pública: comparando **lo que se promete, lo que se ejecuta y lo que impacta**, con evidencia verificable en su nivel territorial (Estado, CCAA, municipal, UE).
-
-Misión:
-- Construir y operar una infraestructura cívica abierta, reproducible y auditable que transforme datos públicos fragmentados en explicaciones claras y trazables para:
-  1. medir alineamiento ciudadano-político,
-  2. contrastar “dicen vs hacen”,
-  3. estimar impacto cuando sea metodológicamente defendible.
-
-## Estado actual de gobierno del repositorio
-
-- Política de gobernanza general: [`GOVERNANCE.md`](GOVERNANCE.md)
-- Proceso de decisiones: [`docs/governance/decision-log-process.md`](docs/governance/decision-log-process.md)
-- Sobre el proyecto para GitHub/About, tópicos sugeridos y checklist de roles: [`docs/ops/github-about.md`](docs/ops/github-about.md)
-
-## Leer primero
-
-- Índice de docs: `docs/README.md`
-- KB de agentes / aprendizajes duraderos: `project_kb/README.md`
-- Roadmap canónico del futuro: `ROADMAP.md`
-- Roadmap macro de modelo/arquitectura: `docs/roadmap.md`
-- Roadmap técnico derivado (ejecución): `docs/roadmap-tecnico.md`
-- Backlog operativo (conectores + DoD): `docs/etl/e2e-scrape-load-tracker.md`
-- Índice único de TODO: `docs/todo/README.md`
-- Cómo correr ETL/UI: `docs/etl/README.md`
-- Sitio público canónico (Cloudflare Pages): https://votaconlachola.org/
-- Hugging Face (dataset público): https://huggingface.co/datasets/JesusIC/vota-con-la-chola-data
-
-## Qué hay hoy
-
-- [Demo de contratación](https://votaconlachola.org/spending/): 2.632 resultados elegibles, decisiones del 1–31 de enero de 2025; nombres normalizados para búsqueda y etiqueta XML literal por resultado.
-- [Reproducción con Python](docs/examples/placsp-launch/README.md): CSV/Parquet, tres consultas SQL y hashes; sin claves ni base previa.
-- [Seis primeras tareas](docs/community/placsp-launch-tasks.md): consultas, verificación y documentación, con entradas, resultados y validación definidos.
-- ETL de representantes, votaciones, contratación, subvenciones e indicadores; SQLite, artefactos analíticos y evidencia oficial.
-
-El lanzamiento es una alfa técnica. Validación comunitaria pendiente. Estado de escala y bloqueos globales: [tracker](docs/etl/e2e-scrape-load-tracker.md) y [roadmap](ROADMAP.md); esta entrega no los cierra.
-
-## Fuente de verdad (código)
-
-- Esquema SQLite: `etl/load/sqlite_schema.sql`
-- ETL (personas/mandatos): `scripts/ingestar_politicos_es.py`
-- ETL (parlamentario): `scripts/ingestar_parlamentario_es.py`
-- Servidor UI/API local: `scripts/graph_ui_server.py`
-- Explorer UI: `ui/graph/explorer.html`
-
-Antes de tocar ETL/esquema/UI: `AGENTS.md` (reglas de rendimiento, idempotencia y compatibilidad con Explorer).
-
-## Inicio rápido (Docker + just)
-
-```bash
-just dev
+url = "https://votaconlachola.org/datos/municipios/municipios.csv"
+m = pd.read_csv(url, dtype={"ine": str}, storage_options={"User-Agent": "pandas"})
+sin_cuentas = m[m.cuenta_2024 == "no"]
+print(sin_cuentas.nlargest(10, "habitantes_2026")[["municipio", "provincia", "habitantes_2026", "deuda_2025"]])
 ```
 
-Ojo: este es el flujo recomendado para entrar rápido. Si quieres detalles completos del path de fixture y del smoke de arranque, consulta [`docs/dev/quickstart.md`](docs/dev/quickstart.md).
-
-Comandos completos sin fixture:
-
-```bash
-just etl-build
-just etl-init
-just etl-samples
-just graph-ui
+```sql
+-- DuckDB: ayuntamientos con las cuentas de 2024 sin presentar, por comunidad
+SELECT comunidad,
+       count(*) FILTER (cuenta_2024 = 'no') AS sin_presentar,
+       round(100.0 * count(*) FILTER (cuenta_2024 = 'no') / count(*), 1) AS pct
+FROM 'https://votaconlachola.org/datos/municipios/municipios.csv'
+WHERE cuenta_2024 IS NOT NULL
+GROUP BY 1 ORDER BY pct DESC;
 ```
 
-Si quieres una corrida más completa (y reproducible) en local:
+Las tablas completas del proyecto (representantes, votaciones, iniciativas, contratos, subvenciones) están en Parquet en [Hugging Face](https://huggingface.co/datasets/JesusIC/vota-con-la-chola-data).
+
+## Reglas
+
+1. **Fuente oficial en cada cifra**, con su fecha de consulta. Si una web pública bloquea la descarga, queda en el [registro de bloqueos](docs/etl/name-and-shame-access-blockers.md).
+2. **Un dato raro no es un delito.** Corrupción es lo que dice una sentencia firme. Lo demás se publica como lo que es: un hecho que conviene explicar ([política](docs/method/integrity-signal-policy.md)).
+3. **La misma regla para todos los partidos.** Si una diferencia desaparece al comparar ayuntamientos del mismo tamaño y comunidad, la página lo dice.
+4. **Lo que contradice la tesis también se publica**, y lo que no se sabe se dice.
+5. **Nunca se publican nombres ni documentos de particulares.** De los cargos públicos, solo lo que la fuente oficial dice de su cargo.
+
+## Cómo está hecho
+
+| Capa | Dónde |
+|---|---|
+| Descarga con url, fecha y sha256 de cada fichero | `etl/integridad_es/*_fetch.py`, `scripts/ingestar_*.py` |
+| Cruces y cálculos | `etl/integridad_es/*_build.py`, `etl/load/sqlite_schema.sql` |
+| Tablas abiertas | `ui/site/public/datos/` |
+| Páginas de datos, un fichero HTML por página | `ui/site/radar/` |
+| Aplicación y gráficos | `ui/site/app/` |
+| Pruebas: totales, diccionario, privacidad y cifras citadas en el texto | `tests/test_integridad_*.py` |
+
+Fuentes, trampas de cada fichero y órdenes para repetirlo todo: [`docs/etl/sprints/INTEGRIDAD-20261223/`](docs/etl/sprints/INTEGRIDAD-20261223/README.md).
 
 ```bash
-just etl-e2e
-just parl-quality-pipeline
-just etl-publish-votaciones
+# Solo lo necesario para las páginas de datos y sus tablas: 60 MB en vez de 1,9 GB
+git clone --depth 1 --filter=blob:none --sparse https://github.com/gsusI/vota-con-la-chola && cd vota-con-la-chola
+git sparse-checkout set ui/site/radar ui/site/public/datos ui/site/public/accountability-dossiers/data etl/integridad_es tests
+python3 -m unittest tests.test_integridad_datos        # comprueba las tablas abiertas
+python3 ui/site/radar/build.py --out /tmp/radar        # construye las 9.700 páginas en unos segundos
+python3 -m http.server -d /tmp/radar
 ```
 
-Comandos de escala, adquisición, publicación y gates: [guía ETL](docs/etl/README.md) y [roadmap técnico](docs/roadmap-tecnico.md). Para analizar el corte PLACSP basta con la [guía de reproducción](docs/examples/placsp-launch/README.md).
+El resto del proyecto (SQLite, Docker y `just`): [arranque rápido](docs/dev/quickstart.md) y [guía del ETL](docs/etl/README.md). Antes de tocar el código, [`AGENTS.md`](AGENTS.md).
 
-## Notas (KISS)
+## Colabora
 
-- `ROADMAP.md` es la única fuente de verdad para el futuro y la secuencia del proyecto.
-- `docs/roadmap.md` y `docs/roadmap-tecnico.md` son docs de soporte; no deben abrir scope nuevo por su cuenta.
-- `docs/etl/e2e-scrape-load-tracker.md` es la única lista operativa de TODO.
-- `intro.md` está ignorado por git (nota local); evita convertirlo en otro roadmap.
-- No se versionan bases ni raws grandes: usa `etl/data/raw/samples/` y artefactos publicados pequeños.
+- **¿Ves un error en tu pueblo, tu comunidad o una votación?** [Dinos cuál y con qué documento](https://github.com/gsusI/vota-con-la-chola/issues/new/choose).
+- **¿Sabes programar?** [Fuentes que faltan](docs/community/contributor-challenges-v1.md) y [guía de contribución](CONTRIBUTING.md).
+- **¿Eres periodista o investigas?** Usa las tablas y cita el [proyecto](CITATION.cff) y la fuente oficial de cada fila.
 
-## Contribución y gobernanza
+Hacia dónde va: [`ROADMAP.md`](ROADMAP.md). En qué punto está cada fuente: [tracker](docs/etl/e2e-scrape-load-tracker.md). Normas: [gobernanza](GOVERNANCE.md), [conducta](CODE_OF_CONDUCT.md), [seguridad](SECURITY.md).
 
-- Contribuir: `CONTRIBUTING.md`
-- Gobernanza: `GOVERNANCE.md`
-- Código de conducta: `CODE_OF_CONDUCT.md`
-- Seguridad y reporte responsable: `SECURITY.md`
-- Citación: `CITATION.cff`
-- Política para señales de integridad: `docs/method/integrity-signal-policy.md`
-- Retos de fuentes: `docs/community/contributor-challenges-v1.md`
-- Guía de integración: `docs/community/partner-integration-guide.md`
-- Steward map: `docs/community/steward-map.md`
-- Plantillas de issue: `.github/ISSUE_TEMPLATE/`
-- Plantilla de PR: `.github/PULL_REQUEST_TEMPLATE.md`
-- Responsables de código: `.github/CODEOWNERS`
+## In English
+
+Vota Con La Chola is an open source watchdog of Spanish public life built only on official records: corruption rulings and pardons, lobbying, the accounts of all 8,132 town halls, legal duties that public bodies miss, and every roll-call vote of the Congreso. Each figure links to the document it comes from.
+
+- **Open tables** (CSV, one dictionary, [Frictionless Data Package](https://votaconlachola.org/datos/datapackage.json)): <https://votaconlachola.org/datos/>
+- **Full database in Parquet:** [Hugging Face](https://huggingface.co/datasets/JesusIC/vota-con-la-chola-data)
+- **Method, limits and how to rerun it:** [`docs/etl/sprints/INTEGRIDAD-20261223/`](docs/etl/sprints/INTEGRIDAD-20261223/README.md) (in English)
+- **Ground rules:** an unusual figure is not an offence; the same rule applies to every party; evidence against the thesis is published too; private individuals are never named.
+
+Column names and pages are in Spanish. To cite it, see [`CITATION.cff`](CITATION.cff).
 
 ## Licencia
 
-- Código y documentación técnica: licencia MIT (`LICENSE`).
-- Política de derechos de datos y reutilización: [`docs/legal/data-rights.md`](docs/legal/data-rights.md)
-- Snapshots públicos (HF): `license: other` con condiciones mixtas por `source_id` documentadas en `sources/<source_id>.json`.
+Código: [MIT](LICENSE). Tablas de `/datos/`: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es), citando también la fuente oficial de cada una; el detalle, en la [política de derechos de datos](docs/legal/data-rights.md). El conjunto de Hugging Face reúne fuentes con condiciones distintas, descritas en cada `sources/<source_id>.json`.

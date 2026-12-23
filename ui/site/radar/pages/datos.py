@@ -6,8 +6,23 @@ import json
 
 import kit
 from catalog import LICENSE, field_for, published
-from kit import Page, bullets, esc, fecha, link, num, prose, section, stats, table
+from kit import Page, bullets, code, esc, fecha, join, link, num, prose, section, table
 
+PANDAS = """
+import pandas as pd
+
+url = "https://votaconlachola.org/datos/municipios/municipios.csv"
+web = {"User-Agent": "pandas"}
+pueblos = pd.read_csv(url, dtype={"ine": str}, storage_options=web)
+print(pueblos[pueblos.cuenta_2024 == "no"].nlargest(10, "habitantes_2026"))
+"""
+DUCKDB = """
+SELECT comunidad, count(*) AS sin_presentar_las_cuentas_de_2024
+FROM 'https://votaconlachola.org/datos/municipios/municipios.csv'
+WHERE cuenta_2024 = 'no'
+GROUP BY 1 ORDER BY 2 DESC;
+"""
+ABOUT = {"municipios": "ayuntamientos", "contratos": "contratos públicos", "lobbies": "lobbies", "enmiendas": "enmiendas", "corrupcion": "corrupción", "deberes": "deberes incumplidos", "doble-vara": "votos del Congreso"}
 TYPES = {"string": "texto", "integer": "número entero", "number": "número", "date": "fecha", "boolean": "si o no"}
 JSON_TYPE = {"boolean": {"type": "boolean", "trueValues": ["si"], "falseValues": ["no"]}}
 
@@ -39,7 +54,7 @@ def pages(ctx):
                               prose(f"Actualizado el {fecha(d['updated'])}. Fuentes: " + "; ".join(f"[{a}]({b})" for a, b in d["sources"]) + "."), id=d["id"]))
     ctx.write("datos/datapackage.json", json.dumps({
         "profile": "data-package", "name": "vota-con-la-chola-integridad", "title": "Radar de integridad de España", "homepage": kit.SITE + "/datos/", "licenses": [LICENSE],
-        "description": "Datos oficiales de España unidos y limpios: ayuntamientos, contratos públicos, lobbies, corrupción, deberes incumplidos y votos.",
+        "description": f"Datos oficiales de España unidos y limpios: {join([ABOUT[d['id']] for d in sets])}.",
         "version": max(d["updated"] for d in sets), "resources": package}, ensure_ascii=False, indent=1))
     more = section("Más datos del proyecto", bullets([
         "[Copia completa en Hugging Face](https://huggingface.co/datasets/JesusIC/vota-con-la-chola-data): votaciones del Congreso, cargos, iniciativas y textos, en Parquet.",
@@ -48,10 +63,12 @@ def pages(ctx):
     use = section("Cómo usarlos", prose(
         "**Son libres**: puedes copiarlos, transformarlos y publicarlos, también con fines comerciales, si citas «Vota Con La Chola» y la fuente oficial de cada tabla (licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es)).",
         "Son archivos CSV en UTF-8, separados por comas, con punto decimal y fechas AAAA-MM-DD. Una casilla vacía significa que la fuente no da el dato; nunca se rellena con un cero.",
-        "Para programar, [datapackage.json](/datos/datapackage.json) describe todos los archivos y sus columnas en el formato estándar [Data Package](https://specs.frictionlessdata.io/data-package/).",
+        "**Con Python:**"), code(PANDAS), prose(
+        "**Con SQL**, en [DuckDB](https://duckdb.org/), sin descargar nada antes:"), code(DUCKDB), prose(
+        "[datapackage.json](/datos/datapackage.json) describe todos los archivos y sus columnas en el formato estándar [Data Package](https://specs.frictionlessdata.io/data-package/).",
         f"¿Has visto un error? [Avísanos]({kit.REPO}/issues) con el enlace a la fuente oficial y lo corregimos."), id="uso")
     n_files = sum(len(d["files"]) for d in sets)
-    p = Page(path="datos/", title="Datos abiertos sobre corrupción, contratos y ayuntamientos", h1=f"Descarga los datos: {n_files} tablas con {num(total)} filas, todas con su fuente oficial",
+    p = Page(path="datos/", title="Datos abiertos: ayuntamientos, corrupción, lobbies y votos", h1=f"Descarga los datos: {n_files} tablas con {num(total)} filas, todas con su fuente oficial",
              description=f"{n_files} tablas CSV gratuitas con {num(total)} filas de datos oficiales de España, ya unidos y limpios, con diccionario de columnas y licencia abierta.",
              crumb="Datos abiertos", eyebrow="Datos abiertos", dek="Todo lo que publica esta web se puede descargar, comprobar y reutilizar sin pedir permiso.",
              links=[("Cómo se hacen", "/metodologia-integridad/"), ("datapackage.json", "/datos/datapackage.json")],

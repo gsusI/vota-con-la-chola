@@ -1,7 +1,7 @@
 # ROADMAP
 
 Status: `canonical`
-Updated: `2026-09-07`
+Updated: `2026-12-23`
 
 Scope boundary: strategic direction, delivery sequence, evidence gates, ownership roles, and societal-scale completion. Operational row status remains in the tracker; near-term commands remain in the technical roadmap.
 
@@ -12,6 +12,8 @@ Scope boundary: strategic direction, delivery sequence, evidence gates, ownershi
 **Estado: ejecución autorizada para dinero público nacional (2026-09-07).** El mantenedor ordena alcanzar este foco y la North Star. Los umbrales siguientes pasan a ser criterios de aceptación; cumplirlos requiere evidencia, incluida validación externa. Los demás dominios cívicos conservan su visión sin convertirse en frentes simultáneos. Esta sección es la referencia canónica para esa discusión; los mandatos anteriores conservan su historial, pero sus entregas técnicas no acreditan competitividad. Investigación y límites: [referentes por dimensión](docs/producto/referentes-north-star-20260907.md).
 
 **Decisión de infraestructura (2026-09-07):** por instrucción del mantenedor, la API de dinero público migra a un servicio blue/green aislado en el Hetzner existente, gestionado por Ansible. Las consultas dejan de depender de D1. Mantener límites de CPU/RAM/disco, datos inmutables de solo lectura, comprobación de salud antes/después y rollback; no ejecutar adquisición histórica ilimitada en ese servidor compartido. La migración conserva el corpus publicado y no acredita nueva cobertura. Evidencia operativa: [migración Hetzner](docs/etl/sprints/DINERO-NACIONAL-20260907/evidence/hetzner-migration.md).
+
+**Radar de integridad (2026-12-23):** por instrucción del mantenedor («identificar la corrupción, la negligencia, la hipocresía y el lobby de forma sistemática»), el dinero público se amplía a un conjunto de secciones ciudadanas con datos oficiales: ayuntamientos, contratos, lobbies, corrupción, deberes incumplidos y doble vara. Usan solo los estados `observed_fact` y `official_finding` de la [política de señales](docs/method/integrity-signal-policy.md); `review_signal` y `corroborated_risk` siguen cerrados hasta que haya revisión humana real (Ola 8). Cada sección publica tabla abierta, diccionario y límites. Estado y siguiente paso: tracker, entrada «Integridad» del 2026-12-23. Método: `docs/etl/sprints/INTEGRIDAD-20261223/`.
 
 ### Promesa al usuario
 

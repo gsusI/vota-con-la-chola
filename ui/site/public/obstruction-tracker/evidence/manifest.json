@@ -5,19 +5,19 @@
     "credentials_private_sessions_and_workstation_paths_redacted": true
   },
   "summary": {
-    "files_total": 119,
-    "files_sanitized": 12,
-    "source_bytes_total": 2490309,
-    "public_bytes_total": 2490361
+    "files_total": 129,
+    "files_sanitized": 9,
+    "source_bytes_total": 2679255,
+    "public_bytes_total": 2679090
   },
   "files": [
     {
       "source_path": "docs/etl/e2e-scrape-load-tracker.md",
       "public_file": "cfa99b5612061641-e2e-scrape-load-tracker.md.txt",
-      "source_bytes": 1335980,
-      "public_bytes": 1335976,
-      "source_sha256": "2c4bcd749a099f3cfa49cd70a8f194eb29c1d60c7e47c8913134f86f97be876f",
-      "public_sha256": "d0e5a74631aa6f393225fb83d41e829eda520df8ccd1e92ab124468270410fcf",
+      "source_bytes": 1482799,
+      "public_bytes": 1482795,
+      "source_sha256": "8747a563efe4182b84c8d40b1760925e5bc8b26055b17e30d33583908189e825",
+      "public_sha256": "8912186cc2d3d5230b00d02821de8cc5cdd1b417bb744660b40471407487c404",
       "sanitized": true,
       "official_public_information_retained": true
     },
@@ -104,21 +104,21 @@
     {
       "source_path": "docs/etl/sprints/AI-OPS-08/evidence/waiver-burndown-apply-recompute-probe-galicia-strict.log",
       "public_file": "5841481877de6e1a-waiver-burndown-apply-recompute-probe-galicia-strict.log.txt",
-      "source_bytes": 3527,
-      "public_bytes": 3576,
-      "source_sha256": "04d9336e42d7a0061137772885ca044297d1c6535bf606367d524c17bafacb29",
-      "public_sha256": "5c3d59fbde611a3c72fcf3ce58a0897a1e2057bf187f6f7bc9941286c6559cfa",
-      "sanitized": true,
+      "source_bytes": 2736,
+      "public_bytes": 2736,
+      "source_sha256": "465943296f86a76713032e03550dd2ae13212d043d7fc8babb93fb0e28526919",
+      "public_sha256": "465943296f86a76713032e03550dd2ae13212d043d7fc8babb93fb0e28526919",
+      "sanitized": false,
       "official_public_information_retained": true
     },
     {
       "source_path": "docs/etl/sprints/AI-OPS-08/evidence/waiver-burndown-apply-recompute-probe-navarra-strict.log",
       "public_file": "9f025467e107e86a-waiver-burndown-apply-recompute-probe-navarra-strict.log.txt",
-      "source_bytes": 3540,
-      "public_bytes": 3589,
-      "source_sha256": "a2c69d5a493efe06280bca8869f50d756569e066f737950c9c584cfa57832465",
-      "public_sha256": "7ef35513cea2c4ece204d96b006439667f08035ca887a8643bf8e1bee4ffa980",
-      "sanitized": true,
+      "source_bytes": 2749,
+      "public_bytes": 2749,
+      "source_sha256": "30c841b01190c750e0e4328727a66584a5c5240301af4dab09787ac724c01747",
+      "public_sha256": "30c841b01190c750e0e4328727a66584a5c5240301af4dab09787ac724c01747",
+      "sanitized": false,
       "official_public_information_retained": true
     },
     {
@@ -134,21 +134,21 @@
     {
       "source_path": "docs/etl/sprints/AI-OPS-09/evidence/bdns-apply-logs/bdns_api_subvenciones__strict-network.stderr.log",
       "public_file": "5b1c5c054f986866-bdns_api_subvenciones__strict-network.stderr.log.txt",
-      "source_bytes": 1579,
-      "public_bytes": 1621,
-      "source_sha256": "1b7090cf65e09e3ede11c5f2bfd458ec92f893b692326207ec1fa99c86a91d3f",
-      "public_sha256": "9d8b4b96b69ea7727c466b60d766abac0cf86e519d6230b4f76726e6869e6fa4",
-      "sanitized": true,
+      "source_bytes": 901,
+      "public_bytes": 901,
+      "source_sha256": "9177ae60757a4328219af52109ef8d6e7fa718f5dc41da1010fabce7dcc2724e",
+      "public_sha256": "9177ae60757a4328219af52109ef8d6e7fa718f5dc41da1010fabce7dcc2724e",
+      "sanitized": false,
       "official_public_information_retained": true
     },
     {
       "source_path": "docs/etl/sprints/AI-OPS-09/evidence/bdns-apply-logs/bdns_autonomico__strict-network.stderr.log",
       "public_file": "dcffc9ced5b9137b-bdns_autonomico__strict-network.stderr.log.txt",
-      "source_bytes": 1579,
-      "public_bytes": 1621,
-      "source_sha256": "1b7090cf65e09e3ede11c5f2bfd458ec92f893b692326207ec1fa99c86a91d3f",
-      "public_sha256": "9d8b4b96b69ea7727c466b60d766abac0cf86e519d6230b4f76726e6869e6fa4",
-      "sanitized": true,
+      "source_bytes": 901,
+      "public_bytes": 901,
+      "source_sha256": "9177ae60757a4328219af52109ef8d6e7fa718f5dc41da1010fabce7dcc2724e",
+      "public_sha256": "9177ae60757a4328219af52109ef8d6e7fa718f5dc41da1010fabce7dcc2724e",
+      "sanitized": false,
       "official_public_information_retained": true
     },
     {
@@ -214,11 +214,11 @@
     {
       "source_path": "docs/etl/sprints/AI-OPS-225/evidence/senado_backfill_docs_playwright_run_circuit_20260227T080231Z.log",
       "public_file": "2ccbc1bfd2cde886-senado_backfill_docs_playwright_run_circuit_20260227T080231Z.log.txt",
-      "source_bytes": 10649,
-      "public_bytes": 10684,
-      "source_sha256": "73bd318360fc340d6888c71d0cd0fabe2b65b3a9297e015076cdd3abb6da17c1",
-      "public_sha256": "90b3078fe0c214df69c8a939cad807b02652ed7c81e58d2852d00cf1c3ec08e2",
-      "sanitized": true,
+      "source_bytes": 10084,
+      "public_bytes": 10084,
+      "source_sha256": "deca2c4cc0c5e02e237ad73a9054c3880863da83cecde79769d6493b24e6f163",
+      "public_sha256": "deca2c4cc0c5e02e237ad73a9054c3880863da83cecde79769d6493b24e6f163",
+      "sanitized": false,
       "official_public_information_retained": true
     },
     {
@@ -1072,6 +1072,26 @@
       "official_public_information_retained": true
     },
     {
+      "source_path": "docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/asamblea-murcia-403.md",
+      "public_file": "c3f9cd70abdfe90a-asamblea-murcia-403.md.txt",
+      "source_bytes": 883,
+      "public_bytes": 882,
+      "source_sha256": "a8c4a698aaec502375e02b40e2a2e93a3e7ddf0af2b0c98797f1f32fc12f1bb1",
+      "public_sha256": "f7cb9df8b49ce7d4a437f1913a15666be81779e297b9623eb5b32f980ebfb7ef",
+      "sanitized": true,
+      "official_public_information_retained": true
+    },
+    {
+      "source_path": "docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/ci-ingest-all-20261012.md",
+      "public_file": "56f8122d21245248-ci-ingest-all-20261012.md.txt",
+      "source_bytes": 3832,
+      "public_bytes": 3832,
+      "source_sha256": "b96d5adfc3741c93028355ca953056783cad6606111d271974ce0a846fb3cf43",
+      "public_sha256": "b96d5adfc3741c93028355ca953056783cad6606111d271974ce0a846fb3cf43",
+      "sanitized": false,
+      "official_public_information_retained": true
+    },
+    {
       "source_path": "docs/etl/sprints/COMMUNITY-LIVE-ETL/evidence/cortes_aragon_github_actions_403_20260511.md",
       "public_file": "6709ce0ac4d6d012-cortes_aragon_github_actions_403_20260511.md.txt",
       "source_bytes": 950,
@@ -1088,6 +1108,56 @@
       "public_bytes": 1280,
       "source_sha256": "e0c840e7ff181023657289a64e24c7972fe9174b34265118fe44ff84f4bd68bc",
       "public_sha256": "e0c840e7ff181023657289a64e24c7972fe9174b34265118fe44ff84f4bd68bc",
+      "sanitized": false,
+      "official_public_information_retained": true
+    },
+    {
+      "source_path": "docs/etl/sprints/INTEGRIDAD-20261223/deberes.md",
+      "public_file": "9e81f248cbbd47f6-deberes.md.txt",
+      "source_bytes": 10554,
+      "public_bytes": 10554,
+      "source_sha256": "f068c7bdac2c434ad44ef3b1bcd6689a6b00db13258ef69c722c990fa5bcac72",
+      "public_sha256": "f068c7bdac2c434ad44ef3b1bcd6689a6b00db13258ef69c722c990fa5bcac72",
+      "sanitized": false,
+      "official_public_information_retained": true
+    },
+    {
+      "source_path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+      "public_file": "f7c61733b9577f0f-accesos-20261223.md.txt",
+      "source_bytes": 4381,
+      "public_bytes": 4381,
+      "source_sha256": "c1c9e56121742917b71465afbd15a35b5521cdfe3f4b44092aafbb6fc1b0d3e7",
+      "public_sha256": "c1c9e56121742917b71465afbd15a35b5521cdfe3f4b44092aafbb6fc1b0d3e7",
+      "sanitized": false,
+      "official_public_information_retained": true
+    },
+    {
+      "source_path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-access-timeout-20260830.md",
+      "public_file": "627c6c9c448d9116-boe-document-access-timeout-20260830.md.txt",
+      "source_bytes": 2365,
+      "public_bytes": 2365,
+      "source_sha256": "7ec60a51b59a8ed6793bd858e05f017935d61f1a5ad7a23f207c7a6ff010ba51",
+      "public_sha256": "7ec60a51b59a8ed6793bd858e05f017935d61f1a5ad7a23f207c7a6ff010ba51",
+      "sanitized": false,
+      "official_public_information_retained": true
+    },
+    {
+      "source_path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-corpus.json",
+      "public_file": "1d454d601c12c2ba-boe-document-corpus.json.txt",
+      "source_bytes": 3465,
+      "public_bytes": 3465,
+      "source_sha256": "3671e1d041125b2ae9b190df9ab107a2fdf814bddfd1a9d422514576285a3335",
+      "public_sha256": "3671e1d041125b2ae9b190df9ab107a2fdf814bddfd1a9d422514576285a3335",
+      "sanitized": false,
+      "official_public_information_retained": true
+    },
+    {
+      "source_path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-fetch.json",
+      "public_file": "194418b6dda8073e-boe-document-fetch.json.txt",
+      "source_bytes": 1789,
+      "public_bytes": 1789,
+      "source_sha256": "b03f8da15d015d291c3129cdf6d3827bbaf3cb7c761d5e82743a4c36f1fc2828",
+      "public_sha256": "b03f8da15d015d291c3129cdf6d3827bbaf3cb7c761d5e82743a4c36f1fc2828",
       "sanitized": false,
       "official_public_information_retained": true
     },
@@ -1194,11 +1264,41 @@
     {
       "source_path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/reports/million-scale-foundation-and-real-document-run.md",
       "public_file": "0ac6ec372d1cd1bd-million-scale-foundation-and-real-document-run.md.txt",
-      "source_bytes": 47942,
-      "public_bytes": 47942,
-      "source_sha256": "2b67ae53a31aff6f8d0f3e24601eea69c8ee943011dced8793fae947c6bfa99b",
-      "public_sha256": "2b67ae53a31aff6f8d0f3e24601eea69c8ee943011dced8793fae947c6bfa99b",
+      "source_bytes": 59381,
+      "public_bytes": 59381,
+      "source_sha256": "8b4e052f42d4a02460d92df582cb04d12716cb5f140ef1fcc51757224cf39bcc",
+      "public_sha256": "8b4e052f42d4a02460d92df582cb04d12716cb5f140ef1fcc51757224cf39bcc",
       "sanitized": false,
+      "official_public_information_retained": true
+    },
+    {
+      "source_path": "docs/etl/sprints/VIZ-EDUCACION-20261019/evidence/oecd-cf-challenge-20261019.md",
+      "public_file": "f2b5b4d733eb4ffd-oecd-cf-challenge-20261019.md.txt",
+      "source_bytes": 1530,
+      "public_bytes": 1530,
+      "source_sha256": "45da12f4cfde48d9d71899f635fb2aae16ff810b2a36c5f35d4c3d9d1d54776b",
+      "public_sha256": "45da12f4cfde48d9d71899f635fb2aae16ff810b2a36c5f35d4c3d9d1d54776b",
+      "sanitized": false,
+      "official_public_information_retained": true
+    },
+    {
+      "source_path": "docs/etl/sprints/VOTE-ATLAS-20261013/evidence/senado-votos-por-senador-probe-20261013.md",
+      "public_file": "115e72f3e752c33f-senado-votos-por-senador-probe-20261013.md.txt",
+      "source_bytes": 3106,
+      "public_bytes": 3106,
+      "source_sha256": "168c19292e42610902c459650e43cb4ab97f51e3ba12ab0e6ba8dbdbe9f72acd",
+      "public_sha256": "168c19292e42610902c459650e43cb4ab97f51e3ba12ab0e6ba8dbdbe9f72acd",
+      "sanitized": false,
+      "official_public_information_retained": true
+    },
+    {
+      "source_path": "docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json",
+      "public_file": "c7a02134c804cd47-impacts-blocked-sources-20261013.json.txt",
+      "source_bytes": 2286,
+      "public_bytes": 2287,
+      "source_sha256": "272143a286d0046be6c0a0dc0701afec3e38c19c7d310ece97464ab9e9c621e1",
+      "public_sha256": "1c7d5eb4b70123b68608d8feeaa69038b77c682e9bae246ebeec2c820c64e561",
+      "sanitized": true,
       "official_public_information_retained": true
     }
   ]

@@ -1,0 +1,98 @@
+{
+  "checks": {
+    "all_captures_checksum_verified": true,
+    "document_queue_complete_without_failures": false,
+    "manifest_is_partitioned_and_bounded": true,
+    "manifest_matches_document_rows": true,
+    "manifest_references_every_summary_capture": false,
+    "no_remote_mutation_performed": true,
+    "no_synthetic_or_mock_records_counted": true,
+    "public_domain_personal_information_retained": true,
+    "summary_dead_rows_are_official_404": true,
+    "summary_queue_terminal": true
+  },
+  "documents": {
+    "bytes": 3064836413,
+    "distinct_content_objects": 100051,
+    "rows": 100051
+  },
+  "generated_at": "2026-08-30T05:15:50.405167+00:00",
+  "manifest": {
+    "available_summary_captures": 1166,
+    "bounds": {
+      "max_rows": 10000,
+      "max_uncompressed_bytes": 67108864
+    },
+    "bytes": 7717,
+    "compressed_bytes": 16081029,
+    "distinct_content_objects": 100051,
+    "distinct_summary_captures": 1156,
+    "document_bytes": 3064836413,
+    "layout": "partitioned_jsonl_gzip_v1",
+    "logical_sha256": "99739ca6ac462edada2d20e61be6f81c9404689405632751da4b6bc54d5848f4",
+    "path": "etl/data/manifests/boe-document-corpus-lineage-manifest.json",
+    "publication": {
+      "activation_receipt_committed": true,
+      "active_history_path": "etl/data/manifests/boe-document-corpus-lineage-manifest-history/0d2cf2080e3c4a85e03066c51a263469cf21c7daab55d7655502af03a4554605.json",
+      "active_manifest_sha256": "0d2cf2080e3c4a85e03066c51a263469cf21c7daab55d7655502af03a4554605",
+      "active_receipt_path": "etl/data/manifests/boe-document-corpus-lineage-manifest-receipts/0d2cf2080e3c4a85e03066c51a263469cf21c7daab55d7655502af03a4554605.json",
+      "automatic_deletion_performed": false,
+      "live_index_changed": false,
+      "live_index_switched_after_shards_and_archive": true,
+      "predecessor_logical_sha256": null,
+      "predecessor_manifest_sha256": null,
+      "superseded_predecessor": false
+    },
+    "rows": 100051,
+    "schema_version": "boe_document_corpus_lineage_manifest_v1",
+    "sha256": "0d2cf2080e3c4a85e03066c51a263469cf21c7daab55d7655502af03a4554605",
+    "shard_files": 11,
+    "shard_root": "etl/data/manifests/boe-document-corpus-lineage-manifest-data/99739ca6ac462edada2d20e61be6f81c9404689405632751da4b6bc54d5848f4",
+    "uncompressed_bytes": 234632869
+  },
+  "mode": "status",
+  "operation": {
+    "status_only": true
+  },
+  "policy": {
+    "checksum_and_byte_verification_required": true,
+    "exact_summary_to_document_relation_required": true,
+    "official_boe_https_only": true,
+    "official_public_domain_personal_information_retained": true,
+    "remote_mutation_performed": false,
+    "synthetic_or_mock_records_counted": false
+  },
+  "queues": {
+    "documents": {
+      "items_total": 100867,
+      "pipeline_id": "boe_document_fetch",
+      "state_counts": {
+        "dead": 1,
+        "leased": 64,
+        "pending": 751,
+        "succeeded": 100051
+      },
+      "terminal_total": 100052,
+      "unfinished_total": 815
+    },
+    "summaries": {
+      "items_total": 1357,
+      "pipeline_id": "boe_summary_fetch",
+      "state_counts": {
+        "dead": 191,
+        "leased": 0,
+        "pending": 0,
+        "succeeded": 1166
+      },
+      "terminal_total": 1357,
+      "unfinished_total": 0
+    }
+  },
+  "schema_version": "boe_document_corpus_report_v1",
+  "status": "ok",
+  "summaries": {
+    "bytes": 197645306,
+    "distinct_content_objects": 1166,
+    "rows": 1166
+  }
+}

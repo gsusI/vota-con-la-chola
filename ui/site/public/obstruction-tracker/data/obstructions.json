@@ -1,19 +1,19 @@
 {
   "meta": {
     "schema_version": "obstruction_tracker_v2",
-    "generated_at": "2026-08-29T21:02:50+00:00",
+    "generated_at": "2026-12-23T11:11:47+00:00",
     "source_snapshot_generated_at": "2026-08-12T11:09:08+00:00",
     "status_json_path": "/explorer-sources/data/status.json",
-    "status_json_evidence_path": "ui/gh-pages-next/public/explorer-sources/data/status.json",
+    "status_json_evidence_path": "ui/site/public/explorer-sources/data/status.json",
     "blockers_log_path": "docs/etl/name-and-shame-access-blockers.md",
     "readiness_json_path": "etl/data/published/scale-readiness-latest.json",
     "repo_blob_base": "https://github.com/gsusI/vota-con-la-chola/blob/main",
     "freshness": {
-      "tier": "aging",
-      "label": "vigente",
+      "tier": "stale",
+      "label": "antigua",
       "should_warn": true,
-      "data_age_days": 17,
-      "detail": "vigente · con advertencia de antiguedad (17 dias) por no refresco reciente"
+      "data_age_days": 133,
+      "detail": "antigua · la evidencia puede haber cambiado de forma material desde el corte (133 dias)"
     }
   },
   "policy": {
@@ -73,187 +73,451 @@
       }
     },
     "obstruction": {
-      "open_incidents_total": 27,
-      "resolved_incidents_total": 0,
-      "historical_incidents_total": 27,
-      "blocked_sources_total": 14,
+      "open_incidents_total": 43,
+      "resolved_incidents_total": 2,
+      "historical_incidents_total": 45,
+      "blocked_sources_total": 25,
       "blocked_desired_sources_total": 14,
-      "distinct_organisms_total": 10,
+      "distinct_organisms_total": 24,
       "signal_counts": {
-        "http_403": 17,
+        "http_403": 26,
         "anti_html": 4,
-        "other": 4,
-        "waf_or_challenge": 1,
-        "http_500": 1
+        "other": 8,
+        "waf_or_challenge": 2,
+        "http_500": 3
       },
-      "evidence_artifacts_total": 121,
-      "evidence_source_files_total": 119
+      "evidence_artifacts_total": 138,
+      "evidence_source_files_total": 129
     },
     "affected_coverage": {
       "desired_sources_total": 48,
       "affected_desired_sources_total": 14,
       "affected_desired_sources_pct": 29,
       "desired_progress_target": 57559,
-      "affected_target": 1409,
-      "affected_loaded": 4342,
+      "affected_target": 1443,
+      "affected_loaded": 4395,
       "affected_gap": 1107,
-      "affected_target_share_pct": 2
+      "affected_target_share_pct": 3
     },
-    "last_change_at": "2026-08-13T01:30:18Z"
+    "last_change_at": "2026-12-23T11:02:52Z"
   },
   "scale_readiness": {
-    "status": "real_foundation_ready_scale_incomplete",
-    "summary": {
-      "open_gaps": 4,
-      "promoted_lanes": 0,
-      "real_million_scale_lanes": 3,
-      "registered_real_corpora": 7,
-      "validated_real_corpora": 7
+    "status": "not_ready",
+    "foundation": {
+      "ready": false,
+      "meaning": "Current evidence validation failed; no prior readiness result remains authoritative."
     },
-    "corpora": [
-      {
-        "id": "member_votes",
-        "label": "Spanish parliamentary member votes",
-        "rows": 1809222,
-        "status": "validated_real_artifact",
-        "scale_gate_passed": true,
-        "promotion_gate_passed": false,
-        "source_ids": [
-          "congreso_votaciones",
-          "senado_votaciones"
-        ],
-        "next_gate": "Recover or publish immutable official captures for the remaining 682 historical HTTP URLs, retry HTTPS equivalence only with a new access lever, then quantify legislature and chamber completeness against official source totals."
-      },
-      {
-        "id": "eurostat_indicators",
-        "label": "Eurostat Spain-relevant indicator observations",
-        "rows": 1755809,
-        "status": "validated_real_artifact",
-        "scale_gate_passed": true,
-        "promotion_gate_passed": false,
-        "source_ids": [
-          "eurostat_sdmx"
-        ],
-        "next_gate": "Define a public, versioned indicator codebook across spending, services, inequality, climate, housing, and health; capture a second snapshot and prove revisions."
-      },
-      {
-        "id": "placsp_public_money",
-        "label": "PLACSP contract notices and awards",
-        "rows": 263302,
-        "status": "validated_real_artifact",
-        "scale_gate_passed": true,
-        "promotion_gate_passed": false,
-        "source_ids": [
-          "placsp_sindicacion"
-        ],
-        "next_gate": "Ingest the complete official archive by bounded time cohorts, reconcile source totals and revisions, and publish one million real facts."
-      },
-      {
-        "id": "bdns_public_money",
-        "label": "BDNS subsidy concessions",
-        "rows": 1360382,
-        "status": "validated_real_artifact",
-        "scale_gate_passed": true,
-        "promotion_gate_passed": false,
-        "source_ids": [
-          "bdns_api_subvenciones"
-        ],
-        "next_gate": "Restore sufficient storage headroom for the next acquisition cohort, capture a second snapshot for real revision deltas, extend through bounded historical cohorts, and reconcile published source totals."
-      },
-      {
-        "id": "accountability_ledger",
-        "label": "Cross-source accountability ledger",
-        "rows": 126760,
-        "status": "validated_real_artifact",
-        "scale_gate_passed": true,
-        "promotion_gate_passed": false,
-        "source_ids": [
-          "boe_api_legal",
-          "congreso_votaciones",
-          "senado_votaciones"
-        ],
-        "next_gate": "Expand the ledger with representative rules, appointments, money, implementation, enforcement, audit, and outcome facts; reach one million real rows."
-      },
-      {
-        "id": "actor_mandates",
-        "label": "Spanish elected representatives and mandates",
-        "rows": 88031,
-        "status": "validated_real_artifact",
-        "scale_gate_passed": true,
-        "promotion_gate_passed": false,
-        "source_ids": [
-          "asamblea_ceuta_diputados",
-          "asamblea_extremadura_diputados",
-          "asamblea_madrid_ocupaciones",
-          "asamblea_melilla_diputados",
-          "asamblea_murcia_diputados",
-          "congreso_diputados",
-          "congreso_votaciones",
-          "cortes_aragon_diputados",
-          "cortes_clm_diputados",
-          "cortes_cyl_procuradores",
-          "corts_valencianes_diputats",
-          "europarl_meps",
-          "infoelectoral_elected_officials",
-          "jgpa_diputados",
-          "municipal_concejales",
-          "parlament_balears_diputats",
-          "parlament_catalunya_diputats",
-          "parlamento_andalucia_diputados",
-          "parlamento_canarias_diputados",
-          "parlamento_cantabria_diputados",
-          "parlamento_larioja_diputados",
-          "parlamento_vasco_parlamentarios",
-          "senado_senadores",
-          "senado_votaciones"
-        ],
-        "next_gate": "Reach one million real mandates and candidacy occurrences, publish institution-by-election coverage, and require reviewed merge/split identity history before cross-source aggregation."
-      },
-      {
-        "id": "candidate_occurrences",
-        "label": "Official election candidate occurrences",
-        "rows": 10820,
-        "status": "validated_real_artifact",
-        "scale_gate_passed": true,
-        "promotion_gate_passed": false,
-        "source_ids": [
-          "boe_election_candidates"
-        ],
-        "next_gate": "Review and materialize the eight captured historical corrections without mutating base evidence, model the November 2019 source defect explicitly, extend official proclamation coverage election by election, add official result linkage as a separate fact type, prove a clean-room restore, and reach one million real candidate occurrences."
-      }
-    ],
-    "gaps": [
-      {
-        "id": "candidate_occurrences",
-        "status": "historical_boe_base_expanded_effective_subset_validated_below_scale",
-        "current_real_rows": 10820,
-        "target_real_rows": 1000000,
-        "next_action": "Map and review all eight captured historical correction documents into reconstructable operations, keep their 31241 base rows excluded until each cohort passes the effective-state gate, model or source the missing November 2019 candidacy identifier without inference, extend BOE coverage election by election, add official result links as a separate fact type, publish only with authorization, prove clean-room restore, and reach one million real rows."
-      },
-      {
-        "id": "bdns_subsidies",
-        "status": "validated_real_million_cohort_not_promoted",
-        "current_real_rows": 1360382,
-        "target_real_rows": 1000000,
-        "next_action": "Restore sufficient acquisition storage headroom, capture a second snapshot, extend bounded historical cohorts, and reconcile published source totals."
-      },
-      {
-        "id": "document_corpus",
-        "status": "r1_numeric_gate_passed_representativeness_and_ocr_quality_open",
-        "current_real_rows": 111408,
-        "target_real_rows": 1000000,
-        "next_action": "Complete and validate all 40 real human OCR reviews without invented labels. Add representative source, format, size, language, scan and corruption strata; the numeric 100000-document inventory gate and local native/OCR economics per 1000 pass. Fresh acquisition passes for 10000 real official objects across BOE and Parlamento de Andalucia. The exact source-universe gate proves only 90121 HTTPS URLs currently have both implemented semantic contracts and clean physical host evidence, so acquire at least 9879 additional contract-valid official HTTPS URLs before preparing the numeric 100000 cohort. Implement the 28-URL Moncloa semantic contract first, then expand healthy sources or use a genuinely new lever on a blocked source; do not repeat blocker probes without one. Exercise durable request events, explicit host budgets, redirect refusal and host-fair priority on the next cold cohort, and bind real monetary meter/provider rates. Replicate and clean-restore the full 108139-object text CAS from a durable raw origin. Retry only the seven failed exact-URL archive variants with a new lever and close the 51 historical provenance gaps only from byte-identical evidence or an exact primary-source manifest. Then scale toward one million through bounded official-host and date cohorts with the same queue, manifest, recovery and correction contracts."
-      },
-      {
-        "id": "representative_integrity_analysis",
-        "status": "not_ready",
-        "current_real_rows": 0,
-        "target_real_rows": 1000000,
-        "next_action": "Complete the 2036 dual-human reviews without machine-invented decisions; adjudicate every disagreement; measure false-positive rates by authority, CPV and cohort; add counterevidence and right-of-reply before any stronger state. Expand only after the real reviewed pilot passes the versioned publication policy."
-      }
-    ]
+    "failure": {
+      "kind": "readiness_validation_failed",
+      "reason": "document local origin and clean-restore contract failed"
+    },
+    "summary": {},
+    "corpora": [],
+    "gaps": []
   },
   "blocked_sources": [
+    {
+      "source_id": "voting_aid_vote_impacts (cifras oficiales)",
+      "source_name": "voting_aid_vote_impacts (cifras oficiales)",
+      "domain": "",
+      "scope": "",
+      "desired": false,
+      "current_health_state": "unknown",
+      "current_health_label": "unknown",
+      "tracker_status": "",
+      "tracker_block_note": "",
+      "incident_count": 4,
+      "latest_incident_id": "nso-2026-10-interior-cf-challenge",
+      "latest_failure_mode": "HTTP 403 + cf-mitigated: challenge (reto anti-bot de Cloudflare) también con User-Agent de navegador; 6+ subagentes lo encontraron al redactar «A quién afecta». Las cifras de Interior usadas salen de La Moncloa, el Balance de Criminalidad o respuestas parlamentarias.",
+      "latest_failure_signal": "http_403",
+      "last_change_at": "2026-10-13T19:30:00Z",
+      "affected_coverage": {
+        "loaded": 0,
+        "target": 0,
+        "gap": 0,
+        "percent": null
+      },
+      "warehouse": {},
+      "source_url": "",
+      "source_url_public": "",
+      "explorer_sources_path": "/explorer-sources/?q=voting_aid_vote_impacts%20%28cifras%20oficiales%29",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json",
+          "label": "impacts-blocked-sources-20261013.json",
+          "url": "/obstruction-tracker/evidence/c7a02134c804cd47-impacts-blocked-sources-20261013.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "incidents": [
+        {
+          "incident_id": "nso-2026-10-interior-cf-challenge",
+          "first_seen_utc": "2026-10-13T16:41:00Z",
+          "last_seen_utc": "2026-10-13T19:30:00Z",
+          "organism": "Ministerio del Interior",
+          "source_id": "voting_aid_vote_impacts (cifras oficiales)",
+          "endpoint_or_page": "https://www.interior.gob.es/opencms/es/servicios-al-ciudadano/estadisticas/ (Anuario Estadístico, informes de delitos de odio, balance de inmigración irregular)",
+          "failure_mode": "HTTP 403 + cf-mitigated: challenge (reto anti-bot de Cloudflare) también con User-Agent de navegador; 6+ subagentes lo encontraron al redactar «A quién afecta». Las cifras de Interior usadas salen de La Moncloa, el Balance de Criminalidad o respuestas parlamentarias.",
+          "status": "OPEN",
+          "next_escalation": "Pedir al Ministerio acceso reproducible (o publicación en datos.gob.es) a estadísticas de criminalidad, odio e inmigración; re-sondear con una sola petición por sprint.",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json",
+              "label": "impacts-blocked-sources-20261013.json",
+              "url": "/obstruction-tracker/evidence/c7a02134c804cd47-impacts-blocked-sources-20261013.json.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        },
+        {
+          "incident_id": "nso-2026-10-coe-greco-cf-challenge",
+          "first_seen_utc": "2026-10-13T16:41:00Z",
+          "last_seen_utc": "2026-10-13T19:30:00Z",
+          "organism": "Consejo de Europa (GRECO)",
+          "source_id": "voting_aid_vote_impacts (cifras oficiales)",
+          "endpoint_or_page": "https://www.coe.int/es/web/greco y rm.coe.int (informes de evaluación de España)",
+          "failure_mode": "HTTP 403 + cf-mitigated: challenge; los informes GRECO solo se citan a través del Informe sobre el Estado de Derecho de la Comisión Europea.",
+          "status": "OPEN",
+          "next_escalation": "Solicitar enlace estable/descarga directa de los informes sobre España; re-sondear una vez por sprint.",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json",
+              "label": "impacts-blocked-sources-20261013.json",
+              "url": "/obstruction-tracker/evidence/c7a02134c804cd47-impacts-blocked-sources-20261013.json.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        },
+        {
+          "incident_id": "nso-2026-10-consilium-403",
+          "first_seen_utc": "2026-10-13T16:41:00Z",
+          "last_seen_utc": "2026-10-13T19:30:00Z",
+          "organism": "Consejo de la UE",
+          "source_id": "voting_aid_vote_impacts (cifras oficiales)",
+          "endpoint_or_page": "https://www.consilium.europa.eu/es/press/press-releases/ (sanciones, renovaciones)",
+          "failure_mode": "HTTP 403 con User-Agent de navegador; se usaron copias del SEAE (eeas.europa.eu).",
+          "status": "OPEN",
+          "next_escalation": "Usar SEAE/Diario Oficial como fuente alternativa; pedir acceso no interactivo a las notas de prensa.",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json",
+              "label": "impacts-blocked-sources-20261013.json",
+              "url": "/obstruction-tracker/evidence/c7a02134c804cd47-impacts-blocked-sources-20261013.json.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        },
+        {
+          "incident_id": "nso-2026-10-eurlex-202-empty",
+          "first_seen_utc": "2026-10-13T16:41:00Z",
+          "last_seen_utc": "2026-10-13T19:30:00Z",
+          "organism": "Oficina de Publicaciones de la UE (EUR-Lex)",
+          "source_id": "voting_aid_vote_impacts (cifras oficiales)",
+          "endpoint_or_page": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R1083",
+          "failure_mode": "HTTP 202 con cuerpo vacío (reto de WAF que exige JavaScript) en lugar del texto legal.",
+          "status": "OPEN",
+          "next_escalation": "Probar la API/SPARQL de Cellar como canal machine-readable; documentar si sirve.",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json",
+              "label": "impacts-blocked-sources-20261013.json",
+              "url": "/obstruction-tracker/evidence/c7a02134c804cd47-impacts-blocked-sources-20261013.json.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        }
+      ]
+    },
+    {
+      "source_id": "placsp_sindicacion",
+      "source_name": "PLACSP - Contratacion publica Espana (ATOM/CODICE)",
+      "domain": "politicos",
+      "scope": "dinero",
+      "desired": true,
+      "current_health_state": "not_run",
+      "current_health_label": "not_run",
+      "tracker_status": "DONE",
+      "tracker_block_note": "Done now: YES. Paso 1 sigue estable sin nuevos faltantes (backfill-placsp-contract-details source_records_seen=0). Paso 2 y 2.5 completados: backfill-money-contract-records (1985 contratos mapeados/actualizados) y backfill-policy-events-money (1985 policy_events upserted en placsp_contratacion, todos con source_record_pk; totals policy_events_by_source['placsp_contratacion']=1985). Cierres SQL reproducibles: placsp_contract_detail_records 992+993, placsp_contract_detail_documents 8144+8144, money_contract_records 992+993, policy_events placsp_contratacion=1985; evidencia en docs/etl/sprints/AI-OPS-152/evidence/placsp_linkage_checks.log y docs/etl/sprints/AI-OPS-152/evidence/tracker_status_after_placsp_money_policy_events.log.",
+      "incident_count": 2,
+      "latest_incident_id": "nso-2026-12-placsp-lento",
+      "latest_failure_mode": "Los ficheros de datos abiertos se sirven a una mediana de 27 KB/s por conexión (de 20 a 42 en 21 ficheros mensuales de 117 a 217 MB) y el servidor ignora Range: no se pueden partir ni reanudar. Un año de licitaciones son unas 23 horas de descarga por una conexión. No es un bloqueo: los ficheros llegan completos.",
+      "latest_failure_signal": "other",
+      "last_change_at": "2026-12-23T10:49:09Z",
+      "affected_coverage": {
+        "loaded": 0,
+        "target": 10,
+        "gap": 10,
+        "percent": 0
+      },
+      "warehouse": {
+        "primary_table": "mandates",
+        "primary_rows": 0,
+        "counts": {
+          "mandates": 0,
+          "parl_vote_events": 0,
+          "parl_initiatives": 0,
+          "infoelectoral_convocatoria_tipos": 0,
+          "infoelectoral_procesos": 0
+        }
+      },
+      "source_url": "https://contrataciondelestado.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3.atom",
+      "source_url_public": "https://contrataciondelestado.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3.atom",
+      "explorer_sources_path": "/explorer-sources/?q=placsp_sindicacion",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        },
+        {
+          "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-history-archive-access-probe-20260811.md",
+          "label": "placsp-history-archive-access-probe-20260811.md",
+          "url": "/obstruction-tracker/evidence/0aeb4d5699c04586-placsp-history-archive-access-probe-20260811.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-history-archive-access-probe-20260811.md"
+        },
+        {
+          "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-official-archive-catalog-20260811.json",
+          "label": "placsp-official-archive-catalog-20260811.json",
+          "url": "/obstruction-tracker/evidence/40a3ac1bbfe8e898-placsp-official-archive-catalog-20260811.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-official-archive-catalog-20260811.json"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "incidents": [
+        {
+          "incident_id": "nso-2026-12-placsp-lento",
+          "first_seen_utc": "2026-12-23T07:59:32Z",
+          "last_seen_utc": "2026-12-23T10:49:09Z",
+          "organism": "Dirección General del Patrimonio del Estado / Plataforma de Contratación del Sector Público",
+          "source_id": "placsp_sindicacion",
+          "endpoint_or_page": "https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3_*.zip",
+          "failure_mode": "Los ficheros de datos abiertos se sirven a una mediana de 27 KB/s por conexión (de 20 a 42 en 21 ficheros mensuales de 117 a 217 MB) y el servidor ignora Range: no se pueden partir ni reanudar. Un año de licitaciones son unas 23 horas de descarga por una conexión. No es un bloqueo: los ficheros llegan completos.",
+          "status": "OPEN",
+          "next_escalation": "Pedir a la Dirección General del Patrimonio del Estado que admita Range o publique los históricos en un canal de descarga masiva",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+              "label": "accesos-20261223.md",
+              "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        },
+        {
+          "incident_id": "nso-2026-08-placsp-history-archive-intermittent",
+          "first_seen_utc": "2026-08-11T17:16:00Z",
+          "last_seen_utc": "2026-08-11T17:18:00Z",
+          "organism": "Dirección General del Patrimonio del Estado / Plataforma de Contratación del Sector Público",
+          "source_id": "placsp_sindicacion",
+          "endpoint_or_page": "https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3_2024.zip",
+          "failure_mode": "Acceso intermitente al archivo oficial: tres HEAD verificados terminan en ConnectionResetError; un diagnóstico Range de un byte devuelve HTTP/1.1 200 Error y content-type=text/html en vez de ZIP. No es bloqueo total: seis archivos mensuales 2025 se descargaron antes el mismo día y el catálogo oficial sigue accesible.",
+          "status": "OPEN",
+          "next_escalation": "No repetir sin palanca nueva; solicitar canal de descarga estable/documentado y presupuesto de origin. Con señal fresca, ejecutar un único preflight verificado, comprobar tamaño/espacio y reanudar la queue durable.",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-history-archive-access-probe-20260811.md",
+              "label": "placsp-history-archive-access-probe-20260811.md",
+              "url": "/obstruction-tracker/evidence/0aeb4d5699c04586-placsp-history-archive-access-probe-20260811.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-history-archive-access-probe-20260811.md"
+            },
+            {
+              "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-official-archive-catalog-20260811.json",
+              "label": "placsp-official-archive-catalog-20260811.json",
+              "url": "/obstruction-tracker/evidence/40a3ac1bbfe8e898-placsp-official-archive-catalog-20260811.json.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-official-archive-catalog-20260811.json"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        }
+      ]
+    },
+    {
+      "source_id": "senado_votaciones",
+      "source_name": "Senado - Votaciones (OpenData)",
+      "domain": "parlamentario",
+      "scope": "nacional",
+      "desired": true,
+      "current_health_state": "degraded",
+      "current_health_label": "degraded",
+      "tracker_status": "",
+      "tracker_block_note": "",
+      "incident_count": 2,
+      "latest_incident_id": "nso-2026-10-senado-votos-xv-404",
+      "latest_failure_mode": "El índice oficial de datos abiertos enlaza 100 ficheros de votación de la XV que el servidor no sirve: muestra de 15 → 9×500 + 6×404 con VPN y 15×404 sin VPN (IP española, también con user-agent de navegador); la página HTML de la votación da HTTP 500; ses_<n>.xml solo trae metadatos de sesión. Resultado: member_votes_loaded=0, sin voto por senador/a.",
+      "latest_failure_signal": "http_500",
+      "last_change_at": "2026-10-13T08:48:00Z",
+      "affected_coverage": {
+        "loaded": 0,
+        "target": 1,
+        "gap": 1,
+        "percent": 0
+      },
+      "warehouse": {
+        "primary_table": "parl_vote_events",
+        "primary_rows": 500,
+        "counts": {
+          "mandates": 575,
+          "parl_vote_events": 500,
+          "parl_initiatives": 0,
+          "infoelectoral_convocatoria_tipos": 0,
+          "infoelectoral_procesos": 0
+        }
+      },
+      "source_url": "https://www.senado.es/web/relacionesciudadanos/datosabiertos/catalogodatos/votaciones/index.html?legis=15",
+      "source_url_public": "https://www.senado.es/web/relacionesciudadanos/datosabiertos/catalogodatos/votaciones/index.html?legis=15",
+      "explorer_sources_path": "/explorer-sources/?q=senado_votaciones",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/VOTE-ATLAS-20261013/evidence/senado-votos-por-senador-probe-20261013.md",
+          "label": "senado-votos-por-senador-probe-20261013.md",
+          "url": "/obstruction-tracker/evidence/115e72f3e752c33f-senado-votos-por-senador-probe-20261013.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTE-ATLAS-20261013/evidence/senado-votos-por-senador-probe-20261013.md"
+        },
+        {
+          "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/member-vote-source-url-lineage-20260812.json",
+          "label": "member-vote-source-url-lineage-20260812.json",
+          "url": "/obstruction-tracker/evidence/424af3887a7d5f1b-member-vote-source-url-lineage-20260812.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/member-vote-source-url-lineage-20260812.json"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "incidents": [
+        {
+          "incident_id": "nso-2026-10-senado-votos-xv-404",
+          "first_seen_utc": "2026-10-13T08:20:00Z",
+          "last_seen_utc": "2026-10-13T08:48:00Z",
+          "organism": "Senado de España",
+          "source_id": "senado_votaciones",
+          "endpoint_or_page": "https://www.senado.es/legis15/votaciones/ses_*.xml (enlazados desde ficopendataservlet?tipoFich=9&legis=15) + página de detalle de votación",
+          "failure_mode": "El índice oficial de datos abiertos enlaza 100 ficheros de votación de la XV que el servidor no sirve: muestra de 15 → 9×500 + 6×404 con VPN y 15×404 sin VPN (IP española, también con user-agent de navegador); la página HTML de la votación da HTTP 500; ses_<n>.xml solo trae metadatos de sesión. Resultado: member_votes_loaded=0, sin voto por senador/a.",
+          "status": "OPEN",
+          "next_escalation": "Pedir al Senado (datos abiertos / transparencia) que publique o repare los ficheros legis15/votaciones/ses_*.xml; un único reintento estricto por sprint si no hay palanca nueva.",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/VOTE-ATLAS-20261013/evidence/senado-votos-por-senador-probe-20261013.md",
+              "label": "senado-votos-por-senador-probe-20261013.md",
+              "url": "/obstruction-tracker/evidence/115e72f3e752c33f-senado-votos-por-senador-probe-20261013.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTE-ATLAS-20261013/evidence/senado-votos-por-senador-probe-20261013.md"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        },
+        {
+          "incident_id": "nso-2026-08-senado-vote-xml-https-403",
+          "first_seen_utc": "2026-08-12T15:55:04Z",
+          "last_seen_utc": "2026-08-12T15:55:05Z",
+          "organism": "Senado de España",
+          "source_id": "senado_votaciones",
+          "endpoint_or_page": "https://www.senado.es/legis10/votaciones/ses_2_3.xml + https://www.senado.es/legis12/votaciones/ses_3_23.xml",
+          "failure_mode": "Probes reproducibles de equivalencia HTTPS devuelven HTTP 403, content-type=text/html y 417/418 bytes, por lo que las URLs históricas HTTP no pueden actualizarse silenciosamente. El corpus contiene 102,172 filas / 1,166 URLs HTTP: 33,683 filas / 484 URLs tienen captura checksum local y 68,489 filas / 682 URLs no. Comando exacto: python3 scripts/audit_vote_source_urls.py --probe-url http://www.senado.es/legis10/votaciones/ses_2_3.xml --probe-url http://www.senado.es/legis12/votaciones/ses_3_23.xml --timeout 30 --enforce-integrity.",
+          "status": "OPEN",
+          "next_escalation": "Exigir canal oficial HTTPS/machine-readable estable o capturas oficiales inmutables para las 682 URLs restantes; no repetir probes sin palanca nueva.",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/member-vote-source-url-lineage-20260812.json",
+              "label": "member-vote-source-url-lineage-20260812.json",
+              "url": "/obstruction-tracker/evidence/424af3887a7d5f1b-member-vote-source-url-lineage-20260812.json.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/member-vote-source-url-lineage-20260812.json"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        }
+      ]
+    },
+    {
+      "source_id": "integridad_lobbies (agendas)",
+      "source_name": "integridad_lobbies (agendas)",
+      "domain": "",
+      "scope": "",
+      "desired": false,
+      "current_health_state": "unknown",
+      "current_health_label": "unknown",
+      "tracker_status": "",
+      "tracker_block_note": "",
+      "incident_count": 2,
+      "latest_incident_id": "nso-2026-12-larioja-cf",
+      "latest_failure_mode": "HTTP 403 + cf-mitigated: challenge (reto de Cloudflare). La página respondió dos veces el mismo día antes del bloqueo; no se sortea el reto.",
+      "latest_failure_signal": "http_403",
+      "last_change_at": "2026-12-23T11:02:52Z",
+      "affected_coverage": {
+        "loaded": 0,
+        "target": 0,
+        "gap": 0,
+        "percent": null
+      },
+      "warehouse": {},
+      "source_url": "",
+      "source_url_public": "",
+      "explorer_sources_path": "/explorer-sources/?q=integridad_lobbies%20%28agendas%29",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "incidents": [
+        {
+          "incident_id": "nso-2026-12-larioja-cf",
+          "first_seen_utc": "2026-12-23T11:02:52Z",
+          "last_seen_utc": "2026-12-23T11:02:52Z",
+          "organism": "Gobierno de La Rioja",
+          "source_id": "integridad_lobbies (agendas)",
+          "endpoint_or_page": "https://actualidad.larioja.org/",
+          "failure_mode": "HTTP 403 + cf-mitigated: challenge (reto de Cloudflare). La página respondió dos veces el mismo día antes del bloqueo; no se sortea el reto.",
+          "status": "OPEN",
+          "next_escalation": "Reintentar una vez por sprint; pedir la agenda en datos abiertos",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+              "label": "accesos-20261223.md",
+              "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        },
+        {
+          "incident_id": "nso-2026-12-irekia-429",
+          "first_seen_utc": "2026-12-23T11:02:51Z",
+          "last_seen_utc": "2026-12-23T11:02:51Z",
+          "organism": "Gobierno Vasco (Irekia)",
+          "source_id": "integridad_lobbies (agendas)",
+          "endpoint_or_page": "https://www.irekia.euskadi.eus/es/events",
+          "failure_mode": "HTTP 429 («Unverified Heavy Query Limit») a la primera petición del intento registrado.",
+          "status": "OPEN",
+          "next_escalation": "Pedir la agenda del Gobierno Vasco como conjunto de datos con la organización que asiste a cada reunión",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+              "label": "accesos-20261223.md",
+              "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        }
+      ]
+    },
     {
       "source_id": "dir3_unidades_age",
       "source_name": "DIR3 - Unidades organicas de la Administracion General del Estado",
@@ -643,86 +907,6 @@
       ]
     },
     {
-      "source_id": "placsp_sindicacion",
-      "source_name": "PLACSP - Contratacion publica Espana (ATOM/CODICE)",
-      "domain": "politicos",
-      "scope": "dinero",
-      "desired": true,
-      "current_health_state": "not_run",
-      "current_health_label": "not_run",
-      "tracker_status": "DONE",
-      "tracker_block_note": "Done now: YES. Paso 1 sigue estable sin nuevos faltantes (backfill-placsp-contract-details source_records_seen=0). Paso 2 y 2.5 completados: backfill-money-contract-records (1985 contratos mapeados/actualizados) y backfill-policy-events-money (1985 policy_events upserted en placsp_contratacion, todos con source_record_pk; totals policy_events_by_source['placsp_contratacion']=1985). Cierres SQL reproducibles: placsp_contract_detail_records 992+993, placsp_contract_detail_documents 8144+8144, money_contract_records 992+993, policy_events placsp_contratacion=1985; evidencia en docs/etl/sprints/AI-OPS-152/evidence/placsp_linkage_checks.log y docs/etl/sprints/AI-OPS-152/evidence/tracker_status_after_placsp_money_policy_events.log.",
-      "incident_count": 1,
-      "latest_incident_id": "nso-2026-08-placsp-history-archive-intermittent",
-      "latest_failure_mode": "Acceso intermitente al archivo oficial: tres HEAD verificados terminan en ConnectionResetError; un diagnóstico Range de un byte devuelve HTTP/1.1 200 Error y content-type=text/html en vez de ZIP. No es bloqueo total: seis archivos mensuales 2025 se descargaron antes el mismo día y el catálogo oficial sigue accesible.",
-      "latest_failure_signal": "anti_html",
-      "last_change_at": "2026-08-11T17:18:00Z",
-      "affected_coverage": {
-        "loaded": 0,
-        "target": 10,
-        "gap": 10,
-        "percent": 0
-      },
-      "warehouse": {
-        "primary_table": "mandates",
-        "primary_rows": 0,
-        "counts": {
-          "mandates": 0,
-          "parl_vote_events": 0,
-          "parl_initiatives": 0,
-          "infoelectoral_convocatoria_tipos": 0,
-          "infoelectoral_procesos": 0
-        }
-      },
-      "source_url": "https://contrataciondelestado.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3.atom",
-      "source_url_public": "https://contrataciondelestado.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3.atom",
-      "explorer_sources_path": "/explorer-sources/?q=placsp_sindicacion",
-      "evidence": [
-        {
-          "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-history-archive-access-probe-20260811.md",
-          "label": "placsp-history-archive-access-probe-20260811.md",
-          "url": "/obstruction-tracker/evidence/0aeb4d5699c04586-placsp-history-archive-access-probe-20260811.md.txt",
-          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-history-archive-access-probe-20260811.md"
-        },
-        {
-          "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-official-archive-catalog-20260811.json",
-          "label": "placsp-official-archive-catalog-20260811.json",
-          "url": "/obstruction-tracker/evidence/40a3ac1bbfe8e898-placsp-official-archive-catalog-20260811.json.txt",
-          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-official-archive-catalog-20260811.json"
-        }
-      ],
-      "tracker_rows_impacted": [],
-      "incidents": [
-        {
-          "incident_id": "nso-2026-08-placsp-history-archive-intermittent",
-          "first_seen_utc": "2026-08-11T17:16:00Z",
-          "last_seen_utc": "2026-08-11T17:18:00Z",
-          "organism": "Dirección General del Patrimonio del Estado / Plataforma de Contratación del Sector Público",
-          "source_id": "placsp_sindicacion",
-          "endpoint_or_page": "https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3_2024.zip",
-          "failure_mode": "Acceso intermitente al archivo oficial: tres HEAD verificados terminan en ConnectionResetError; un diagnóstico Range de un byte devuelve HTTP/1.1 200 Error y content-type=text/html en vez de ZIP. No es bloqueo total: seis archivos mensuales 2025 se descargaron antes el mismo día y el catálogo oficial sigue accesible.",
-          "status": "OPEN",
-          "next_escalation": "No repetir sin palanca nueva; solicitar canal de descarga estable/documentado y presupuesto de origin. Con señal fresca, ejecutar un único preflight verificado, comprobar tamaño/espacio y reanudar la queue durable.",
-          "evidence": [
-            {
-              "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-history-archive-access-probe-20260811.md",
-              "label": "placsp-history-archive-access-probe-20260811.md",
-              "url": "/obstruction-tracker/evidence/0aeb4d5699c04586-placsp-history-archive-access-probe-20260811.md.txt",
-              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-history-archive-access-probe-20260811.md"
-            },
-            {
-              "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-official-archive-catalog-20260811.json",
-              "label": "placsp-official-archive-catalog-20260811.json",
-              "url": "/obstruction-tracker/evidence/40a3ac1bbfe8e898-placsp-official-archive-catalog-20260811.json.txt",
-              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/placsp-official-archive-catalog-20260811.json"
-            }
-          ],
-          "tracker_rows_impacted": [],
-          "resolution_evidence": []
-        }
-      ]
-    },
-    {
       "source_id": "bdns_autonomico",
       "source_name": "BDNS/SNPSAP - Subvenciones autonomicas (piloto 3 CCAA)",
       "domain": "politicos",
@@ -1039,66 +1223,544 @@
       ]
     },
     {
-      "source_id": "senado_votaciones",
-      "source_name": "Senado - Votaciones (OpenData)",
-      "domain": "parlamentario",
-      "scope": "nacional",
-      "desired": true,
-      "current_health_state": "degraded",
-      "current_health_label": "degraded",
+      "source_id": "boe_document_fetch",
+      "source_name": "boe_document_fetch",
+      "domain": "",
+      "scope": "",
+      "desired": false,
+      "current_health_state": "unknown",
+      "current_health_label": "unknown",
       "tracker_status": "",
       "tracker_block_note": "",
       "incident_count": 1,
-      "latest_incident_id": "nso-2026-08-senado-vote-xml-https-403",
-      "latest_failure_mode": "Probes reproducibles de equivalencia HTTPS devuelven HTTP 403, content-type=text/html y 417/418 bytes, por lo que las URLs históricas HTTP no pueden actualizarse silenciosamente. El corpus contiene 102,172 filas / 1,166 URLs HTTP: 33,683 filas / 484 URLs tienen captura checksum local y 68,489 filas / 682 URLs no. Comando exacto: python3 scripts/audit_vote_source_urls.py --probe-url http://www.senado.es/legis10/votaciones/ses_2_3.xml --probe-url http://www.senado.es/legis12/votaciones/ses_3_23.xml --timeout 30 --enforce-integrity.",
-      "latest_failure_signal": "http_403",
-      "last_change_at": "2026-08-12T15:55:05Z",
+      "latest_incident_id": "nso-2026-08-boe-document-xml-connect-timeout",
+      "latest_failure_mode": "Fallo de transporte acotado durante la cola histórica oficial: el batch completa 63 XML y luego registra 22 fallos network; BOE-A-2022-13616 termina tras tres intentos con URLError: <urlopen error timed out>. Un único control directo posterior agota 5.003s, devuelve HTTP 000 y 0 bytes. La cola queda en 100,051/100,867 éxitos, 1 dead y 815 unfinished. No se atribuye intención ni caída permanente. Comando reproducible: env BOE_DOCUMENT_START_DATE=2022-08-01 BOE_DOCUMENT_END_DATE=2026-03-31 BOE_DOCUMENT_MAX_ITEMS=0 BOE_DOCUMENT_HOST_REQUEST_BUDGET=500000 just etl-scale-boe-document-fetch.",
+      "latest_failure_signal": "http_500",
+      "last_change_at": "2026-08-30T03:08:08Z",
       "affected_coverage": {
         "loaded": 0,
-        "target": 1,
-        "gap": 1,
-        "percent": 0
+        "target": 0,
+        "gap": 0,
+        "percent": null
       },
-      "warehouse": {
-        "primary_table": "parl_vote_events",
-        "primary_rows": 500,
-        "counts": {
-          "mandates": 575,
-          "parl_vote_events": 500,
-          "parl_initiatives": 0,
-          "infoelectoral_convocatoria_tipos": 0,
-          "infoelectoral_procesos": 0
-        }
-      },
-      "source_url": "https://www.senado.es/web/relacionesciudadanos/datosabiertos/catalogodatos/votaciones/index.html?legis=15",
-      "source_url_public": "https://www.senado.es/web/relacionesciudadanos/datosabiertos/catalogodatos/votaciones/index.html?legis=15",
-      "explorer_sources_path": "/explorer-sources/?q=senado_votaciones",
+      "warehouse": {},
+      "source_url": "",
+      "source_url_public": "",
+      "explorer_sources_path": "/explorer-sources/?q=boe_document_fetch",
       "evidence": [
         {
-          "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/member-vote-source-url-lineage-20260812.json",
-          "label": "member-vote-source-url-lineage-20260812.json",
-          "url": "/obstruction-tracker/evidence/424af3887a7d5f1b-member-vote-source-url-lineage-20260812.json.txt",
-          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/member-vote-source-url-lineage-20260812.json"
+          "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-access-timeout-20260830.md",
+          "label": "boe-document-access-timeout-20260830.md",
+          "url": "/obstruction-tracker/evidence/627c6c9c448d9116-boe-document-access-timeout-20260830.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-access-timeout-20260830.md"
+        },
+        {
+          "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-fetch.json",
+          "label": "boe-document-fetch.json",
+          "url": "/obstruction-tracker/evidence/194418b6dda8073e-boe-document-fetch.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-fetch.json"
+        },
+        {
+          "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-corpus.json",
+          "label": "boe-document-corpus.json",
+          "url": "/obstruction-tracker/evidence/1d454d601c12c2ba-boe-document-corpus.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-corpus.json"
         }
       ],
       "tracker_rows_impacted": [],
       "incidents": [
         {
-          "incident_id": "nso-2026-08-senado-vote-xml-https-403",
-          "first_seen_utc": "2026-08-12T15:55:04Z",
-          "last_seen_utc": "2026-08-12T15:55:05Z",
-          "organism": "Senado de España",
-          "source_id": "senado_votaciones",
-          "endpoint_or_page": "https://www.senado.es/legis10/votaciones/ses_2_3.xml + https://www.senado.es/legis12/votaciones/ses_3_23.xml",
-          "failure_mode": "Probes reproducibles de equivalencia HTTPS devuelven HTTP 403, content-type=text/html y 417/418 bytes, por lo que las URLs históricas HTTP no pueden actualizarse silenciosamente. El corpus contiene 102,172 filas / 1,166 URLs HTTP: 33,683 filas / 484 URLs tienen captura checksum local y 68,489 filas / 682 URLs no. Comando exacto: python3 scripts/audit_vote_source_urls.py --probe-url http://www.senado.es/legis10/votaciones/ses_2_3.xml --probe-url http://www.senado.es/legis12/votaciones/ses_3_23.xml --timeout 30 --enforce-integrity.",
+          "incident_id": "nso-2026-08-boe-document-xml-connect-timeout",
+          "first_seen_utc": "2026-08-30T03:08:08Z",
+          "last_seen_utc": "2026-08-30T03:08:08Z",
+          "organism": "Agencia Estatal Boletín Oficial del Estado",
+          "source_id": "boe_document_fetch",
+          "endpoint_or_page": "https://www.boe.es/diario_boe/xml.php?id=BOE-A-2022-13616",
+          "failure_mode": "Fallo de transporte acotado durante la cola histórica oficial: el batch completa 63 XML y luego registra 22 fallos network; BOE-A-2022-13616 termina tras tres intentos con URLError: <urlopen error timed out>. Un único control directo posterior agota 5.003s, devuelve HTTP 000 y 0 bytes. La cola queda en 100,051/100,867 éxitos, 1 dead y 815 unfinished. No se atribuye intención ni caída permanente. Comando reproducible: env BOE_DOCUMENT_START_DATE=2022-08-01 BOE_DOCUMENT_END_DATE=2026-03-31 BOE_DOCUMENT_MAX_ITEMS=0 BOE_DOCUMENT_HOST_REQUEST_BUDGET=500000 just etl-scale-boe-document-fetch.",
           "status": "OPEN",
-          "next_escalation": "Exigir canal oficial HTTPS/machine-readable estable o capturas oficiales inmutables para las 682 URLs restantes; no repetir probes sin palanca nueva.",
+          "next_escalation": "No repetir sin palanca o señal upstream nueva. Aceptar ruta bulk oficial documentada, confirmación de salud o canal oficial alternativo reproducible; entonces ejecutar un control acotado, reencolar sólo el fallo transitorio con telemetría, terminar la cola y exigir status completo.",
           "evidence": [
             {
-              "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/member-vote-source-url-lineage-20260812.json",
-              "label": "member-vote-source-url-lineage-20260812.json",
-              "url": "/obstruction-tracker/evidence/424af3887a7d5f1b-member-vote-source-url-lineage-20260812.json.txt",
-              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/member-vote-source-url-lineage-20260812.json"
+              "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-access-timeout-20260830.md",
+              "label": "boe-document-access-timeout-20260830.md",
+              "url": "/obstruction-tracker/evidence/627c6c9c448d9116-boe-document-access-timeout-20260830.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-access-timeout-20260830.md"
+            },
+            {
+              "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-fetch.json",
+              "label": "boe-document-fetch.json",
+              "url": "/obstruction-tracker/evidence/194418b6dda8073e-boe-document-fetch.json.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-fetch.json"
+            },
+            {
+              "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-corpus.json",
+              "label": "boe-document-corpus.json",
+              "url": "/obstruction-tracker/evidence/1d454d601c12c2ba-boe-document-corpus.json.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-corpus.json"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        }
+      ]
+    },
+    {
+      "source_id": "integridad_corrupcion (cargos electos)",
+      "source_name": "integridad_corrupcion (cargos electos)",
+      "domain": "",
+      "scope": "",
+      "desired": false,
+      "current_health_state": "unknown",
+      "current_health_label": "unknown",
+      "tracker_status": "",
+      "tracker_block_note": "",
+      "incident_count": 1,
+      "latest_incident_id": "nso-2026-12-jec-403",
+      "latest_failure_mode": "HTTP 403 Access Denied en la portada. El partido de los cargos se comprueba en el BOE.",
+      "latest_failure_signal": "http_403",
+      "last_change_at": "2026-12-23T11:02:49Z",
+      "affected_coverage": {
+        "loaded": 0,
+        "target": 0,
+        "gap": 0,
+        "percent": null
+      },
+      "warehouse": {},
+      "source_url": "",
+      "source_url_public": "",
+      "explorer_sources_path": "/explorer-sources/?q=integridad_corrupcion%20%28cargos%20electos%29",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "incidents": [
+        {
+          "incident_id": "nso-2026-12-jec-403",
+          "first_seen_utc": "2026-12-23T11:02:49Z",
+          "last_seen_utc": "2026-12-23T11:02:49Z",
+          "organism": "Junta Electoral Central",
+          "source_id": "integridad_corrupcion (cargos electos)",
+          "endpoint_or_page": "https://www.juntaelectoralcentral.es/cs/jec/inicio",
+          "failure_mode": "HTTP 403 Access Denied en la portada. El partido de los cargos se comprueba en el BOE.",
+          "status": "OPEN",
+          "next_escalation": "Reintentar una vez por sprint; pedir los electos por candidatura en formato abierto",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+              "label": "accesos-20261223.md",
+              "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        }
+      ]
+    },
+    {
+      "source_id": "integridad_corrupcion (recomendaciones)",
+      "source_name": "integridad_corrupcion (recomendaciones)",
+      "domain": "",
+      "scope": "",
+      "desired": false,
+      "current_health_state": "unknown",
+      "current_health_label": "unknown",
+      "tracker_status": "",
+      "tracker_block_note": "",
+      "incident_count": 1,
+      "latest_incident_id": "nso-2026-12-greco-cf",
+      "latest_failure_mode": "HTTP 403 de Cloudflare («Attention Required!»). Continúa el incidente nso-2026-10-coe-greco-cf-challenge. Los informes se leen en copias públicas (Internet Archive y una web de terceros) y así consta en la página.",
+      "latest_failure_signal": "http_403",
+      "last_change_at": "2026-12-23T11:02:49Z",
+      "affected_coverage": {
+        "loaded": 0,
+        "target": 0,
+        "gap": 0,
+        "percent": null
+      },
+      "warehouse": {},
+      "source_url": "",
+      "source_url_public": "",
+      "explorer_sources_path": "/explorer-sources/?q=integridad_corrupcion%20%28recomendaciones%29",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "incidents": [
+        {
+          "incident_id": "nso-2026-12-greco-cf",
+          "first_seen_utc": "2026-12-23T11:02:49Z",
+          "last_seen_utc": "2026-12-23T11:02:49Z",
+          "organism": "Consejo de Europa (GRECO)",
+          "source_id": "integridad_corrupcion (recomendaciones)",
+          "endpoint_or_page": "https://rm.coe.int/... (informes de evaluación y cumplimiento de España)",
+          "failure_mode": "HTTP 403 de Cloudflare («Attention Required!»). Continúa el incidente nso-2026-10-coe-greco-cf-challenge. Los informes se leen en copias públicas (Internet Archive y una web de terceros) y así consta en la página.",
+          "status": "OPEN",
+          "next_escalation": "Pedir al GRECO un enlace de descarga directa de los informes sobre España",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+              "label": "accesos-20261223.md",
+              "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        }
+      ]
+    },
+    {
+      "source_id": "integridad_corrupcion (sentencias)",
+      "source_name": "integridad_corrupcion (sentencias)",
+      "domain": "",
+      "scope": "",
+      "desired": false,
+      "current_health_state": "unknown",
+      "current_health_label": "unknown",
+      "tracker_status": "",
+      "tracker_block_note": "",
+      "incident_count": 1,
+      "latest_incident_id": "nso-2026-12-cendoj-403",
+      "latest_failure_mode": "HTTP 403 Forbidden en el buscador oficial de sentencias. Las sentencias citadas se leen en las notas oficiales de los tribunales y en el BOE.",
+      "latest_failure_signal": "http_403",
+      "last_change_at": "2026-12-23T11:02:49Z",
+      "affected_coverage": {
+        "loaded": 0,
+        "target": 0,
+        "gap": 0,
+        "percent": null
+      },
+      "warehouse": {},
+      "source_url": "",
+      "source_url_public": "",
+      "explorer_sources_path": "/explorer-sources/?q=integridad_corrupcion%20%28sentencias%29",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "incidents": [
+        {
+          "incident_id": "nso-2026-12-cendoj-403",
+          "first_seen_utc": "2026-12-23T11:02:49Z",
+          "last_seen_utc": "2026-12-23T11:02:49Z",
+          "organism": "Consejo General del Poder Judicial (CENDOJ)",
+          "source_id": "integridad_corrupcion (sentencias)",
+          "endpoint_or_page": "https://www.poderjudicial.es/search/indexAN.jsp",
+          "failure_mode": "HTTP 403 Forbidden en el buscador oficial de sentencias. Las sentencias citadas se leen en las notas oficiales de los tribunales y en el BOE.",
+          "status": "OPEN",
+          "next_escalation": "Solicitar acceso de reutilización a las sentencias firmes por corrupción que el propio CGPJ enumera en su repositorio",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+              "label": "accesos-20261223.md",
+              "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        }
+      ]
+    },
+    {
+      "source_id": "integridad_deberes (inversión por comunidad)",
+      "source_name": "integridad_deberes (inversión por comunidad)",
+      "domain": "",
+      "scope": "",
+      "desired": false,
+      "current_health_state": "unknown",
+      "current_health_label": "unknown",
+      "tracker_status": "",
+      "tracker_block_note": "",
+      "incident_count": 1,
+      "latest_incident_id": "nso-2026-12-igae-inversion-ccaa",
+      "latest_failure_mode": "Publicación interrumpida: los catálogos dicen «A partir de 2023 esta publicación ha dejado de elaborarse», mientras las páginas de 2023, 2024 y 2025 siguen citando el deber de remitir esos datos cada seis meses y no llevan ficheros.",
+      "latest_failure_signal": "other",
+      "last_change_at": "2026-12-23T10:14:00Z",
+      "affected_coverage": {
+        "loaded": 0,
+        "target": 0,
+        "gap": 0,
+        "percent": null
+      },
+      "warehouse": {},
+      "source_url": "",
+      "source_url_public": "",
+      "explorer_sources_path": "/explorer-sources/?q=integridad_deberes%20%28inversi%C3%B3n%20por%20comunidad%29",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/deberes.md",
+          "label": "deberes.md",
+          "url": "/obstruction-tracker/evidence/9e81f248cbbd47f6-deberes.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/deberes.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "incidents": [
+        {
+          "incident_id": "nso-2026-12-igae-inversion-ccaa",
+          "first_seen_utc": "2023-01-01T00:00:00Z",
+          "last_seen_utc": "2026-12-23T10:14:00Z",
+          "organism": "Intervención General de la Administración del Estado (IGAE)",
+          "source_id": "integridad_deberes (inversión por comunidad)",
+          "endpoint_or_page": "Catálogos de publicaciones de la IGAE de 2025 y 2026 (informe de inversión territorializada)",
+          "failure_mode": "Publicación interrumpida: los catálogos dicen «A partir de 2023 esta publicación ha dejado de elaborarse», mientras las páginas de 2023, 2024 y 2025 siguen citando el deber de remitir esos datos cada seis meses y no llevan ficheros.",
+          "status": "OPEN",
+          "next_escalation": "Preguntar a la IGAE, por transparencia, por los datos semestrales desde 2023",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/INTEGRIDAD-20261223/deberes.md",
+              "label": "deberes.md",
+              "url": "/obstruction-tracker/evidence/9e81f248cbbd47f6-deberes.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/deberes.md"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        }
+      ]
+    },
+    {
+      "source_id": "integridad_enmiendas (boletines BOCG)",
+      "source_name": "integridad_enmiendas (boletines BOCG)",
+      "domain": "",
+      "scope": "",
+      "desired": false,
+      "current_health_state": "unknown",
+      "current_health_label": "unknown",
+      "tracker_status": "",
+      "tracker_block_note": "",
+      "incident_count": 1,
+      "latest_incident_id": "nso-2026-12-congreso-boletin-403",
+      "latest_failure_mode": "HTTP 403 Access Denied a un cliente genérico desde el primer intento y, desde las 09:55 UTC, también al cliente del ETL tras una serie larga de descargas seguidas. Afecta al boletín oficial y a la página de datos abiertos.",
+      "latest_failure_signal": "http_403",
+      "last_change_at": "2026-12-23T11:02:49Z",
+      "affected_coverage": {
+        "loaded": 0,
+        "target": 0,
+        "gap": 0,
+        "percent": null
+      },
+      "warehouse": {},
+      "source_url": "",
+      "source_url_public": "",
+      "explorer_sources_path": "/explorer-sources/?q=integridad_enmiendas%20%28boletines%20BOCG%29",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "incidents": [
+        {
+          "incident_id": "nso-2026-12-congreso-boletin-403",
+          "first_seen_utc": "2026-12-23T08:47:00Z",
+          "last_seen_utc": "2026-12-23T11:02:49Z",
+          "organism": "Congreso de los Diputados",
+          "source_id": "integridad_enmiendas (boletines BOCG)",
+          "endpoint_or_page": "https://www.congreso.es/entradap/l15p/e10/e_0103274_n_000.pdf + https://www.congreso.es/es/opendata/votaciones",
+          "failure_mode": "HTTP 403 Access Denied a un cliente genérico desde el primer intento y, desde las 09:55 UTC, también al cliente del ETL tras una serie larga de descargas seguidas. Afecta al boletín oficial y a la página de datos abiertos.",
+          "status": "OPEN",
+          "next_escalation": "Reintentar otro día, de uno en uno y con al menos 3 s entre peticiones; pedir una descarga masiva de los boletines",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+              "label": "accesos-20261223.md",
+              "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        }
+      ]
+    },
+    {
+      "source_id": "integridad_lobbies (registro de lobbies)",
+      "source_name": "integridad_lobbies (registro de lobbies)",
+      "domain": "",
+      "scope": "",
+      "desired": false,
+      "current_health_state": "unknown",
+      "current_health_label": "unknown",
+      "tracker_status": "",
+      "tracker_block_note": "",
+      "incident_count": 1,
+      "latest_incident_id": "nso-2026-12-madrid-403",
+      "latest_failure_mode": "HTTP 403 Access Denied en el registro de lobbies y en la sede. Lo que se cita sale del portal de datos abiertos de la ciudad.",
+      "latest_failure_signal": "http_403",
+      "last_change_at": "2026-12-23T11:02:50Z",
+      "affected_coverage": {
+        "loaded": 0,
+        "target": 0,
+        "gap": 0,
+        "percent": null
+      },
+      "warehouse": {},
+      "source_url": "",
+      "source_url_public": "",
+      "explorer_sources_path": "/explorer-sources/?q=integridad_lobbies%20%28registro%20de%20lobbies%29",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "incidents": [
+        {
+          "incident_id": "nso-2026-12-madrid-403",
+          "first_seen_utc": "2026-12-23T11:02:50Z",
+          "last_seen_utc": "2026-12-23T11:02:50Z",
+          "organism": "Ayuntamiento de Madrid",
+          "source_id": "integridad_lobbies (registro de lobbies)",
+          "endpoint_or_page": "https://tomadedecisiones.madrid.es/ + https://sede.madrid.es/portal/site/tramites",
+          "failure_mode": "HTTP 403 Access Denied en el registro de lobbies y en la sede. Lo que se cita sale del portal de datos abiertos de la ciudad.",
+          "status": "OPEN",
+          "next_escalation": "Pedir que el registro de lobbies y sus reuniones se publiquen completos en datos.madrid.es",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+              "label": "accesos-20261223.md",
+              "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        }
+      ]
+    },
+    {
+      "source_id": "integridad_municipios (alcaldías)",
+      "source_name": "integridad_municipios (alcaldías)",
+      "domain": "",
+      "scope": "",
+      "desired": false,
+      "current_health_state": "unknown",
+      "current_health_label": "unknown",
+      "tracker_status": "",
+      "tracker_block_note": "",
+      "incident_count": 1,
+      "latest_incident_id": "nso-2026-12-concejales-mantenimiento",
+      "latest_failure_mode": "HTTP 200 con la página «Servicio en mantenimiento» en lugar del registro. Se usa el fichero descargado el 2026-02-12, con esa fecha en cada ficha.",
+      "latest_failure_signal": "other",
+      "last_change_at": "2026-12-23T11:02:49Z",
+      "affected_coverage": {
+        "loaded": 0,
+        "target": 0,
+        "gap": 0,
+        "percent": null
+      },
+      "warehouse": {},
+      "source_url": "",
+      "source_url_public": "",
+      "explorer_sources_path": "/explorer-sources/?q=integridad_municipios%20%28alcald%C3%ADas%29",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "incidents": [
+        {
+          "incident_id": "nso-2026-12-concejales-mantenimiento",
+          "first_seen_utc": "2026-12-23T11:02:49Z",
+          "last_seen_utc": "2026-12-23T11:02:49Z",
+          "organism": "Ministerio de Política Territorial (registro de alcaldes y concejales)",
+          "source_id": "integridad_municipios (alcaldías)",
+          "endpoint_or_page": "https://concejales.redsara.es/consulta/",
+          "failure_mode": "HTTP 200 con la página «Servicio en mantenimiento» en lugar del registro. Se usa el fichero descargado el 2026-02-12, con esa fecha en cada ficha.",
+          "status": "OPEN",
+          "next_escalation": "Reintentar una vez por sprint; actualizar las alcaldías cuando responda",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+              "label": "accesos-20261223.md",
+              "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+            }
+          ],
+          "tracker_rows_impacted": [],
+          "resolution_evidence": []
+        }
+      ]
+    },
+    {
+      "source_id": "oecd_eag_finance, vclc_education_curated (PISA)",
+      "source_name": "oecd_eag_finance, vclc_education_curated (PISA)",
+      "domain": "",
+      "scope": "",
+      "desired": false,
+      "current_health_state": "unknown",
+      "current_health_label": "unknown",
+      "tracker_status": "",
+      "tracker_block_note": "",
+      "incident_count": 1,
+      "latest_incident_id": "nso-2026-10-oecd-cf-challenge",
+      "latest_failure_mode": "HTTP 403 + cf-mitigated: challenge (reto anti-bot de Cloudflare) a la descarga por script; el PDF de la nota de país devuelve HTML. Se usa la réplica DBnomics y la copia del INEE; no se sortea el reto.",
+      "latest_failure_signal": "http_403",
+      "last_change_at": "2026-10-19T09:01:01Z",
+      "affected_coverage": {
+        "loaded": 0,
+        "target": 0,
+        "gap": 0,
+        "percent": null
+      },
+      "warehouse": {},
+      "source_url": "",
+      "source_url_public": "",
+      "explorer_sources_path": "/explorer-sources/?q=oecd_eag_finance%2C%20vclc_education_curated%20%28PISA%29",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/VIZ-EDUCACION-20261019/evidence/oecd-cf-challenge-20261019.md",
+          "label": "oecd-cf-challenge-20261019.md",
+          "url": "/obstruction-tracker/evidence/f2b5b4d733eb4ffd-oecd-cf-challenge-20261019.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VIZ-EDUCACION-20261019/evidence/oecd-cf-challenge-20261019.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "incidents": [
+        {
+          "incident_id": "nso-2026-10-oecd-cf-challenge",
+          "first_seen_utc": "2026-10-19T09:00:41Z",
+          "last_seen_utc": "2026-10-19T09:01:01Z",
+          "organism": "OCDE (Organización para la Cooperación y el Desarrollo Económicos)",
+          "source_id": "oecd_eag_finance, vclc_education_curated (PISA)",
+          "endpoint_or_page": "https://www.oecd.org/en/publications/... (PISA 2022 country notes y volúmenes) + https://sdmx.oecd.org/",
+          "failure_mode": "HTTP 403 + cf-mitigated: challenge (reto anti-bot de Cloudflare) a la descarga por script; el PDF de la nota de país devuelve HTML. Se usa la réplica DBnomics y la copia del INEE; no se sortea el reto.",
+          "status": "OPEN",
+          "next_escalation": "Pedir a la OCDE acceso abierto sin reto a las tablas PISA (Excel de stat.link) y a sdmx.oecd.org, o publicación en su API SDMX de los resultados PISA.",
+          "evidence": [
+            {
+              "path": "docs/etl/sprints/VIZ-EDUCACION-20261019/evidence/oecd-cf-challenge-20261019.md",
+              "label": "oecd-cf-challenge-20261019.md",
+              "url": "/obstruction-tracker/evidence/f2b5b4d733eb4ffd-oecd-cf-challenge-20261019.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VIZ-EDUCACION-20261019/evidence/oecd-cf-challenge-20261019.md"
             }
           ],
           "tracker_rows_impacted": [],
@@ -2737,131 +3399,78 @@
       ]
     },
     {
-      "source_id": "congreso_votaciones",
-      "source_name": "Congreso - Votaciones (pleno, OpenData)",
-      "domain": "parlamentario",
-      "scope": "nacional",
+      "source_id": "asamblea_murcia_diputados",
+      "source_name": "Asamblea Regional de Murcia - Diputados",
+      "domain": "politicos",
+      "scope": "autonomico",
       "desired": true,
       "current_health_state": "ok",
       "current_health_label": "ok",
-      "tracker_status": "",
-      "tracker_block_note": "",
-      "incident_count": 2,
-      "latest_incident_id": "nso-2026-03-congreso-voteevent-403-ai-ops-553",
-      "latest_failure_mode": "HTTP 403 Access Denied en URLs concretas de evento de votación usadas por el seed batch de implicaciones ciudadanas; respuesta HTML de denegación (content-type=text/html) en lugar de JSON oficial esperado",
+      "tracker_status": "DONE",
+      "tracker_block_note": "Hardening de parsing y umbral minimo",
+      "incident_count": 1,
+      "latest_incident_id": "nso-2026-10-murcia-diputados-403",
+      "latest_failure_mode": "HTTP 403 from the F5 Distributed Cloud edge (server: volt-adc, x-volterra-location: ny8-nyc) in --strict-network and with a browser User-Agent, from GitHub Actions (ubuntu-latest) and from the maintainer runtime",
       "latest_failure_signal": "http_403",
-      "last_change_at": "2026-08-12T10:25:30+00:00",
+      "last_change_at": "2026-10-12T08:47:27Z",
       "affected_coverage": {
-        "loaded": 1,
-        "target": 1,
+        "loaded": 54,
+        "target": 35,
         "gap": 0,
         "percent": 100
       },
       "warehouse": {
-        "primary_table": "parl_vote_events",
-        "primary_rows": 2,
+        "primary_table": "mandates",
+        "primary_rows": 54,
         "counts": {
-          "mandates": 350,
-          "parl_vote_events": 2,
-          "parl_initiatives": 1,
+          "mandates": 54,
+          "parl_vote_events": 0,
+          "parl_initiatives": 0,
           "infoelectoral_convocatoria_tipos": 0,
           "infoelectoral_procesos": 0
         }
       },
-      "source_url": "https://www.congreso.es/es/opendata/votaciones",
-      "source_url_public": "https://www.congreso.es/es/opendata/votaciones",
-      "explorer_sources_path": "/explorer-sources/?q=congreso_votaciones",
+      "source_url": "https://www.asambleamurcia.es/diputados",
+      "source_url_public": "https://www.asambleamurcia.es/diputados",
+      "explorer_sources_path": "/explorer-sources/?q=asamblea_murcia_diputados",
       "evidence": [
         {
-          "path": "docs/etl/sprints/AI-OPS-553/evidence/congreso_vote_event_url_403_headers_20260308T180003Z.txt",
-          "label": "congreso_vote_event_url_403_headers_20260308T180003Z.txt",
-          "url": "/obstruction-tracker/evidence/bb9392eba6421354-congreso_vote_event_url_403_headers_20260308T180003Z.txt.txt",
-          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/AI-OPS-553/evidence/congreso_vote_event_url_403_headers_20260308T180003Z.txt"
+          "path": "docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/asamblea-murcia-403.md",
+          "label": "asamblea-murcia-403.md",
+          "url": "/obstruction-tracker/evidence/c3f9cd70abdfe90a-asamblea-murcia-403.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/asamblea-murcia-403.md"
         },
         {
-          "path": "docs/etl/sprints/AI-OPS-553/evidence/congreso_vote_event_url_403_body_20260308T180003Z.html",
-          "label": "congreso_vote_event_url_403_body_20260308T180003Z.html",
-          "url": "/obstruction-tracker/evidence/597533b7b30b9677-congreso_vote_event_url_403_body_20260308T180003Z.html.txt",
-          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/AI-OPS-553/evidence/congreso_vote_event_url_403_body_20260308T180003Z.html"
-        },
-        {
-          "path": "docs/etl/sprints/AI-OPS-553/reports/citizen-vote-implication-review-queue-contract-20260308.md",
-          "label": "citizen-vote-implication-review-queue-contract-20260308.md",
-          "url": "/obstruction-tracker/evidence/f5e16fd9872797d8-citizen-vote-implication-review-queue-contract-20260308.md.txt",
-          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/AI-OPS-553/reports/citizen-vote-implication-review-queue-contract-20260308.md"
-        },
-        {
-          "path": "docs/etl/sprints/AI-OPS-216/evidence/congreso-votaciones-block-20260225.md",
-          "label": "congreso-votaciones-block-20260225.md",
-          "url": "/obstruction-tracker/evidence/62cf6d4ace23ea96-congreso-votaciones-block-20260225.md.txt",
-          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/AI-OPS-216/evidence/congreso-votaciones-block-20260225.md"
+          "path": "docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/ci-ingest-all-20261012.md",
+          "label": "ci-ingest-all-20261012.md",
+          "url": "/obstruction-tracker/evidence/56f8122d21245248-ci-ingest-all-20261012.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/ci-ingest-all-20261012.md"
         }
       ],
-      "tracker_rows_impacted": [
-        {
-          "path": "docs/etl/e2e-scrape-load-tracker.md:16",
-          "label": "e2e-scrape-load-tracker.md:L16",
-          "url": "/obstruction-tracker/evidence/cfa99b5612061641-e2e-scrape-load-tracker.md.txt#L16",
-          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/e2e-scrape-load-tracker.md#L16"
-        }
-      ],
+      "tracker_rows_impacted": [],
       "incidents": [
         {
-          "incident_id": "nso-2026-03-congreso-voteevent-403-ai-ops-553",
-          "first_seen_utc": "2026-03-08T18:00:35Z",
-          "last_seen_utc": "2026-03-08T18:00:35Z",
-          "organism": "Congreso de España",
-          "source_id": "congreso_votaciones",
-          "endpoint_or_page": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion*/Votacion*/VOT_*.json",
-          "failure_mode": "HTTP 403 Access Denied en URLs concretas de evento de votación usadas por el seed batch de implicaciones ciudadanas; respuesta HTML de denegación (content-type=text/html) en lugar de JSON oficial esperado",
-          "status": "OPEN",
-          "next_escalation": "Ejecutar el seed batch con fallback a raw payloads/documentos ya ingestados o endpoint oficial alternativo; si persiste, escalar al Congreso acceso reproducible a las URLs por-votación sin denegación",
+          "incident_id": "nso-2026-10-murcia-diputados-403",
+          "first_seen_utc": "2026-10-12T08:43:00Z",
+          "last_seen_utc": "2026-10-12T08:47:27Z",
+          "organism": "Asamblea Regional de Murcia",
+          "source_id": "asamblea_murcia_diputados",
+          "endpoint_or_page": "https://www.asambleamurcia.es/diputados",
+          "failure_mode": "HTTP 403 from the F5 Distributed Cloud edge (server: volt-adc, x-volterra-location: ny8-nyc) in --strict-network and with a browser User-Agent, from GitHub Actions (ubuntu-latest) and from the maintainer runtime",
+          "status": "open",
+          "next_escalation": "Probe once from a Spanish residential IP to tell a geo/datacenter block from a blanket block; if still 403, ask the Asamblea for an open-data endpoint or allowlisting for reproducible access.",
           "evidence": [
             {
-              "path": "docs/etl/sprints/AI-OPS-553/evidence/congreso_vote_event_url_403_headers_20260308T180003Z.txt",
-              "label": "congreso_vote_event_url_403_headers_20260308T180003Z.txt",
-              "url": "/obstruction-tracker/evidence/bb9392eba6421354-congreso_vote_event_url_403_headers_20260308T180003Z.txt.txt",
-              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/AI-OPS-553/evidence/congreso_vote_event_url_403_headers_20260308T180003Z.txt"
+              "path": "docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/asamblea-murcia-403.md",
+              "label": "asamblea-murcia-403.md",
+              "url": "/obstruction-tracker/evidence/c3f9cd70abdfe90a-asamblea-murcia-403.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/asamblea-murcia-403.md"
             },
             {
-              "path": "docs/etl/sprints/AI-OPS-553/evidence/congreso_vote_event_url_403_body_20260308T180003Z.html",
-              "label": "congreso_vote_event_url_403_body_20260308T180003Z.html",
-              "url": "/obstruction-tracker/evidence/597533b7b30b9677-congreso_vote_event_url_403_body_20260308T180003Z.html.txt",
-              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/AI-OPS-553/evidence/congreso_vote_event_url_403_body_20260308T180003Z.html"
-            },
-            {
-              "path": "docs/etl/sprints/AI-OPS-553/reports/citizen-vote-implication-review-queue-contract-20260308.md",
-              "label": "citizen-vote-implication-review-queue-contract-20260308.md",
-              "url": "/obstruction-tracker/evidence/f5e16fd9872797d8-citizen-vote-implication-review-queue-contract-20260308.md.txt",
-              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/AI-OPS-553/reports/citizen-vote-implication-review-queue-contract-20260308.md"
-            }
-          ],
-          "tracker_rows_impacted": [
-            {
-              "path": "docs/etl/e2e-scrape-load-tracker.md:16",
-              "label": "e2e-scrape-load-tracker.md:L16",
-              "url": "/obstruction-tracker/evidence/cfa99b5612061641-e2e-scrape-load-tracker.md.txt#L16",
-              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/e2e-scrape-load-tracker.md#L16"
-            }
-          ],
-          "resolution_evidence": []
-        },
-        {
-          "incident_id": "nso-2026-02-congreso-votaciones-403",
-          "first_seen_utc": "2026-02-25T12:30:00Z",
-          "last_seen_utc": "2026-02-25T12:30:00Z",
-          "organism": "Congreso de España",
-          "source_id": "congreso_votaciones",
-          "endpoint_or_page": "https://www.congreso.es/es/opendata/votaciones",
-          "failure_mode": "HTTP 403 en endpoint de listado de votaciones; respuesta HTML en vez de JSON-discovery esperada",
-          "status": "OPEN",
-          "next_escalation": "Reintentar con endpoint alternativo, captura reproducible y/o escalación técnica formal",
-          "evidence": [
-            {
-              "path": "docs/etl/sprints/AI-OPS-216/evidence/congreso-votaciones-block-20260225.md",
-              "label": "congreso-votaciones-block-20260225.md",
-              "url": "/obstruction-tracker/evidence/62cf6d4ace23ea96-congreso-votaciones-block-20260225.md.txt",
-              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/AI-OPS-216/evidence/congreso-votaciones-block-20260225.md"
+              "path": "docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/ci-ingest-all-20261012.md",
+              "label": "ci-ingest-all-20261012.md",
+              "url": "/obstruction-tracker/evidence/56f8122d21245248-ci-ingest-all-20261012.md.txt",
+              "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/ci-ingest-all-20261012.md"
             }
           ],
           "tracker_rows_impacted": [],
@@ -3104,67 +3713,6 @@
       "resolution_evidence": []
     },
     {
-      "incident_id": "nso-2026-02-congreso-votaciones-403",
-      "first_seen_utc": "2026-02-25T12:30:00Z",
-      "last_seen_utc": "2026-02-25T12:30:00Z",
-      "organism": "Congreso de España",
-      "source_id": "congreso_votaciones",
-      "endpoint_or_page": "https://www.congreso.es/es/opendata/votaciones",
-      "failure_mode": "HTTP 403 en endpoint de listado de votaciones; respuesta HTML en vez de JSON-discovery esperada",
-      "status": "OPEN",
-      "next_escalation": "Reintentar con endpoint alternativo, captura reproducible y/o escalación técnica formal",
-      "evidence": [
-        {
-          "path": "docs/etl/sprints/AI-OPS-216/evidence/congreso-votaciones-block-20260225.md",
-          "label": "congreso-votaciones-block-20260225.md",
-          "url": "/obstruction-tracker/evidence/62cf6d4ace23ea96-congreso-votaciones-block-20260225.md.txt",
-          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/AI-OPS-216/evidence/congreso-votaciones-block-20260225.md"
-        }
-      ],
-      "tracker_rows_impacted": [],
-      "resolution_evidence": []
-    },
-    {
-      "incident_id": "nso-2026-03-congreso-voteevent-403-ai-ops-553",
-      "first_seen_utc": "2026-03-08T18:00:35Z",
-      "last_seen_utc": "2026-03-08T18:00:35Z",
-      "organism": "Congreso de España",
-      "source_id": "congreso_votaciones",
-      "endpoint_or_page": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion*/Votacion*/VOT_*.json",
-      "failure_mode": "HTTP 403 Access Denied en URLs concretas de evento de votación usadas por el seed batch de implicaciones ciudadanas; respuesta HTML de denegación (content-type=text/html) en lugar de JSON oficial esperado",
-      "status": "OPEN",
-      "next_escalation": "Ejecutar el seed batch con fallback a raw payloads/documentos ya ingestados o endpoint oficial alternativo; si persiste, escalar al Congreso acceso reproducible a las URLs por-votación sin denegación",
-      "evidence": [
-        {
-          "path": "docs/etl/sprints/AI-OPS-553/evidence/congreso_vote_event_url_403_headers_20260308T180003Z.txt",
-          "label": "congreso_vote_event_url_403_headers_20260308T180003Z.txt",
-          "url": "/obstruction-tracker/evidence/bb9392eba6421354-congreso_vote_event_url_403_headers_20260308T180003Z.txt.txt",
-          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/AI-OPS-553/evidence/congreso_vote_event_url_403_headers_20260308T180003Z.txt"
-        },
-        {
-          "path": "docs/etl/sprints/AI-OPS-553/evidence/congreso_vote_event_url_403_body_20260308T180003Z.html",
-          "label": "congreso_vote_event_url_403_body_20260308T180003Z.html",
-          "url": "/obstruction-tracker/evidence/597533b7b30b9677-congreso_vote_event_url_403_body_20260308T180003Z.html.txt",
-          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/AI-OPS-553/evidence/congreso_vote_event_url_403_body_20260308T180003Z.html"
-        },
-        {
-          "path": "docs/etl/sprints/AI-OPS-553/reports/citizen-vote-implication-review-queue-contract-20260308.md",
-          "label": "citizen-vote-implication-review-queue-contract-20260308.md",
-          "url": "/obstruction-tracker/evidence/f5e16fd9872797d8-citizen-vote-implication-review-queue-contract-20260308.md.txt",
-          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/AI-OPS-553/reports/citizen-vote-implication-review-queue-contract-20260308.md"
-        }
-      ],
-      "tracker_rows_impacted": [
-        {
-          "path": "docs/etl/e2e-scrape-load-tracker.md:16",
-          "label": "e2e-scrape-load-tracker.md:L16",
-          "url": "/obstruction-tracker/evidence/cfa99b5612061641-e2e-scrape-load-tracker.md.txt#L16",
-          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/e2e-scrape-load-tracker.md#L16"
-        }
-      ],
-      "resolution_evidence": []
-    },
-    {
       "incident_id": "nso-2026-02-bdns-api-antihtml",
       "first_seen_utc": "2026-02-17T00:00:00Z",
       "last_seen_utc": "2026-02-17T23:59:59Z",
@@ -4381,6 +4929,402 @@
           "label": "member-vote-source-url-lineage-20260812.json",
           "url": "/obstruction-tracker/evidence/424af3887a7d5f1b-member-vote-source-url-lineage-20260812.json.txt",
           "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/member-vote-source-url-lineage-20260812.json"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-08-boe-document-xml-connect-timeout",
+      "first_seen_utc": "2026-08-30T03:08:08Z",
+      "last_seen_utc": "2026-08-30T03:08:08Z",
+      "organism": "Agencia Estatal Boletín Oficial del Estado",
+      "source_id": "boe_document_fetch",
+      "endpoint_or_page": "https://www.boe.es/diario_boe/xml.php?id=BOE-A-2022-13616",
+      "failure_mode": "Fallo de transporte acotado durante la cola histórica oficial: el batch completa 63 XML y luego registra 22 fallos network; BOE-A-2022-13616 termina tras tres intentos con URLError: <urlopen error timed out>. Un único control directo posterior agota 5.003s, devuelve HTTP 000 y 0 bytes. La cola queda en 100,051/100,867 éxitos, 1 dead y 815 unfinished. No se atribuye intención ni caída permanente. Comando reproducible: env BOE_DOCUMENT_START_DATE=2022-08-01 BOE_DOCUMENT_END_DATE=2026-03-31 BOE_DOCUMENT_MAX_ITEMS=0 BOE_DOCUMENT_HOST_REQUEST_BUDGET=500000 just etl-scale-boe-document-fetch.",
+      "status": "OPEN",
+      "next_escalation": "No repetir sin palanca o señal upstream nueva. Aceptar ruta bulk oficial documentada, confirmación de salud o canal oficial alternativo reproducible; entonces ejecutar un control acotado, reencolar sólo el fallo transitorio con telemetría, terminar la cola y exigir status completo.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-access-timeout-20260830.md",
+          "label": "boe-document-access-timeout-20260830.md",
+          "url": "/obstruction-tracker/evidence/627c6c9c448d9116-boe-document-access-timeout-20260830.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-access-timeout-20260830.md"
+        },
+        {
+          "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-fetch.json",
+          "label": "boe-document-fetch.json",
+          "url": "/obstruction-tracker/evidence/194418b6dda8073e-boe-document-fetch.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-fetch.json"
+        },
+        {
+          "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-corpus.json",
+          "label": "boe-document-corpus.json",
+          "url": "/obstruction-tracker/evidence/1d454d601c12c2ba-boe-document-corpus.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-corpus.json"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-10-murcia-diputados-403",
+      "first_seen_utc": "2026-10-12T08:43:00Z",
+      "last_seen_utc": "2026-10-12T08:47:27Z",
+      "organism": "Asamblea Regional de Murcia",
+      "source_id": "asamblea_murcia_diputados",
+      "endpoint_or_page": "https://www.asambleamurcia.es/diputados",
+      "failure_mode": "HTTP 403 from the F5 Distributed Cloud edge (server: volt-adc, x-volterra-location: ny8-nyc) in --strict-network and with a browser User-Agent, from GitHub Actions (ubuntu-latest) and from the maintainer runtime",
+      "status": "open",
+      "next_escalation": "Probe once from a Spanish residential IP to tell a geo/datacenter block from a blanket block; if still 403, ask the Asamblea for an open-data endpoint or allowlisting for reproducible access.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/asamblea-murcia-403.md",
+          "label": "asamblea-murcia-403.md",
+          "url": "/obstruction-tracker/evidence/c3f9cd70abdfe90a-asamblea-murcia-403.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/asamblea-murcia-403.md"
+        },
+        {
+          "path": "docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/ci-ingest-all-20261012.md",
+          "label": "ci-ingest-all-20261012.md",
+          "url": "/obstruction-tracker/evidence/56f8122d21245248-ci-ingest-all-20261012.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/ci-ingest-all-20261012.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-10-senado-votos-xv-404",
+      "first_seen_utc": "2026-10-13T08:20:00Z",
+      "last_seen_utc": "2026-10-13T08:48:00Z",
+      "organism": "Senado de España",
+      "source_id": "senado_votaciones",
+      "endpoint_or_page": "https://www.senado.es/legis15/votaciones/ses_*.xml (enlazados desde ficopendataservlet?tipoFich=9&legis=15) + página de detalle de votación",
+      "failure_mode": "El índice oficial de datos abiertos enlaza 100 ficheros de votación de la XV que el servidor no sirve: muestra de 15 → 9×500 + 6×404 con VPN y 15×404 sin VPN (IP española, también con user-agent de navegador); la página HTML de la votación da HTTP 500; ses_<n>.xml solo trae metadatos de sesión. Resultado: member_votes_loaded=0, sin voto por senador/a.",
+      "status": "OPEN",
+      "next_escalation": "Pedir al Senado (datos abiertos / transparencia) que publique o repare los ficheros legis15/votaciones/ses_*.xml; un único reintento estricto por sprint si no hay palanca nueva.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/VOTE-ATLAS-20261013/evidence/senado-votos-por-senador-probe-20261013.md",
+          "label": "senado-votos-por-senador-probe-20261013.md",
+          "url": "/obstruction-tracker/evidence/115e72f3e752c33f-senado-votos-por-senador-probe-20261013.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTE-ATLAS-20261013/evidence/senado-votos-por-senador-probe-20261013.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-10-interior-cf-challenge",
+      "first_seen_utc": "2026-10-13T16:41:00Z",
+      "last_seen_utc": "2026-10-13T19:30:00Z",
+      "organism": "Ministerio del Interior",
+      "source_id": "voting_aid_vote_impacts (cifras oficiales)",
+      "endpoint_or_page": "https://www.interior.gob.es/opencms/es/servicios-al-ciudadano/estadisticas/ (Anuario Estadístico, informes de delitos de odio, balance de inmigración irregular)",
+      "failure_mode": "HTTP 403 + cf-mitigated: challenge (reto anti-bot de Cloudflare) también con User-Agent de navegador; 6+ subagentes lo encontraron al redactar «A quién afecta». Las cifras de Interior usadas salen de La Moncloa, el Balance de Criminalidad o respuestas parlamentarias.",
+      "status": "OPEN",
+      "next_escalation": "Pedir al Ministerio acceso reproducible (o publicación en datos.gob.es) a estadísticas de criminalidad, odio e inmigración; re-sondear con una sola petición por sprint.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json",
+          "label": "impacts-blocked-sources-20261013.json",
+          "url": "/obstruction-tracker/evidence/c7a02134c804cd47-impacts-blocked-sources-20261013.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-10-coe-greco-cf-challenge",
+      "first_seen_utc": "2026-10-13T16:41:00Z",
+      "last_seen_utc": "2026-10-13T19:30:00Z",
+      "organism": "Consejo de Europa (GRECO)",
+      "source_id": "voting_aid_vote_impacts (cifras oficiales)",
+      "endpoint_or_page": "https://www.coe.int/es/web/greco y rm.coe.int (informes de evaluación de España)",
+      "failure_mode": "HTTP 403 + cf-mitigated: challenge; los informes GRECO solo se citan a través del Informe sobre el Estado de Derecho de la Comisión Europea.",
+      "status": "OPEN",
+      "next_escalation": "Solicitar enlace estable/descarga directa de los informes sobre España; re-sondear una vez por sprint.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json",
+          "label": "impacts-blocked-sources-20261013.json",
+          "url": "/obstruction-tracker/evidence/c7a02134c804cd47-impacts-blocked-sources-20261013.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-10-consilium-403",
+      "first_seen_utc": "2026-10-13T16:41:00Z",
+      "last_seen_utc": "2026-10-13T19:30:00Z",
+      "organism": "Consejo de la UE",
+      "source_id": "voting_aid_vote_impacts (cifras oficiales)",
+      "endpoint_or_page": "https://www.consilium.europa.eu/es/press/press-releases/ (sanciones, renovaciones)",
+      "failure_mode": "HTTP 403 con User-Agent de navegador; se usaron copias del SEAE (eeas.europa.eu).",
+      "status": "OPEN",
+      "next_escalation": "Usar SEAE/Diario Oficial como fuente alternativa; pedir acceso no interactivo a las notas de prensa.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json",
+          "label": "impacts-blocked-sources-20261013.json",
+          "url": "/obstruction-tracker/evidence/c7a02134c804cd47-impacts-blocked-sources-20261013.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-10-eurlex-202-empty",
+      "first_seen_utc": "2026-10-13T16:41:00Z",
+      "last_seen_utc": "2026-10-13T19:30:00Z",
+      "organism": "Oficina de Publicaciones de la UE (EUR-Lex)",
+      "source_id": "voting_aid_vote_impacts (cifras oficiales)",
+      "endpoint_or_page": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R1083",
+      "failure_mode": "HTTP 202 con cuerpo vacío (reto de WAF que exige JavaScript) en lugar del texto legal.",
+      "status": "OPEN",
+      "next_escalation": "Probar la API/SPARQL de Cellar como canal machine-readable; documentar si sirve.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json",
+          "label": "impacts-blocked-sources-20261013.json",
+          "url": "/obstruction-tracker/evidence/c7a02134c804cd47-impacts-blocked-sources-20261013.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-10-oecd-cf-challenge",
+      "first_seen_utc": "2026-10-19T09:00:41Z",
+      "last_seen_utc": "2026-10-19T09:01:01Z",
+      "organism": "OCDE (Organización para la Cooperación y el Desarrollo Económicos)",
+      "source_id": "oecd_eag_finance, vclc_education_curated (PISA)",
+      "endpoint_or_page": "https://www.oecd.org/en/publications/... (PISA 2022 country notes y volúmenes) + https://sdmx.oecd.org/",
+      "failure_mode": "HTTP 403 + cf-mitigated: challenge (reto anti-bot de Cloudflare) a la descarga por script; el PDF de la nota de país devuelve HTML. Se usa la réplica DBnomics y la copia del INEE; no se sortea el reto.",
+      "status": "OPEN",
+      "next_escalation": "Pedir a la OCDE acceso abierto sin reto a las tablas PISA (Excel de stat.link) y a sdmx.oecd.org, o publicación en su API SDMX de los resultados PISA.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/VIZ-EDUCACION-20261019/evidence/oecd-cf-challenge-20261019.md",
+          "label": "oecd-cf-challenge-20261019.md",
+          "url": "/obstruction-tracker/evidence/f2b5b4d733eb4ffd-oecd-cf-challenge-20261019.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VIZ-EDUCACION-20261019/evidence/oecd-cf-challenge-20261019.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-placsp-lento",
+      "first_seen_utc": "2026-12-23T07:59:32Z",
+      "last_seen_utc": "2026-12-23T10:49:09Z",
+      "organism": "Dirección General del Patrimonio del Estado / Plataforma de Contratación del Sector Público",
+      "source_id": "placsp_sindicacion",
+      "endpoint_or_page": "https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3_*.zip",
+      "failure_mode": "Los ficheros de datos abiertos se sirven a una mediana de 27 KB/s por conexión (de 20 a 42 en 21 ficheros mensuales de 117 a 217 MB) y el servidor ignora Range: no se pueden partir ni reanudar. Un año de licitaciones son unas 23 horas de descarga por una conexión. No es un bloqueo: los ficheros llegan completos.",
+      "status": "OPEN",
+      "next_escalation": "Pedir a la Dirección General del Patrimonio del Estado que admita Range o publique los históricos en un canal de descarga masiva",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-congreso-boletin-403",
+      "first_seen_utc": "2026-12-23T08:47:00Z",
+      "last_seen_utc": "2026-12-23T11:02:49Z",
+      "organism": "Congreso de los Diputados",
+      "source_id": "integridad_enmiendas (boletines BOCG)",
+      "endpoint_or_page": "https://www.congreso.es/entradap/l15p/e10/e_0103274_n_000.pdf + https://www.congreso.es/es/opendata/votaciones",
+      "failure_mode": "HTTP 403 Access Denied a un cliente genérico desde el primer intento y, desde las 09:55 UTC, también al cliente del ETL tras una serie larga de descargas seguidas. Afecta al boletín oficial y a la página de datos abiertos.",
+      "status": "OPEN",
+      "next_escalation": "Reintentar otro día, de uno en uno y con al menos 3 s entre peticiones; pedir una descarga masiva de los boletines",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-cendoj-403",
+      "first_seen_utc": "2026-12-23T11:02:49Z",
+      "last_seen_utc": "2026-12-23T11:02:49Z",
+      "organism": "Consejo General del Poder Judicial (CENDOJ)",
+      "source_id": "integridad_corrupcion (sentencias)",
+      "endpoint_or_page": "https://www.poderjudicial.es/search/indexAN.jsp",
+      "failure_mode": "HTTP 403 Forbidden en el buscador oficial de sentencias. Las sentencias citadas se leen en las notas oficiales de los tribunales y en el BOE.",
+      "status": "OPEN",
+      "next_escalation": "Solicitar acceso de reutilización a las sentencias firmes por corrupción que el propio CGPJ enumera en su repositorio",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-greco-cf",
+      "first_seen_utc": "2026-12-23T11:02:49Z",
+      "last_seen_utc": "2026-12-23T11:02:49Z",
+      "organism": "Consejo de Europa (GRECO)",
+      "source_id": "integridad_corrupcion (recomendaciones)",
+      "endpoint_or_page": "https://rm.coe.int/... (informes de evaluación y cumplimiento de España)",
+      "failure_mode": "HTTP 403 de Cloudflare («Attention Required!»). Continúa el incidente nso-2026-10-coe-greco-cf-challenge. Los informes se leen en copias públicas (Internet Archive y una web de terceros) y así consta en la página.",
+      "status": "OPEN",
+      "next_escalation": "Pedir al GRECO un enlace de descarga directa de los informes sobre España",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-jec-403",
+      "first_seen_utc": "2026-12-23T11:02:49Z",
+      "last_seen_utc": "2026-12-23T11:02:49Z",
+      "organism": "Junta Electoral Central",
+      "source_id": "integridad_corrupcion (cargos electos)",
+      "endpoint_or_page": "https://www.juntaelectoralcentral.es/cs/jec/inicio",
+      "failure_mode": "HTTP 403 Access Denied en la portada. El partido de los cargos se comprueba en el BOE.",
+      "status": "OPEN",
+      "next_escalation": "Reintentar una vez por sprint; pedir los electos por candidatura en formato abierto",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-concejales-mantenimiento",
+      "first_seen_utc": "2026-12-23T11:02:49Z",
+      "last_seen_utc": "2026-12-23T11:02:49Z",
+      "organism": "Ministerio de Política Territorial (registro de alcaldes y concejales)",
+      "source_id": "integridad_municipios (alcaldías)",
+      "endpoint_or_page": "https://concejales.redsara.es/consulta/",
+      "failure_mode": "HTTP 200 con la página «Servicio en mantenimiento» en lugar del registro. Se usa el fichero descargado el 2026-02-12, con esa fecha en cada ficha.",
+      "status": "OPEN",
+      "next_escalation": "Reintentar una vez por sprint; actualizar las alcaldías cuando responda",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-madrid-403",
+      "first_seen_utc": "2026-12-23T11:02:50Z",
+      "last_seen_utc": "2026-12-23T11:02:50Z",
+      "organism": "Ayuntamiento de Madrid",
+      "source_id": "integridad_lobbies (registro de lobbies)",
+      "endpoint_or_page": "https://tomadedecisiones.madrid.es/ + https://sede.madrid.es/portal/site/tramites",
+      "failure_mode": "HTTP 403 Access Denied en el registro de lobbies y en la sede. Lo que se cita sale del portal de datos abiertos de la ciudad.",
+      "status": "OPEN",
+      "next_escalation": "Pedir que el registro de lobbies y sus reuniones se publiquen completos en datos.madrid.es",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-irekia-429",
+      "first_seen_utc": "2026-12-23T11:02:51Z",
+      "last_seen_utc": "2026-12-23T11:02:51Z",
+      "organism": "Gobierno Vasco (Irekia)",
+      "source_id": "integridad_lobbies (agendas)",
+      "endpoint_or_page": "https://www.irekia.euskadi.eus/es/events",
+      "failure_mode": "HTTP 429 («Unverified Heavy Query Limit») a la primera petición del intento registrado.",
+      "status": "OPEN",
+      "next_escalation": "Pedir la agenda del Gobierno Vasco como conjunto de datos con la organización que asiste a cada reunión",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-larioja-cf",
+      "first_seen_utc": "2026-12-23T11:02:52Z",
+      "last_seen_utc": "2026-12-23T11:02:52Z",
+      "organism": "Gobierno de La Rioja",
+      "source_id": "integridad_lobbies (agendas)",
+      "endpoint_or_page": "https://actualidad.larioja.org/",
+      "failure_mode": "HTTP 403 + cf-mitigated: challenge (reto de Cloudflare). La página respondió dos veces el mismo día antes del bloqueo; no se sortea el reto.",
+      "status": "OPEN",
+      "next_escalation": "Reintentar una vez por sprint; pedir la agenda en datos abiertos",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-igae-inversion-ccaa",
+      "first_seen_utc": "2023-01-01T00:00:00Z",
+      "last_seen_utc": "2026-12-23T10:14:00Z",
+      "organism": "Intervención General de la Administración del Estado (IGAE)",
+      "source_id": "integridad_deberes (inversión por comunidad)",
+      "endpoint_or_page": "Catálogos de publicaciones de la IGAE de 2025 y 2026 (informe de inversión territorializada)",
+      "failure_mode": "Publicación interrumpida: los catálogos dicen «A partir de 2023 esta publicación ha dejado de elaborarse», mientras las páginas de 2023, 2024 y 2025 siguen citando el deber de remitir esos datos cada seis meses y no llevan ficheros.",
+      "status": "OPEN",
+      "next_escalation": "Preguntar a la IGAE, por transparencia, por los datos semestrales desde 2023",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/deberes.md",
+          "label": "deberes.md",
+          "url": "/obstruction-tracker/evidence/9e81f248cbbd47f6-deberes.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/deberes.md"
         }
       ],
       "tracker_rows_impacted": [],
@@ -4464,7 +5408,7 @@
       "source_id": "congreso_votaciones",
       "endpoint_or_page": "https://www.congreso.es/es/opendata/votaciones",
       "failure_mode": "HTTP 403 en endpoint de listado de votaciones; respuesta HTML en vez de JSON-discovery esperada",
-      "status": "OPEN",
+      "status": "RESOLVED",
       "next_escalation": "Reintentar con endpoint alternativo, captura reproducible y/o escalación técnica formal",
       "evidence": [
         {
@@ -4485,7 +5429,7 @@
       "source_id": "congreso_votaciones",
       "endpoint_or_page": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion*/Votacion*/VOT_*.json",
       "failure_mode": "HTTP 403 Access Denied en URLs concretas de evento de votación usadas por el seed batch de implicaciones ciudadanas; respuesta HTML de denegación (content-type=text/html) en lugar de JSON oficial esperado",
-      "status": "OPEN",
+      "status": "RESOLVED",
       "next_escalation": "Ejecutar el seed batch con fallback a raw payloads/documentos ya ingestados o endpoint oficial alternativo; si persiste, escalar al Congreso acceso reproducible a las URLs por-votación sin denegación",
       "evidence": [
         {
@@ -5734,6 +6678,402 @@
           "label": "member-vote-source-url-lineage-20260812.json",
           "url": "/obstruction-tracker/evidence/424af3887a7d5f1b-member-vote-source-url-lineage-20260812.json.txt",
           "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/member-vote-source-url-lineage-20260812.json"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-08-boe-document-xml-connect-timeout",
+      "first_seen_utc": "2026-08-30T03:08:08Z",
+      "last_seen_utc": "2026-08-30T03:08:08Z",
+      "organism": "Agencia Estatal Boletín Oficial del Estado",
+      "source_id": "boe_document_fetch",
+      "endpoint_or_page": "https://www.boe.es/diario_boe/xml.php?id=BOE-A-2022-13616",
+      "failure_mode": "Fallo de transporte acotado durante la cola histórica oficial: el batch completa 63 XML y luego registra 22 fallos network; BOE-A-2022-13616 termina tras tres intentos con URLError: <urlopen error timed out>. Un único control directo posterior agota 5.003s, devuelve HTTP 000 y 0 bytes. La cola queda en 100,051/100,867 éxitos, 1 dead y 815 unfinished. No se atribuye intención ni caída permanente. Comando reproducible: env BOE_DOCUMENT_START_DATE=2022-08-01 BOE_DOCUMENT_END_DATE=2026-03-31 BOE_DOCUMENT_MAX_ITEMS=0 BOE_DOCUMENT_HOST_REQUEST_BUDGET=500000 just etl-scale-boe-document-fetch.",
+      "status": "OPEN",
+      "next_escalation": "No repetir sin palanca o señal upstream nueva. Aceptar ruta bulk oficial documentada, confirmación de salud o canal oficial alternativo reproducible; entonces ejecutar un control acotado, reencolar sólo el fallo transitorio con telemetría, terminar la cola y exigir status completo.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-access-timeout-20260830.md",
+          "label": "boe-document-access-timeout-20260830.md",
+          "url": "/obstruction-tracker/evidence/627c6c9c448d9116-boe-document-access-timeout-20260830.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-access-timeout-20260830.md"
+        },
+        {
+          "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-fetch.json",
+          "label": "boe-document-fetch.json",
+          "url": "/obstruction-tracker/evidence/194418b6dda8073e-boe-document-fetch.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-fetch.json"
+        },
+        {
+          "path": "docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-corpus.json",
+          "label": "boe-document-corpus.json",
+          "url": "/obstruction-tracker/evidence/1d454d601c12c2ba-boe-document-corpus.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/SCALE-FOUNDATION-20260810/evidence/boe-document-corpus.json"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-10-murcia-diputados-403",
+      "first_seen_utc": "2026-10-12T08:43:00Z",
+      "last_seen_utc": "2026-10-12T08:47:27Z",
+      "organism": "Asamblea Regional de Murcia",
+      "source_id": "asamblea_murcia_diputados",
+      "endpoint_or_page": "https://www.asambleamurcia.es/diputados",
+      "failure_mode": "HTTP 403 from the F5 Distributed Cloud edge (server: volt-adc, x-volterra-location: ny8-nyc) in --strict-network and with a browser User-Agent, from GitHub Actions (ubuntu-latest) and from the maintainer runtime",
+      "status": "open",
+      "next_escalation": "Probe once from a Spanish residential IP to tell a geo/datacenter block from a blanket block; if still 403, ask the Asamblea for an open-data endpoint or allowlisting for reproducible access.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/asamblea-murcia-403.md",
+          "label": "asamblea-murcia-403.md",
+          "url": "/obstruction-tracker/evidence/c3f9cd70abdfe90a-asamblea-murcia-403.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/asamblea-murcia-403.md"
+        },
+        {
+          "path": "docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/ci-ingest-all-20261012.md",
+          "label": "ci-ingest-all-20261012.md",
+          "url": "/obstruction-tracker/evidence/56f8122d21245248-ci-ingest-all-20261012.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/CI-LIVE-ETL-20261012/evidence/ci-ingest-all-20261012.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-10-senado-votos-xv-404",
+      "first_seen_utc": "2026-10-13T08:20:00Z",
+      "last_seen_utc": "2026-10-13T08:48:00Z",
+      "organism": "Senado de España",
+      "source_id": "senado_votaciones",
+      "endpoint_or_page": "https://www.senado.es/legis15/votaciones/ses_*.xml (enlazados desde ficopendataservlet?tipoFich=9&legis=15) + página de detalle de votación",
+      "failure_mode": "El índice oficial de datos abiertos enlaza 100 ficheros de votación de la XV que el servidor no sirve: muestra de 15 → 9×500 + 6×404 con VPN y 15×404 sin VPN (IP española, también con user-agent de navegador); la página HTML de la votación da HTTP 500; ses_<n>.xml solo trae metadatos de sesión. Resultado: member_votes_loaded=0, sin voto por senador/a.",
+      "status": "OPEN",
+      "next_escalation": "Pedir al Senado (datos abiertos / transparencia) que publique o repare los ficheros legis15/votaciones/ses_*.xml; un único reintento estricto por sprint si no hay palanca nueva.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/VOTE-ATLAS-20261013/evidence/senado-votos-por-senador-probe-20261013.md",
+          "label": "senado-votos-por-senador-probe-20261013.md",
+          "url": "/obstruction-tracker/evidence/115e72f3e752c33f-senado-votos-por-senador-probe-20261013.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTE-ATLAS-20261013/evidence/senado-votos-por-senador-probe-20261013.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-10-interior-cf-challenge",
+      "first_seen_utc": "2026-10-13T16:41:00Z",
+      "last_seen_utc": "2026-10-13T19:30:00Z",
+      "organism": "Ministerio del Interior",
+      "source_id": "voting_aid_vote_impacts (cifras oficiales)",
+      "endpoint_or_page": "https://www.interior.gob.es/opencms/es/servicios-al-ciudadano/estadisticas/ (Anuario Estadístico, informes de delitos de odio, balance de inmigración irregular)",
+      "failure_mode": "HTTP 403 + cf-mitigated: challenge (reto anti-bot de Cloudflare) también con User-Agent de navegador; 6+ subagentes lo encontraron al redactar «A quién afecta». Las cifras de Interior usadas salen de La Moncloa, el Balance de Criminalidad o respuestas parlamentarias.",
+      "status": "OPEN",
+      "next_escalation": "Pedir al Ministerio acceso reproducible (o publicación en datos.gob.es) a estadísticas de criminalidad, odio e inmigración; re-sondear con una sola petición por sprint.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json",
+          "label": "impacts-blocked-sources-20261013.json",
+          "url": "/obstruction-tracker/evidence/c7a02134c804cd47-impacts-blocked-sources-20261013.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-10-coe-greco-cf-challenge",
+      "first_seen_utc": "2026-10-13T16:41:00Z",
+      "last_seen_utc": "2026-10-13T19:30:00Z",
+      "organism": "Consejo de Europa (GRECO)",
+      "source_id": "voting_aid_vote_impacts (cifras oficiales)",
+      "endpoint_or_page": "https://www.coe.int/es/web/greco y rm.coe.int (informes de evaluación de España)",
+      "failure_mode": "HTTP 403 + cf-mitigated: challenge; los informes GRECO solo se citan a través del Informe sobre el Estado de Derecho de la Comisión Europea.",
+      "status": "OPEN",
+      "next_escalation": "Solicitar enlace estable/descarga directa de los informes sobre España; re-sondear una vez por sprint.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json",
+          "label": "impacts-blocked-sources-20261013.json",
+          "url": "/obstruction-tracker/evidence/c7a02134c804cd47-impacts-blocked-sources-20261013.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-10-consilium-403",
+      "first_seen_utc": "2026-10-13T16:41:00Z",
+      "last_seen_utc": "2026-10-13T19:30:00Z",
+      "organism": "Consejo de la UE",
+      "source_id": "voting_aid_vote_impacts (cifras oficiales)",
+      "endpoint_or_page": "https://www.consilium.europa.eu/es/press/press-releases/ (sanciones, renovaciones)",
+      "failure_mode": "HTTP 403 con User-Agent de navegador; se usaron copias del SEAE (eeas.europa.eu).",
+      "status": "OPEN",
+      "next_escalation": "Usar SEAE/Diario Oficial como fuente alternativa; pedir acceso no interactivo a las notas de prensa.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json",
+          "label": "impacts-blocked-sources-20261013.json",
+          "url": "/obstruction-tracker/evidence/c7a02134c804cd47-impacts-blocked-sources-20261013.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-10-eurlex-202-empty",
+      "first_seen_utc": "2026-10-13T16:41:00Z",
+      "last_seen_utc": "2026-10-13T19:30:00Z",
+      "organism": "Oficina de Publicaciones de la UE (EUR-Lex)",
+      "source_id": "voting_aid_vote_impacts (cifras oficiales)",
+      "endpoint_or_page": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R1083",
+      "failure_mode": "HTTP 202 con cuerpo vacío (reto de WAF que exige JavaScript) en lugar del texto legal.",
+      "status": "OPEN",
+      "next_escalation": "Probar la API/SPARQL de Cellar como canal machine-readable; documentar si sirve.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json",
+          "label": "impacts-blocked-sources-20261013.json",
+          "url": "/obstruction-tracker/evidence/c7a02134c804cd47-impacts-blocked-sources-20261013.json.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VOTING-AID-20261011/evidence/impacts-blocked-sources-20261013.json"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-10-oecd-cf-challenge",
+      "first_seen_utc": "2026-10-19T09:00:41Z",
+      "last_seen_utc": "2026-10-19T09:01:01Z",
+      "organism": "OCDE (Organización para la Cooperación y el Desarrollo Económicos)",
+      "source_id": "oecd_eag_finance, vclc_education_curated (PISA)",
+      "endpoint_or_page": "https://www.oecd.org/en/publications/... (PISA 2022 country notes y volúmenes) + https://sdmx.oecd.org/",
+      "failure_mode": "HTTP 403 + cf-mitigated: challenge (reto anti-bot de Cloudflare) a la descarga por script; el PDF de la nota de país devuelve HTML. Se usa la réplica DBnomics y la copia del INEE; no se sortea el reto.",
+      "status": "OPEN",
+      "next_escalation": "Pedir a la OCDE acceso abierto sin reto a las tablas PISA (Excel de stat.link) y a sdmx.oecd.org, o publicación en su API SDMX de los resultados PISA.",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/VIZ-EDUCACION-20261019/evidence/oecd-cf-challenge-20261019.md",
+          "label": "oecd-cf-challenge-20261019.md",
+          "url": "/obstruction-tracker/evidence/f2b5b4d733eb4ffd-oecd-cf-challenge-20261019.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/VIZ-EDUCACION-20261019/evidence/oecd-cf-challenge-20261019.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-placsp-lento",
+      "first_seen_utc": "2026-12-23T07:59:32Z",
+      "last_seen_utc": "2026-12-23T10:49:09Z",
+      "organism": "Dirección General del Patrimonio del Estado / Plataforma de Contratación del Sector Público",
+      "source_id": "placsp_sindicacion",
+      "endpoint_or_page": "https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3_*.zip",
+      "failure_mode": "Los ficheros de datos abiertos se sirven a una mediana de 27 KB/s por conexión (de 20 a 42 en 21 ficheros mensuales de 117 a 217 MB) y el servidor ignora Range: no se pueden partir ni reanudar. Un año de licitaciones son unas 23 horas de descarga por una conexión. No es un bloqueo: los ficheros llegan completos.",
+      "status": "OPEN",
+      "next_escalation": "Pedir a la Dirección General del Patrimonio del Estado que admita Range o publique los históricos en un canal de descarga masiva",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-congreso-boletin-403",
+      "first_seen_utc": "2026-12-23T08:47:00Z",
+      "last_seen_utc": "2026-12-23T11:02:49Z",
+      "organism": "Congreso de los Diputados",
+      "source_id": "integridad_enmiendas (boletines BOCG)",
+      "endpoint_or_page": "https://www.congreso.es/entradap/l15p/e10/e_0103274_n_000.pdf + https://www.congreso.es/es/opendata/votaciones",
+      "failure_mode": "HTTP 403 Access Denied a un cliente genérico desde el primer intento y, desde las 09:55 UTC, también al cliente del ETL tras una serie larga de descargas seguidas. Afecta al boletín oficial y a la página de datos abiertos.",
+      "status": "OPEN",
+      "next_escalation": "Reintentar otro día, de uno en uno y con al menos 3 s entre peticiones; pedir una descarga masiva de los boletines",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-cendoj-403",
+      "first_seen_utc": "2026-12-23T11:02:49Z",
+      "last_seen_utc": "2026-12-23T11:02:49Z",
+      "organism": "Consejo General del Poder Judicial (CENDOJ)",
+      "source_id": "integridad_corrupcion (sentencias)",
+      "endpoint_or_page": "https://www.poderjudicial.es/search/indexAN.jsp",
+      "failure_mode": "HTTP 403 Forbidden en el buscador oficial de sentencias. Las sentencias citadas se leen en las notas oficiales de los tribunales y en el BOE.",
+      "status": "OPEN",
+      "next_escalation": "Solicitar acceso de reutilización a las sentencias firmes por corrupción que el propio CGPJ enumera en su repositorio",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-greco-cf",
+      "first_seen_utc": "2026-12-23T11:02:49Z",
+      "last_seen_utc": "2026-12-23T11:02:49Z",
+      "organism": "Consejo de Europa (GRECO)",
+      "source_id": "integridad_corrupcion (recomendaciones)",
+      "endpoint_or_page": "https://rm.coe.int/... (informes de evaluación y cumplimiento de España)",
+      "failure_mode": "HTTP 403 de Cloudflare («Attention Required!»). Continúa el incidente nso-2026-10-coe-greco-cf-challenge. Los informes se leen en copias públicas (Internet Archive y una web de terceros) y así consta en la página.",
+      "status": "OPEN",
+      "next_escalation": "Pedir al GRECO un enlace de descarga directa de los informes sobre España",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-jec-403",
+      "first_seen_utc": "2026-12-23T11:02:49Z",
+      "last_seen_utc": "2026-12-23T11:02:49Z",
+      "organism": "Junta Electoral Central",
+      "source_id": "integridad_corrupcion (cargos electos)",
+      "endpoint_or_page": "https://www.juntaelectoralcentral.es/cs/jec/inicio",
+      "failure_mode": "HTTP 403 Access Denied en la portada. El partido de los cargos se comprueba en el BOE.",
+      "status": "OPEN",
+      "next_escalation": "Reintentar una vez por sprint; pedir los electos por candidatura en formato abierto",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-concejales-mantenimiento",
+      "first_seen_utc": "2026-12-23T11:02:49Z",
+      "last_seen_utc": "2026-12-23T11:02:49Z",
+      "organism": "Ministerio de Política Territorial (registro de alcaldes y concejales)",
+      "source_id": "integridad_municipios (alcaldías)",
+      "endpoint_or_page": "https://concejales.redsara.es/consulta/",
+      "failure_mode": "HTTP 200 con la página «Servicio en mantenimiento» en lugar del registro. Se usa el fichero descargado el 2026-02-12, con esa fecha en cada ficha.",
+      "status": "OPEN",
+      "next_escalation": "Reintentar una vez por sprint; actualizar las alcaldías cuando responda",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-madrid-403",
+      "first_seen_utc": "2026-12-23T11:02:50Z",
+      "last_seen_utc": "2026-12-23T11:02:50Z",
+      "organism": "Ayuntamiento de Madrid",
+      "source_id": "integridad_lobbies (registro de lobbies)",
+      "endpoint_or_page": "https://tomadedecisiones.madrid.es/ + https://sede.madrid.es/portal/site/tramites",
+      "failure_mode": "HTTP 403 Access Denied en el registro de lobbies y en la sede. Lo que se cita sale del portal de datos abiertos de la ciudad.",
+      "status": "OPEN",
+      "next_escalation": "Pedir que el registro de lobbies y sus reuniones se publiquen completos en datos.madrid.es",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-irekia-429",
+      "first_seen_utc": "2026-12-23T11:02:51Z",
+      "last_seen_utc": "2026-12-23T11:02:51Z",
+      "organism": "Gobierno Vasco (Irekia)",
+      "source_id": "integridad_lobbies (agendas)",
+      "endpoint_or_page": "https://www.irekia.euskadi.eus/es/events",
+      "failure_mode": "HTTP 429 («Unverified Heavy Query Limit») a la primera petición del intento registrado.",
+      "status": "OPEN",
+      "next_escalation": "Pedir la agenda del Gobierno Vasco como conjunto de datos con la organización que asiste a cada reunión",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-larioja-cf",
+      "first_seen_utc": "2026-12-23T11:02:52Z",
+      "last_seen_utc": "2026-12-23T11:02:52Z",
+      "organism": "Gobierno de La Rioja",
+      "source_id": "integridad_lobbies (agendas)",
+      "endpoint_or_page": "https://actualidad.larioja.org/",
+      "failure_mode": "HTTP 403 + cf-mitigated: challenge (reto de Cloudflare). La página respondió dos veces el mismo día antes del bloqueo; no se sortea el reto.",
+      "status": "OPEN",
+      "next_escalation": "Reintentar una vez por sprint; pedir la agenda en datos abiertos",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md",
+          "label": "accesos-20261223.md",
+          "url": "/obstruction-tracker/evidence/f7c61733b9577f0f-accesos-20261223.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/evidence/accesos-20261223.md"
+        }
+      ],
+      "tracker_rows_impacted": [],
+      "resolution_evidence": []
+    },
+    {
+      "incident_id": "nso-2026-12-igae-inversion-ccaa",
+      "first_seen_utc": "2023-01-01T00:00:00Z",
+      "last_seen_utc": "2026-12-23T10:14:00Z",
+      "organism": "Intervención General de la Administración del Estado (IGAE)",
+      "source_id": "integridad_deberes (inversión por comunidad)",
+      "endpoint_or_page": "Catálogos de publicaciones de la IGAE de 2025 y 2026 (informe de inversión territorializada)",
+      "failure_mode": "Publicación interrumpida: los catálogos dicen «A partir de 2023 esta publicación ha dejado de elaborarse», mientras las páginas de 2023, 2024 y 2025 siguen citando el deber de remitir esos datos cada seis meses y no llevan ficheros.",
+      "status": "OPEN",
+      "next_escalation": "Preguntar a la IGAE, por transparencia, por los datos semestrales desde 2023",
+      "evidence": [
+        {
+          "path": "docs/etl/sprints/INTEGRIDAD-20261223/deberes.md",
+          "label": "deberes.md",
+          "url": "/obstruction-tracker/evidence/9e81f248cbbd47f6-deberes.md.txt",
+          "repository_url": "https://github.com/gsusI/vota-con-la-chola/blob/main/docs/etl/sprints/INTEGRIDAD-20261223/deberes.md"
         }
       ],
       "tracker_rows_impacted": [],

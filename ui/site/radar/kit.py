@@ -560,6 +560,10 @@ def heat(rows: list[str], cols: list[str], cells: dict[tuple[str, str], tuple[fl
     return f'<div class="ts"><table class="heat"><thead><tr><td class="co">{esc(corner)}</td>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
 
 
+def code(text: str) -> str:
+    return f'<pre tabindex="0"><code>{esc(text.strip())}</code></pre>'
+
+
 def callout(text: str) -> str:
     return f'<p class="callout">{md(text)}</p>'
 

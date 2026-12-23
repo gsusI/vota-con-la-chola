@@ -1,15 +1,15 @@
 Task exception was never retrieved
-future: <Task finished name='Task-3' coro=<Connection.run.<locals>.init() done, defined at <redacted-local-root>/Library/CloudStorage/GoogleDrive-<redacted-account>/My Drive/CdC/Obsidian Vault/vota-con-la-chola/.venv/lib/python3.11/site-packages/playwright/_impl/_connection.py:309> exception=Exception('Connection.init: Connection closed while reading from the driver')>
+future: <Task finished name='Task-3' coro=<Connection.run.<locals>.init() done, defined at .venv/lib/python3.11/site-packages/playwright/_impl/_connection.py:309> exception=Exception('Connection.init: Connection closed while reading from the driver')>
 Traceback (most recent call last):
-  File "<redacted-local-root>/Library/CloudStorage/GoogleDrive-<redacted-account>/My Drive/CdC/Obsidian Vault/vota-con-la-chola/.venv/lib/python3.11/site-packages/playwright/_impl/_connection.py", line 310, in init
+  File ".venv/lib/python3.11/site-packages/playwright/_impl/_connection.py", line 310, in init
     self.playwright_future.set_result(await self._root_object.initialize())
                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "<redacted-local-root>/Library/CloudStorage/GoogleDrive-<redacted-account>/My Drive/CdC/Obsidian Vault/vota-con-la-chola/.venv/lib/python3.11/site-packages/playwright/_impl/_connection.py", line 251, in initialize
+  File ".venv/lib/python3.11/site-packages/playwright/_impl/_connection.py", line 251, in initialize
     await self._channel.send(
-  File "<redacted-local-root>/Library/CloudStorage/GoogleDrive-<redacted-account>/My Drive/CdC/Obsidian Vault/vota-con-la-chola/.venv/lib/python3.11/site-packages/playwright/_impl/_connection.py", line 69, in send
+  File ".venv/lib/python3.11/site-packages/playwright/_impl/_connection.py", line 69, in send
     return await self._connection.wrap_api_call(
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "<redacted-local-root>/Library/CloudStorage/GoogleDrive-<redacted-account>/My Drive/CdC/Obsidian Vault/vota-con-la-chola/.venv/lib/python3.11/site-packages/playwright/_impl/_connection.py", line 559, in wrap_api_call
+  File ".venv/lib/python3.11/site-packages/playwright/_impl/_connection.py", line 559, in wrap_api_call
     raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
 Exception: Connection.init: Connection closed while reading from the driver
 {

@@ -1,6 +1,6 @@
 # Sitio público
 
-Estado actual (`2026-10-12`):
+Estado actual (`2026-12-23`):
 - La app pública vive en `ui/site`; el build canónico es `just site-build` (el nombre es histórico) y la salida está en `ui/site/out/`.
 - `https://votaconlachola.org/` lo sirve el Worker `infra/cloudflare/votaconlachola-worker/`: todas las páginas y sus datos (~16k ficheros) como Workers Static Assets, que no ejecutan el Worker ni consumen su cuota de 100k peticiones/día; desde el bucket R2 `vclc-site` (prefijo `site/`) solo `spending/launch/`, ficheros > 25 MiB, `/releases/`, `/datasets/` y `/downloads/`. Sin dependencias de GitHub ni Hugging Face en tiempo de ejecución.
 - La rama `gh-pages` se retiró el `2026-10-12` (archivada en el tag `archive/gh-pages-20261012`; GitHub Pages despublicado): `just site-publish` sube `ui/site/out/` directamente a R2. El registro de cada publicación son los manifests de R2.
@@ -26,6 +26,17 @@ just site-origin-worker-deploy
 ```
 
 Vuelta atrás: del Worker, `wrangler versions deploy <version>@100` desde `infra/cloudflare/votaconlachola-worker/`; del contenido, `git checkout <source_commit>` del manifest de la release buena y `just site-publish` (R2 guarda solo la release actual). Plan gratuito: R2 ≤ 10 GB, escrituras solo de ficheros cambiados, ≤ 19k ficheros estáticos en el Worker.
+
+## Páginas de datos: generador ligero `ui/site/radar` (desde `2026-12-23`)
+
+Segunda vía de construcción, para páginas con datos y poca interacción (portada, `/municipios/`, `/corrupcion/`, `/lobbies/`, `/deberes-incumplidos/`, `/doble-vara/`, `/datos/`, `/metodologia-integridad/` y las fichas de `/accountability-dossiers/`). Escribe un solo fichero por página sobre `ui/site/out` después de `next build` (~10.000 páginas en ~12 s; en Next serían ~10 ficheros cada una).
+
+- **Piezas:** `kit.py` (plantilla, textos, tablas y gráficos SVG sin JavaScript), `pages/<sección>.py` con `pages(ctx)` y, si aporta cifras a la portada, `highlight(ctx)`; datos en `data/` (≤ 2 MB por fichero) y CSV abiertos en `ui/site/public/datos/`. Solo biblioteca estándar.
+- **Encender una sección:** `nav.json`, `"live": true`. Sale en la barra, la portada, `/datos/` y el sitemap. `"also": [...]` añade módulos a esa sección (p. ej. `enmiendas` dentro de lobbies). Con `false` no se construye y sus ficheros abiertos no se publican.
+- **La construcción falla** con títulos, descripciones o rutas repetidas, enlaces rotos entre páginas del generador, enlaces a un fichero de datos sin publicar o columnas sin describir (`catalog.py`; una sección puede traer su diccionario en `data/<sección>-catalogo.json`).
+- **Vista previa:** `python3 ui/site/radar/build.py --out <carpeta vacía> [--only <sección>]` y un servidor estático sobre esa carpeta.
+- **Pruebas:** `python3 -m unittest tests.test_integridad_datos tests.test_integridad_<sección>`; comprueban que las cifras del texto salen de los datos y que no hay nombres ni documentos de particulares.
+- **Rutas de Next:** título, descripción y canonical de cada una en `ui/site/app/routeSeo.js`; la barra común es `ui/site/app/components/SiteNav.js`, que lee el mismo `nav.json`.
 
 ## SEO (desde `2026-10-22`)
 

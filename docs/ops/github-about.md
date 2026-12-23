@@ -1,31 +1,23 @@
 # GitHub About and repository governance settings
 
-Última actualización: 2026-02-24
+Última actualización: 2026-12-23
 
 Este documento guarda la configuración de GitHub que no puede vivir en código fuente (About, Topics, labels, branch rules).
 
-## GitHub About (texto sugerido)
+## GitHub About (aplicado el 2026-12-23)
 
 **Name (no cambiar):** `vota-con-la-chola`
 
-**Short description:**
-- `Infraestructura cívica de evidencia pública para decisiones políticas informadas, reproducible y rastreable.`
-
-**About / featured text (opcional):**
-- `Proyecto orientado a trazabilidad: conecta lo que actores políticos dicen con lo que hacen, con evidencia pública y contratos de datos claros.`
+**Description:**
+- `Corrupción, lobbies, cuentas de los 8.132 ayuntamientos y votos del Congreso, con el documento oficial de cada cifra. Open data watchdog of Spanish politics.`
 
 **Website:**
-- https://gsusI.github.io/vota-con-la-chola/
+- https://votaconlachola.org
 
-**Topics sugeridos:**
-- civic-tech
-- open-data
-- politics
-- democracy
-- transparency
-- data-governance
-- reproducible-research
-- parliamentary-data
+**Topics** (los que la gente usa para buscar proyectos como este):
+- civic-tech, open-data, transparency, anti-corruption, lobbying, public-procurement, parliament, politics, spain, espana, datos-abiertos, transparencia, corrupcion, ayuntamientos, congreso, elecciones, rendicion-de-cuentas, journalism, dataset
+
+Orden para aplicarlo: `gh repo edit gsusI/vota-con-la-chola --description "..." --homepage https://votaconlachola.org --add-topic <topic>`.
 
 **Badges sugeridos en README:**
 - `etl-tracker-gate.yml` workflow status

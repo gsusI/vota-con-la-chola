@@ -2,6 +2,18 @@
 
 Objetivo: **una sola lista** de trabajo operativo para completar el extremo a extremo (extract -> transform -> load -> publish) por tipo de dato.
 
+## Integridad: ayuntamientos, corrupción, lobbies, deberes incumplidos y doble vara (`2026-12-23`)
+
+Estado: PARCIAL. Publicadas cinco secciones; contratos públicos en construcción. Ahora: páginas ligeras de un solo fichero (`ui/site/radar`, Python estándar) con datos oficiales, su fecha y su CSV:
+- `/municipios/`: los `8.132` ayuntamientos en una ficha cada uno (alcaldía, sueldo, deuda, días de pago, cuentas). `964` no han presentado las cuentas de 2024 y `490` deben tres años seguidos.
+- `/corrupcion/`: personas llevadas a juicio, sentencias, indultos, prisión y comparación europea; registro de sentencias firmes con su fuente; una página por comunidad.
+- `/lobbies/`: quién se reúne con quién en Cataluña (`66.548` reuniones) y Bruselas, cruzado con contratos y ayudas del mismo NIF; solo `2` de `17` comunidades publican con quién se reúne cada alto cargo. `/lobbies/enmiendas-calcadas/`: `599` textos que firman partidos distintos (`1.598` de `17.110` enmiendas).
+- `/deberes-incumplidos/`: dependencia, listas de espera, presupuestos, mandatos caducados, infracciones de la UE, transparencia, inversión, pago a proveedores y temporalidad, cada uno con el plazo legal que lo fija.
+- `/doble-vara/`: `17` casos de mismo texto y distinto voto, con lo que lo contradice (`43` síes de `57` cuando un partido encuentra su propio texto firmado por otro).
+- `/datos/`: diccionario de columnas de todos los ficheros abiertos y `datapackage.json`; `tests/test_integridad_datos.py` falla si un CSV o una columna no está descrito o si lleva el documento de una persona.
+
+Regla editorial: solo hechos observados y resoluciones oficiales (`docs/method/integrity-signal-policy.md`); ningún dato se presenta como prueba de delito y ninguna página da por hecha una revisión humana que no ha ocurrido. A dónde vamos: que cualquier persona pueda buscar su ayuntamiento, una empresa o una organización y ver lo que dicen los registros oficiales. Siguiente: 1) `/contratos-publicos/` cuando terminen de bajar los meses que faltan (`Integridad PLACSP`); 2) ampliar las enmiendas a las demás leyes de la XIV y la XV cuando congreso.es vuelva a responder. Bloqueos del día: `docs/etl/name-and-shame-access-blockers.md` (incidentes `nso-2026-12-*`). Evidencia, método y órdenes: `docs/etl/sprints/INTEGRIDAD-20261223/`.
+
 ## Decisiones por partido: empleo, autónomos, sanidad e inmigración (`2026-11-11`)
 
 Estado: PARCIAL, publicado el 2026-11-11 con aviso de «Versión en revisión». Ahora: `/visualizaciones/decisiones/` lista `50` medidas con efecto legal (empleo `27`, sanidad `11`, autónomos `10`, inmigración `6`) elegidas por regla fija, con el voto de cada partido y el voto decisivo recontados por diputado; para ello se cargaron las votaciones de la XIV desde el 4-2-2020 (`4.205` votaciones). `17` medidas y los `8` reales decretos del SMI (bloque aparte, solo atribuible a quien gobernaba) llevan evidencia revisada una a una; `33` muestran solo votos («pendiente de documentar»). Solo la reforma laboral de 2021 tiene evaluación «mixta»; el resto, «sin evaluar» para el objetivo que la propia medida declara. No se publica ninguna cifra de «empleos creados» ni un ranking de partidos. Primer piloto `3/5` (no escalado), segundo `4/5` (pasa), ola 1 `15` fichas (`6` bien a la primera, `9` corregidas). A dónde vamos: documentar las `33` pendientes con revisión ficha a ficha. Siguiente: bajar el coste por ficha (≈ `1,2` M de tokens de redacción frente al objetivo de `0,5` M) antes de la siguiente ola. Evidencia: `docs/etl/sprints/DECISIONES-20261111/README.md`; `just decisions-refresh`.
