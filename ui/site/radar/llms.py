@@ -29,6 +29,6 @@ def text(ctx, pages: list[kit.Page], cards: list[dict]) -> str:
     out += ["## Tablas para descargar (CSV, CC BY 4.0)", ""]
     for d in catalog.published(ctx):
         out.append(item(d["page"], d["title"], f"{d['summary'].split('. ')[0].rstrip('.')}. Archivos: " + ", ".join(f"{kit.SITE}/{f}" for f in d["files"])))
-    out += ["", f"- [Descripción de todas las tablas y columnas]({kit.SITE}/datos/datapackage.json): formato Data Package.", f"- [Copia en Parquet]({HF}): votaciones, cargos, iniciativas y textos.", f"- [Código]({kit.REPO}): licencia MIT.", "",
+    out += ["", f"- [Descripción de todas las tablas y columnas]({kit.SITE}/datos/datapackage.json): formato Data Package.", f"- [Copia en Parquet]({HF}): estas tablas, y además votaciones, cargos, iniciativas y textos.", f"- [Código]({kit.REPO}): licencia MIT.", "",
             "Para citar: «Vota Con La Chola», con el enlace a la página, y la fuente oficial que figura en ella.", ""]
     return "\n".join(out)

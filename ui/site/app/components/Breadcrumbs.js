@@ -109,6 +109,9 @@ function formatBreadcrumb(segment, index, segments) {
   return decodeLabel(segment);
 }
 
+// Folders with no page of their own: the trail jumps from their parent to the page inside.
+const NO_PAGE = new Set(["pregunta"]);
+
 /** The trail; `initiativeParam` (from ?initiative=) adds two crumbs. */
 function useCrumbs(pathname, basePath, initiativeParam) {
   return useMemo(() => {
@@ -133,7 +136,7 @@ function useCrumbs(pathname, basePath, initiativeParam) {
       cumulative += `/${segment}`;
       const label = formatBreadcrumb(segment, index, withDynamic);
       // null: a slug with no readable name (the page itself shows it), so the trail stops at its parent.
-      if (label === null) continue;
+      if (label === null || (NO_PAGE.has(segment) && index < withDynamic.length - 1)) continue;
       out.push({
         href: withBasePath(cumulative, basePath),
         label,

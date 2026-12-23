@@ -8,6 +8,12 @@ import kit
 from catalog import LICENSE, field_for, published
 from kit import Page, bullets, code, esc, fecha, join, link, num, prose, section, table
 
+HF = "https://huggingface.co/datasets/JesusIC/vota-con-la-chola-data"
+HF_LOAD = """
+from datasets import load_dataset
+
+pueblos = load_dataset("JesusIC/vota-con-la-chola-data", "municipios", split="train").to_pandas()
+"""
 PANDAS = """
 import pandas as pd
 
@@ -22,7 +28,7 @@ FROM 'https://votaconlachola.org/datos/municipios/municipios.csv'
 WHERE cuenta_2024 = 'no'
 GROUP BY 1 ORDER BY 2 DESC;
 """
-ABOUT = {"municipios": "ayuntamientos", "contratos": "contratos públicos", "lobbies": "lobbies", "enmiendas": "enmiendas", "corrupcion": "corrupción", "deberes": "deberes incumplidos", "doble-vara": "votos del Congreso"}
+ABOUT = {"municipios": "ayuntamientos", "contratos": "contratos públicos", "lobbies": "lobbies", "enmiendas": "enmiendas", "corrupcion": "corrupción", "deberes": "deberes incumplidos", "doble-vara": "votos del Congreso", "puertas": "puertas giratorias", "carteles": "cárteles", "partidos": "cuentas de los partidos"}
 TYPES = {"string": "texto", "integer": "número entero", "number": "número", "date": "fecha", "boolean": "si o no"}
 JSON_TYPE = {"boolean": {"type": "boolean", "trueValues": ["si"], "falseValues": ["no"]}}
 
@@ -57,7 +63,7 @@ def pages(ctx):
         "description": f"Datos oficiales de España unidos y limpios: {join([ABOUT[d['id']] for d in sets])}.",
         "version": max(d["updated"] for d in sets), "resources": package}, ensure_ascii=False, indent=1))
     more = section("Más datos del proyecto", bullets([
-        "[Copia completa en Hugging Face](https://huggingface.co/datasets/JesusIC/vota-con-la-chola-data): votaciones del Congreso, cargos, iniciativas y textos, en Parquet.",
+        f"[Hugging Face]({HF}): estas mismas tablas en Parquet y, además, las votaciones del Congreso, los cargos, las iniciativas y los textos.",
         "[Gráficos de cuentas públicas](/visualizaciones/): cada página enlaza su tabla en CSV y JSON.",
         f"[Código fuente]({kit.REPO}): cómo se descarga, une y comprueba cada fuente. Licencia MIT."]), id="mas")
     use = section("Cómo usarlos", prose(
@@ -65,6 +71,7 @@ def pages(ctx):
         "Son archivos CSV en UTF-8, separados por comas, con punto decimal y fechas AAAA-MM-DD. Una casilla vacía significa que la fuente no da el dato; nunca se rellena con un cero.",
         "**Con Python:**"), code(PANDAS), prose(
         "**Con SQL**, en [DuckDB](https://duckdb.org/), sin descargar nada antes:"), code(DUCKDB), prose(
+        f"**En Parquet**, desde [Hugging Face]({HF}), con los tipos ya puestos. Cada tabla se pide por su nombre:"), code(HF_LOAD), prose(
         "[datapackage.json](/datos/datapackage.json) describe todos los archivos y sus columnas en el formato estándar [Data Package](https://specs.frictionlessdata.io/data-package/).",
         f"¿Has visto un error? [Avísanos]({kit.REPO}/issues) con el enlace a la fuente oficial y lo corregimos."), id="uso")
     n_files = sum(len(d["files"]) for d in sets)
