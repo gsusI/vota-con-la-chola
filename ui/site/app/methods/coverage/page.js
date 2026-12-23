@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { withBasePath } from "../../siteCatalog.mjs";
+import { routeMetadata } from "../../routeSeo";
 
 const coverageArtifacts = [
   {
@@ -34,10 +35,7 @@ const coverageArtifacts = [
   },
 ];
 
-export const metadata = {
-  title: "Cobertura | Vota Con La Chola",
-  description: "Consulta cobertura real, huecos de información y trazabilidad de fuentes.",
-};
+export const metadata = routeMetadata("/methods/coverage/");
 
 export default function MethodsCoveragePage() {
   return (

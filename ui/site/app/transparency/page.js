@@ -5,6 +5,7 @@ import {
   StaticRouteStatusPill,
 } from "../static-route-components";
 import styles from "./transparency.module.css";
+import { routeMetadata } from "../routeSeo";
 
 const EMPTY_SNAPSHOT = {
   meta: {},
@@ -19,10 +20,7 @@ const EMPTY_SNAPSHOT = {
   audit_links: {},
 };
 
-export const metadata = {
-  title: "Transparencia del proyecto | Vota Con La Chola",
-  description: "Frescura, salud de fuentes, versión pública, cambios y evidencia de cada métrica del proyecto.",
-};
+export const metadata = routeMetadata("/transparency/");
 
 function freshnessStatus(tier) {
   if (tier === "fresh") return "ok";

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { withBasePath } from "../../../path-utils.mjs";
 import { formatDate, formatInt } from "../../../static-snapshot.mjs";
+import { pageMetadata } from "../../../seo";
 import { formatRole } from "../../../accountability-dossiers/dossier-utils.mjs";
 import {
   EVIDENCE_API_DATA_PATH,
@@ -23,14 +24,17 @@ export async function generateMetadata({ params }) {
   const answer = findQaAnswerBySlug(loadEvidenceApiPayload(), currentSlug);
   if (!answer) {
     return {
-      title: "Q&A no encontrada | Vota Con La Chola",
-      description: "No encontramos esa respuesta en el corte publico actual.",
+      title: "Pregunta no encontrada | Vota Con La Chola",
+      description: "Esa pregunta no está en los datos publicados.",
     };
   }
-  return {
-    title: `${answer.question || "Q&A"} | Evidence API`,
-    description: answer.answer_text || "Respuesta auditable con caveats y enlace a evidencia.",
-  };
+  // Machine-written answers for auditors: public and linked, but not search results.
+  return pageMetadata({
+    path: `/accountability-evidence/questions/${currentSlug}/`,
+    title: answer.question || "Pregunta con su prueba",
+    description: "Respuesta a una pregunta concreta sobre una actuación pública, con lo que falta por saber y enlace a la prueba.",
+    robots: { index: false, follow: true },
+  });
 }
 
 function QaMetric({ label, value, note }) {

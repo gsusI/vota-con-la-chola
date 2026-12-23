@@ -1,11 +1,9 @@
 import { withBasePath } from "../../path-utils.mjs";
 import { formatDate, formatInt } from "../../static-snapshot.mjs";
 import { actorDossierHref, formatRole, loadDossierPayload, safeArray, topPairs } from "../dossier-utils.mjs";
+import { routeMetadata } from "../../routeSeo";
 
-export const metadata = {
-  title: "Actores de accountability | Vota Con La Chola",
-  description: "Indice estatico de actores con historial auditable en el ledger de accountability.",
-};
+export const metadata = routeMetadata("/accountability-dossiers/actors/");
 
 function ActorIndexCard({ actor }) {
   const topIssue = safeArray(actor.top_issues)[0];

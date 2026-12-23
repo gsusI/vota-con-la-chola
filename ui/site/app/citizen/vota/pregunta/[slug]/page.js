@@ -35,7 +35,7 @@ export async function generateMetadata({ params }) {
   return pageMetadata({
     path: questionPagePath(st.statement_id),
     title: `${questionTitle(st)}: qué votó cada partido`,
-    description: `Las ${formatCount(st.votes_total)} votaciones del Congreso (XV legislatura) sobre este tema: qué votó cada partido, el resultado y el enlace oficial. ¿Coincides? Haz el test.`,
+    description: `${questionTitle(st)}: ${formatCount(st.votes_total)} ${st.votes_total === 1 ? "votación" : "votaciones"} del Congreso (XV legislatura), qué votó cada partido, el resultado y el enlace oficial. ¿Coincides? Haz el test.`,
     image: { path: ogPath(st.statement_id), alt: st.text },
     keywords: [questionTitle(st), `${st.theme} Congreso votaciones`, "qué votó cada partido", "test político"],
   });

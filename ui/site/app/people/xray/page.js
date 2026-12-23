@@ -1,4 +1,5 @@
 import { withBasePath } from "../../path-utils.mjs";
+import { routeMetadata } from "../../routeSeo";
 
 const XRAY_KINDS = [
   {
@@ -28,10 +29,7 @@ const XRAY_KINDS = [
   },
 ];
 
-export const metadata = {
-  title: "Radiografía de personas | Vota Con La Chola",
-  description: "Índice de agrupaciones del directorio de personas.",
-};
+export const metadata = routeMetadata("/people/xray/");
 
 export default function PeopleXrayIndexPage() {
   return (

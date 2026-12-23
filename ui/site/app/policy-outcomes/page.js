@@ -11,15 +11,12 @@ import {
   validatePolicyOutcomesPackage,
 } from "./status-contract.mjs";
 import styles from "./policy-outcomes.module.css";
+import { routeMetadata } from "../routeSeo";
 
 
 const STATUS_PATH = "/policy-outcomes/data/policy-outcomes.json";
 
-export const metadata = {
-  title: "Estado de resultados | Vota Con La Chola",
-  description:
-    "Estado público verificable de la evidencia y los límites de los vínculos de resultado.",
-};
+export const metadata = routeMetadata("/policy-outcomes/");
 
 function sha256(bytes) {
   return crypto.createHash("sha256").update(bytes).digest("hex");

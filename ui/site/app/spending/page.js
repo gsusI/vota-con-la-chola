@@ -4,11 +4,9 @@ import { classifyDecisionDates } from './decision-dates.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { routeMetadata } from "../routeSeo";
 
-export const metadata = {
-  title: '¿A quién se adjudicó? | Vota Con La Chola',
-  description: 'Explora todo el histórico disponible de adjudicaciones PLACSP, abre su fuente y reproduce tres consultas con datos descargables.',
-};
+export const metadata = routeMetadata("/spending/");
 
 export default function SpendingPage() {
   const release = readPublicJson('spending/launch/latest.json', null);

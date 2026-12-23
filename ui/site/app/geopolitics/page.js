@@ -1,6 +1,7 @@
 import { formatInt, readPublicJson } from "../static-snapshot.mjs";
 import { StaticRouteHero, StaticRouteLink } from "../static-route-components";
 import styles from "./geopolitics.module.css";
+import { routeMetadata } from "../routeSeo";
 
 const EMPTY_SNAPSHOT = {
   source: {},
@@ -10,11 +11,7 @@ const EMPTY_SNAPSHOT = {
   records: [],
 };
 
-export const metadata = {
-  title: "Geopolítica con evidencia oficial | Vota Con La Chola",
-  description:
-    "Acciones de política exterior con etapa jurídica, actores, texto oficial y límites explícitos sobre vigencia, ejecución e impacto.",
-};
+export const metadata = routeMetadata("/geopolitics/");
 
 const ACTOR_ROLES = {
   acting_state: "Estado parte",

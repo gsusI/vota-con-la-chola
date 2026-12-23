@@ -1,11 +1,9 @@
 import Link from "next/link";
 import SectionHub from "../components/SectionHub";
 import { withBasePath } from "../siteCatalog.mjs";
+import { routeMetadata } from "../routeSeo";
 
-export const metadata = {
-  title: "Datos y método | Vota Con La Chola",
-  description: "Consulta cobertura, archivos publicados y herramientas de comprobación.",
-};
+export const metadata = routeMetadata("/methods/");
 
 export default function MethodsHubPage() {
   return (

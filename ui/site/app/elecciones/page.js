@@ -1,6 +1,9 @@
 import { readPublicJson } from "../static-snapshot.mjs";
 import { withBasePath } from "../path-utils.mjs";
 import styles from "./election-hub.module.css";
+import { routeMetadata } from "../routeSeo";
+
+export const metadata = routeMetadata("/elecciones/");
 
 function classes(localClass, stableClass) {
   return `${localClass} ${stableClass}`;

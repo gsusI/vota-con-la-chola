@@ -1,9 +1,7 @@
 import SectionHub from "../components/SectionHub";
+import { routeMetadata } from "../routeSeo";
 
-export const metadata = {
-  title: "Resultados | Vota Con La Chola",
-  description: "Consulta indicadores, sanciones y comportamiento alrededor de decisiones públicas.",
-};
+export const metadata = routeMetadata("/outcomes/");
 
 export default function OutcomesHubPage() {
   return <SectionHub sectionId="outcomes" />;

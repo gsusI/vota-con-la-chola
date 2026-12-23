@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { notFound } from "next/navigation";
 import { withBasePath } from "../../../path-utils.mjs";
+import { routeMetadata } from "../../../routeSeo";
 
 const KIND_META = {
   party: {
@@ -73,6 +74,11 @@ function loadXrayPayload(kind) {
 
 export async function generateStaticParams() {
   return Object.keys(KIND_META).map((kind) => ({ kind }));
+}
+
+export async function generateMetadata({ params }) {
+  const { kind } = await params;
+  return routeMetadata(`/people/xray/${kind}/`);
 }
 
 function parseFilters(searchParams) {

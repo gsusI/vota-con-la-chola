@@ -6,6 +6,7 @@ import {
   StaticRouteStatusPill,
 } from "../static-route-components";
 import styles from "./obstruction-tracker.module.css";
+import { routeMetadata } from "../routeSeo";
 
 const EMPTY_SNAPSHOT = {
   meta: {},
@@ -16,10 +17,7 @@ const EMPTY_SNAPSHOT = {
   audit_links: {},
 };
 
-export const metadata = {
-  title: "Obstrucción de datos públicos | Vota Con La Chola",
-  description: "Registro verificable de bloqueos al acceso reproducible de datos públicos oficiales.",
-};
+export const metadata = routeMetadata("/obstruction-tracker/");
 
 function healthLabel(source) {
   if (source.current_health_state === "ok") {

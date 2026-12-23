@@ -1,15 +1,12 @@
 import { withBasePath } from "../path-utils.mjs";
 import { formatDate, formatInt, readPublicJson } from "../static-snapshot.mjs";
 import { actorDossierHref, issueDossierHref } from "./dossier-utils.mjs";
+import { routeMetadata } from "../routeSeo";
 
 const DOSSIER_DATA_PATH = "/accountability-dossiers/data/dossiers.json";
 const LEDGER_DATA_PATH = "/accountability-dossiers/data/ledger.json";
 
-export const metadata = {
-  title: "Dossiers de accountability | Vota Con La Chola",
-  description:
-    "Resumen estático issue-led y actor-led de responsabilidades, votos y actores vinculados con evidencia trazable.",
-};
+export const metadata = routeMetadata("/accountability-dossiers/");
 
 function safeArray(value) {
   return Array.isArray(value) ? value : [];

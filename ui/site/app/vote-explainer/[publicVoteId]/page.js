@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
+import { pageMetadata } from "../../seo";
 import {
-  absoluteSiteUrl,
   buildOfficialLinks,
   caveatSeverityClass,
   formatInt,
@@ -10,8 +10,8 @@ import {
   loadVoteExplainerPayload,
   percentWidth,
   resultToneClass,
-  siteCardImage,
   topVisibleCaveat,
+  voteExplainerSeo,
   withBasePath,
 } from "../pageData.mjs";
 
@@ -31,31 +31,14 @@ export async function generateMetadata({ params }) {
       description: "No encontramos esa votación en el corte público actual.",
     };
   }
-  const title = payload.social?.title || "Explicador de votos | Vota Con La Chola";
-  const description = payload.social?.description || "Página pública y auditable de una votación concreta.";
-  // Built from the path at build time: the exported canonical_url may carry a retired origin.
-  const url = absoluteSiteUrl(payload.meta?.canonical_path || `/vote-explainer/${publicVoteId}/`);
-  const image = siteCardImage();
-  return {
+  const { title, description, indexable } = voteExplainerSeo(payload, loadVoteExplainerManifest());
+  return pageMetadata({
+    path: payload.meta?.canonical_path || `/vote-explainer/${publicVoteId}/`,
+    type: "article",
     title,
     description,
-    alternates: { canonical: url },
-    openGraph: {
-      title,
-      description,
-      url,
-      type: "article",
-      siteName: "Vota Con La Chola",
-      locale: "es_ES",
-      images: [image],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [image.url],
-    },
-  };
+    robots: indexable ? undefined : { index: false, follow: true },
+  });
 }
 
 function TotalsCard({ label, value }) {

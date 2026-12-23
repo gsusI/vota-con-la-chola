@@ -1,6 +1,7 @@
 import { formatInt, readPublicJson } from "../static-snapshot.mjs";
 import { StaticRouteHero, StaticRouteLink } from "../static-route-components";
 import styles from "./comparisons.module.css";
+import { routeMetadata } from "../routeSeo";
 
 const STATUS_ORDER = [
   "aligned",
@@ -66,11 +67,7 @@ const EMPTY_SNAPSHOT = {
   caveats: [],
 };
 
-export const metadata = {
-  title: "Dicho frente a hecho | Vota Con La Chola",
-  description:
-    "Evaluaciones conservadoras de compromisos frente a acciones posteriores o búsquedas acotadas, con incertidumbre y evidencia oficial visibles.",
-};
+export const metadata = routeMetadata("/comparisons/");
 
 function formatDate(value) {
   const raw = String(value || "").trim();

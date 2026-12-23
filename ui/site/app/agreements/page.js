@@ -1,6 +1,7 @@
 import { formatInt, readPublicJson } from "../static-snapshot.mjs";
 import { StaticRouteHero, StaticRouteLink } from "../static-route-components";
 import styles from "./agreements.module.css";
+import { routeMetadata } from "../routeSeo";
 
 const EMPTY_SNAPSHOT = {
   source: { corpus_counts: {}, capture: {} },
@@ -10,11 +11,7 @@ const EMPTY_SNAPSHOT = {
   influence_assertions: [],
 };
 
-export const metadata = {
-  title: "Acuerdos y reuniones con evidencia | Vota Con La Chola",
-  description:
-    "Acuerdos reales del Consejo de Ministros con fecha, actores institucionales, temas derivados y evidencia oficial de La Moncloa.",
-};
+export const metadata = routeMetadata("/agreements/");
 
 const PARTY_ROLES = {
   adopter: "Adopta",

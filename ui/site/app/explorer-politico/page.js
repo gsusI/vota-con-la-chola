@@ -7,11 +7,9 @@ import {
   StaticRoutePanel,
   StaticRoutePanelGrid,
 } from "../static-route-components";
+import { routeMetadata } from "../routeSeo";
 
-export const metadata = {
-  title: "Explorador Político | Vota Con La Chola",
-  description: "Radar territorial estático de mandatos, instituciones, fuentes y partidos.",
-};
+export const metadata = routeMetadata("/explorer-politico/");
 
 export default function ExplorerPoliticoPage() {
   const mandatesPayload = readPublicJson("legacy/explorer-politico/data/arena-mandates.json", { meta: {}, columns: [], rows: [] });

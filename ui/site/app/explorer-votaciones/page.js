@@ -7,11 +7,9 @@ import {
   StaticRoutePanel,
   StaticRoutePanelGrid,
 } from "../static-route-components";
+import { routeMetadata } from "../routeSeo";
 
-export const metadata = {
-  title: "Votaciones | Vota Con La Chola",
-  description: "Vistazo estático de votaciones, totales y enlaces a explicadores de voto.",
-};
+export const metadata = routeMetadata("/explorer-votaciones/");
 
 export default function ExplorerVotacionesPage() {
   const snapshot = readPublicJson("legacy/explorer-votaciones/data/votes-preview.json", { meta: {}, events: [] });

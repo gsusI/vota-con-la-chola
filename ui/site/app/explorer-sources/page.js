@@ -8,13 +8,11 @@ import {
   StaticRoutePanelGrid,
   StaticRouteStatusPill,
 } from "../static-route-components";
+import { routeMetadata } from "../routeSeo";
 
 const REPO_URL = "https://github.com/gsusI/vota-con-la-chola";
 
-export const metadata = {
-  title: "Fuentes | Vota Con La Chola",
-  description: "Seguimiento estático de fuentes, cobertura de adquisición y acciones pendientes.",
-};
+export const metadata = routeMetadata("/explorer-sources/");
 
 function readSourceCatalog() {
   const legacyCatalog = readPublicJson("legacy/explorer-sources/data/catalog.json", { summary: {}, sources: [], actions: [] });

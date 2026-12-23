@@ -8,11 +8,9 @@ import {
   StaticRoutePanelGrid,
   StaticRouteStatusPill,
 } from "../static-route-components";
+import { routeMetadata } from "../routeSeo";
 
-export const metadata = {
-  title: "Ciudadanía | Vota Con La Chola",
-  description: "Vista ciudadana estática de preocupaciones, partidos y evidencias.",
-};
+export const metadata = routeMetadata("/citizen/");
 
 export default function CitizenPage() {
   const citizen = readPublicJson("legacy/citizen/data/citizen.json", { meta: {}, topics: [], parties: [], party_topic_positions: [] });

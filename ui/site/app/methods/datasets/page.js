@@ -1,9 +1,7 @@
 import { datasetCatalog, getSectionById, withBasePath } from "../../siteCatalog.mjs";
+import { routeMetadata } from "../../routeSeo";
 
-export const metadata = {
-  title: "Archivos publicados | Vota Con La Chola",
-  description: "Consulta los archivos publicados y la sección donde se usan.",
-};
+export const metadata = routeMetadata("/methods/datasets/");
 
 export default function MethodsDatasetsPage() {
   return (

@@ -8,12 +8,9 @@ import {
   safeArray,
   safeObject,
 } from "./evidence-utils.mjs";
+import { routeMetadata } from "../routeSeo";
 
-export const metadata = {
-  title: "Evidence API | Vota Con La Chola",
-  description:
-    "API estatica para preguntas de accountability con respuestas parciales, caveats y evidencia trazable.",
-};
+export const metadata = routeMetadata("/accountability-evidence/");
 
 function formatPercent(value) {
   const number = Number(value);

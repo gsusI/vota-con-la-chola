@@ -1,5 +1,8 @@
 import { readPublicJson } from "../../../static-snapshot.mjs";
 import { withBasePath } from "../../../path-utils.mjs";
+import { routeMetadata } from "../../../routeSeo";
+
+export const metadata = routeMetadata("/elecciones/andalucia-2026/workbench/");
 
 function formatInt(value) {
   const parsed = Number(value);

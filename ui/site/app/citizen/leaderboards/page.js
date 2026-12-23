@@ -8,11 +8,9 @@ import {
   StaticRoutePanelGrid,
   StaticRouteStatusPill,
 } from "../../static-route-components";
+import { routeMetadata } from "../../routeSeo";
 
-export const metadata = {
-  title: "Clasificaciones | Vota Con La Chola",
-  description: "Tablero estático de señales, incertidumbre y cobertura por partido.",
-};
+export const metadata = routeMetadata("/citizen/leaderboards/");
 
 function buildPartyRows(parties, positions) {
   const partyMap = new Map((parties || []).map((party) => [party.party_id, party]));

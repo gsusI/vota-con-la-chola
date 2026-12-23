@@ -1,6 +1,7 @@
 import { formatInt, readPublicJson } from "../static-snapshot.mjs";
 import { StaticRouteHero, StaticRouteLink } from "../static-route-components";
 import styles from "./indicators.module.css";
+import { routeMetadata } from "../routeSeo";
 
 const EMPTY_SNAPSHOT = {
   source: {},
@@ -12,11 +13,7 @@ const EMPTY_SNAPSHOT = {
   series: [],
 };
 
-export const metadata = {
-  title: "Indicadores oficiales y revisiones | Vota Con La Chola",
-  description:
-    "Indicadores económicos y sociales oficiales con geografía, periodo, unidad, estado estadístico, revisión y evidencia de celda.",
-};
+export const metadata = routeMetadata("/indicators/");
 
 const LEVEL_LABELS = {
   country: "España",

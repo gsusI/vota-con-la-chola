@@ -1,11 +1,9 @@
 import { withBasePath } from "../../path-utils.mjs";
 import { formatDate, formatInt } from "../../static-snapshot.mjs";
 import { formatRole, issueDossierHref, loadDossierPayload, safeArray, topPairs } from "../dossier-utils.mjs";
+import { routeMetadata } from "../../routeSeo";
 
-export const metadata = {
-  title: "Temas de accountability | Vota Con La Chola",
-  description: "Indice estatico de issues con actores, roles y evidencia trazable.",
-};
+export const metadata = routeMetadata("/accountability-dossiers/issues/");
 
 function IssueIndexCard({ issue }) {
   return (

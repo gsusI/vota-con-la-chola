@@ -8,11 +8,9 @@ import {
   StaticRoutePanelGrid,
   StaticRouteStatusPill,
 } from "../static-route-components";
+import { routeMetadata } from "../routeSeo";
 
-export const metadata = {
-  title: "Grafo | Vota Con La Chola",
-  description: "Grafo político estático con corte público.",
-};
+export const metadata = routeMetadata("/graph/");
 
 export default function GraphPage() {
   const graph = readPublicJson("legacy/graph/data/graph.json", { meta: {}, nodes: [], edges: [] });

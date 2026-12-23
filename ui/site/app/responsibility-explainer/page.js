@@ -5,11 +5,9 @@ import {
   loadResponsibilityExplainerManifest,
   withBasePath,
 } from "./pageData.mjs";
+import { routeMetadata } from "../routeSeo";
 
-export const metadata = {
-  title: "Casos de responsabilidad | Vota Con La Chola",
-  description: "Índice público de casos de responsabilidad con reglas, actos, cadenas y huecos visibles.",
-};
+export const metadata = routeMetadata("/responsibility-explainer/");
 
 export default function ResponsibilityExplainerIndexPage() {
   const manifest = loadResponsibilityExplainerManifest();

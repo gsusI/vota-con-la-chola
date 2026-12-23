@@ -129,3 +129,49 @@ export function percentWidth(value, total) {
   }
   return `${Math.max(0, Math.min(100, (parsedValue / parsedTotal) * 100)).toFixed(2)}%`;
 }
+
+function longDate(value) {
+  const parsed = new Date(`${String(value || "")}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return new Intl.DateTimeFormat("es-ES", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(parsed);
+}
+
+function shorten(text, max) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 40)).replace(/[,;:.]$/, "")}…`;
+}
+
+const GROUP_NAMES = [["Popular", "del PP"], ["Socialista", "del PSOE"], ["VOX", "de Vox"], ["Plurinacional SUMAR", "de Sumar"], ["Republicano", "de ERC"], ["Junts", "de Junts"], ["Euskal Herria Bildu", "de EH Bildu"], ["Vasco", "del PNV"], ["Mixto", "del Grupo Mixto"]];
+
+// The subject of a vote without the parliamentary boilerplate that opens most headlines:
+// "Moción consecuencia de interpelación urgente del Grupo Parlamentario X, sobre Y" -> "Moción de X: Y".
+export function voteSubject(headline) {
+  let text = String(headline || "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+  text = text.replace(/^Votación (?:de la solicitud de avocación por el Pleno de la Cámara de la deliberación y votación final|del dictamen|de la enmienda a la totalidad de devolución) (?:del|de la|al) /, (all) =>
+    all.includes("avocación") ? "Debatir en el Pleno: " : all.includes("devolución") ? "Devolver el " : "Dictamen: ");
+  const match = text.match(/^(Moción consecuencia de interpelación urgente|Proposición no de Ley|Proposición de Ley) del Grupo Parlamentario (.+?)(?: en el Congreso)?(?:,| (?=para |sobre )) ?(?:sobre|relativa a|relativo a|acerca de)? ?(.+)$/);
+  if (match) {
+    const kind = match[1].startsWith("Moción") ? "Moción" : match[1].replace(" Ley", " ley");
+    const group = GROUP_NAMES.find(([prefix]) => match[2].startsWith(prefix));
+    text = `${kind} ${group ? group[1] : `del grupo ${match[2]}`}: ${match[3].replace(/^para (dar|que|ayudar|defender|la|proteger) /, (_, w) => `${w === "que" || w === "la" ? "para " : ""}${w} `)}`;
+  }
+  return text;
+}
+
+// What a reader sees in a search result. Dozens of votes on amendments share one headline, so only votes that are the
+// single one on their text are offered to search engines; the rest stay public and linked.
+export function voteExplainerSeo(payload, manifest) {
+  const event = payload?.event || {};
+  const totals = payload?.totals || {};
+  const headline = event.headline || event.title || "Votación sin titular";
+  const date = longDate(event.vote_date);
+  const sameText = (manifest?.votes || []).filter((vote) => vote.headline === event.headline).length;
+  const outcome = { approved: "Aprobada", rejected: "Rechazada" }[payload?.result?.status] || "Votada";
+  return {
+    title: `${shorten(voteSubject(headline), 82)} (${date})`,
+    description: `${outcome} en el Congreso el ${date} con ${formatInt(totals.yes)} votos a favor, ${formatInt(totals.no)} en contra y ${formatInt(totals.abstain)} abstenciones. Qué votó cada grupo, con la fuente oficial.`,
+    indexable: sameText <= 1,
+  };
+}

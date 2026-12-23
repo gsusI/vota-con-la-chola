@@ -16,11 +16,9 @@ import {
   StaticRoutePanel,
   StaticRoutePanelGrid,
 } from "../static-route-components";
+import { routeMetadata } from "../routeSeo";
 
-export const metadata = {
-  title: "Temas | Vota Con La Chola",
-  description: "Vista estática de temas, posiciones y evidencias del corte público.",
-};
+export const metadata = routeMetadata("/explorer-temas/");
 
 export default function ExplorerTemasPage() {
   const snapshot = readPublicJson("legacy/explorer-temas/data/temas-preview.json", { tables: {} });

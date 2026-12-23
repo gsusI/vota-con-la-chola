@@ -1,6 +1,7 @@
 import { formatInt, readPublicJson } from "../static-snapshot.mjs";
 import { StaticRouteHero, StaticRouteLink } from "../static-route-components";
 import styles from "./actor-graph.module.css";
+import { routeMetadata } from "../routeSeo";
 
 const EMPTY_SNAPSHOT = {
   meta: {},
@@ -20,11 +21,7 @@ const EMPTY_SNAPSHOT = {
   sample_relationships: [],
 };
 
-export const metadata = {
-  title: "Grafo de actores con evidencia | Vota Con La Chola",
-  description:
-    "Actores públicos y relaciones políticas, institucionales, electorales y económicas con alcance de identidad, vigencia y evidencia oficial.",
-};
+export const metadata = routeMetadata("/actor-graph/");
 
 const ACTOR_KIND_LABELS = {
   person: "Personas",

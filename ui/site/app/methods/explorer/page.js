@@ -1,9 +1,7 @@
 import LegacyFrame from "../../legacy-frame";
+import { routeMetadata } from "../../routeSeo";
 
-export const metadata = {
-  title: "Explorador SQL | Vota Con La Chola",
-  description: "Consulta tablas, relaciones y registros cuando necesites auditar el detalle.",
-};
+export const metadata = routeMetadata("/methods/explorer/");
 
 export default function MethodsExplorerPage() {
   return <LegacyFrame legacyPath="/legacy/explorer/" title="Explorador SQL" />;

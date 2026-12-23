@@ -7,11 +7,9 @@ import {
   StaticRoutePanel,
   StaticRoutePanelGrid,
 } from "../static-route-components";
+import { routeMetadata } from "../routeSeo";
 
-export const metadata = {
-  title: "Explorador SQL | Vota Con La Chola",
-  description: "Índice estático de tablas y cortes públicos para navegación en Cloudflare Pages.",
-};
+export const metadata = routeMetadata("/explorer/");
 
 export default function ExplorerPage() {
   const graph = readPublicJson("legacy/graph/data/graph.json", { meta: {}, nodes: [], edges: [] });

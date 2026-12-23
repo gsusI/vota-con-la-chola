@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { routeMetadata } from "../routeSeo";
+
+export const metadata = routeMetadata("/parliamentary-accountability/");
 
 const ANALYSES = [
   {

@@ -1,9 +1,7 @@
 import SectionHub from "../components/SectionHub";
+import { routeMetadata } from "../routeSeo";
 
-export const metadata = {
-  title: "Temas | Vota Con La Chola",
-  description: "Consulta temas, evidencias, votaciones relacionadas y resultados clave.",
-};
+export const metadata = routeMetadata("/topics/");
 
 export default function TopicsHubPage() {
   return <SectionHub sectionId="topics" />;

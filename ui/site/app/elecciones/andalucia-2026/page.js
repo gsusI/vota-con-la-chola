@@ -1,27 +1,9 @@
 import { readPublicJson } from "../../static-snapshot.mjs";
 import { siteCardImage, withBasePath } from "../../path-utils.mjs";
 import styles from "./water-receipt.module.css";
+import { routeMetadata } from "../../routeSeo";
 
-export const metadata = {
-  title: "El recibo del agua de Andalucía | Vota Con La Chola",
-  description:
-    "Tres compromisos de investidura sobre agua, su estado público y las fuentes oficiales revisadas.",
-  openGraph: {
-    title: "El recibo del agua de Andalucía",
-    description:
-      "Tres compromisos de investidura, su estado verificable y las fuentes oficiales revisadas.",
-    type: "article",
-    url: "/elecciones/andalucia-2026/",
-    images: [siteCardImage()],
-  },
-  twitter: {
-    card: "summary_large_image",
-    images: [siteCardImage().url],
-    title: "El recibo del agua de Andalucía",
-    description:
-      "Qué se prometió, qué acto oficial existe y qué sigue sin probarse.",
-  },
-};
+export const metadata = routeMetadata("/elecciones/andalucia-2026/");
 
 const EMPTY_RECEIPT = {
   commitments: [],

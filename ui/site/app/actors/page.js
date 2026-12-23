@@ -1,9 +1,7 @@
 import SectionHub from "../components/SectionHub";
+import { routeMetadata } from "../routeSeo";
 
-export const metadata = {
-  title: "Actores | Vota Con La Chola",
-  description: "Consulta personas, partidos e instituciones con trayectorias y evidencia trazable.",
-};
+export const metadata = routeMetadata("/actors/");
 
 export default function ActorsHubPage() {
   return <SectionHub sectionId="actors" />;

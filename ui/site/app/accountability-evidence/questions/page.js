@@ -1,11 +1,9 @@
 import { withBasePath } from "../../path-utils.mjs";
 import { formatDate, formatInt } from "../../static-snapshot.mjs";
 import { loadEvidenceApiPayload, qaAnswerHref, safeArray, safeObject, EVIDENCE_API_DATA_PATH } from "../evidence-utils.mjs";
+import { routeMetadata } from "../../routeSeo";
 
-export const metadata = {
-  title: "Q&A reproducible | Evidence API",
-  description: "Indice estatico de respuestas Q&A con caveats y enlaces a evidencia.",
-};
+export const metadata = routeMetadata("/accountability-evidence/questions/");
 
 function QaIndexCard({ answer }) {
   const basis = safeObject(answer.evidence_basis);

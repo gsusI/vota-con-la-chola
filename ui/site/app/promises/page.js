@@ -1,6 +1,7 @@
 import { formatInt, readPublicJson } from "../static-snapshot.mjs";
 import { StaticRouteHero, StaticRouteLink } from "../static-route-components";
 import styles from "./promises.module.css";
+import { routeMetadata } from "../routeSeo";
 
 const EMPTY_SNAPSHOT = {
   source: {},
@@ -9,11 +10,7 @@ const EMPTY_SNAPSHOT = {
   items: [],
 };
 
-export const metadata = {
-  title: "Promesas con evidencia | Vota Con La Chola",
-  description:
-    "Primer corte verificable de promesas electorales con actor, cita exacta, página, hash y clasificación versionada.",
-};
+export const metadata = routeMetadata("/promises/");
 
 function shortHash(value) {
   const raw = String(value || "");
