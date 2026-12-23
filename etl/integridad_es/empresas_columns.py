@@ -51,7 +51,7 @@ def entry(d: dict) -> dict:
                 "lobby_comunitat_valenciana": ("string", "Si aparece en el registro de grupos de interés de la Comunitat Valenciana: si o no"), "lobby_madrid_ciudad": ("string", "Si aparece en el del Ayuntamiento de Madrid: si o no"),
                 "lobby_union_europea": ("string", "Si está en el Registro de transparencia de la Unión Europea: si o no"), "reuniones_comision_europea": ("integer", "Reuniones publicadas con comisarios, gabinetes y directores generales de la Comisión Europea"),
                 "registro_ue": ("string", "Números de sus fichas en ese registro"), "permisos_a_ex_altos_cargos": ("integer", "Autorizaciones de la Oficina de Conflictos de Intereses para trabajar en el grupo tras dejar el cargo"),
-                "multas_cnmc": ("integer", "Multas por cárteles o pactos en contratos públicos puestas a empresas del grupo"), "multas_cnmc_eur": ("number", "Suma de esas multas al ponerse; algunas están anuladas o rebajadas"),
+                "multas_cnmc": ("integer", "Multas por cárteles o pactos en contratos públicos puestas a empresas del grupo, sin las anuladas"), "multas_cnmc_eur": ("number", "Suma de esas multas al ponerse; algunas se han rebajado después"),
                 "prohibiciones": ("integer", "Prohibiciones de contratar en vigor en cinco comunidades o en la lista del Banco Mundial"), "ficha": ("string", "Página del grupo en este sitio, si la tiene"),
             }),
             "datos/empresas/empresas.csv": ("Qué empresas forman cada grupo y qué ha ganado cada una", {

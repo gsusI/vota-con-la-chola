@@ -47,6 +47,7 @@ class Data:
         self.span = f"entre enero de 2024 y {fecha(self.last[:7])}"
         self.minor_span = f"entre enero de 2023 y {fecha(self.last[:7])}"
         self.routes = {}
+        self.group = {n: x["group"] for n, x in ctx.data("empresas-consta.json").items() if "group" in x}      # companies of a group with its own page
         with ctx.public("datos/municipios/municipios.csv").open(encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
                 self.routes[r["ine"]] = (r["municipio"], f"/municipios/{r['ruta']}/")
@@ -530,7 +531,7 @@ def suppliers_index(d: Data) -> Page:
                 stacked([("Dinero adjudicado", parts)], ["Las 10 primeras", "De la 11 a la 100", "De la 101 a la 1.000", "Las demás"], ["#17365f", "#2a78d6", "#7fb0e6", "#c3cbd3"], lambda v: pct(v, 0)), dek=f"Adjudicaciones a empresas identificadas, {d.span}.", source=src(d, "placsp", "agregadas"),
                 table_html=table(["Grupo", ("Dinero", "n"), ("%", "n")], [["Las 10 primeras", big_eur(co["top10"]), pct(parts[0], 1)], ["De la 11 a la 100", big_eur(co["top100"] - co["top10"]), pct(parts[1], 1)], ["De la 101 a la 1.000", big_eur(co["top1000"] - co["top100"]), pct(parts[2], 1)], ["Las demás", big_eur(co["eur"] - co["top1000"]), pct(parts[3], 1)]], sort=False))
     body = (f1 + section(f"Las {num(len(ss))} empresas con ficha", prose("Pulsa en una columna para ordenar. El nombre lleva a su ficha, con sus mayores contratos y sus clientes públicos."), t, id="tabla")
-            + section("Cómo leerlo", kit.bullets(["Es lo adjudicado, no lo cobrado: un contrato de cinco años cuenta entero el año en que se gana.", "Cada empresa se cuenta por su NIF. Las filiales de un mismo grupo van por separado. Lo que gana una unión temporal (UTE) no se suma a ninguna de sus socias.",
+            + section("Cómo leerlo", kit.bullets(["Es lo adjudicado, no lo cobrado: un contrato de cinco años cuenta entero el año en que se gana.", "Cada empresa se cuenta por su NIF. Las filiales de un mismo grupo van por separado: [aquí están sumadas](/empresas/). Lo que gana una unión temporal (UTE) no se suma a ninguna de sus socias.",
                                                   f"Un acuerdo marco es un techo de gasto, no una compra: no suma aquí. [Descarga la tabla completa](/datos/contratos/empresas.csv)."]), id="lectura"))
     top = ss[0]
     return done(Page(path=f"{BASE}empresas/", title="Empresas que más contratos públicos ganan en España", h1=f"Las 100 empresas que más contratos ganan se llevan el {pct(100 * co['top100'] / co['eur'], 0)} del dinero", crumb="Empresas",
@@ -629,6 +630,9 @@ def supplier(d: Data, s: dict, sector_name: dict) -> Page:
         facts.append(f"**{num(s['over_n'])} {'contrato suyo acabó' if s['over_n'] == 1 else 'contratos suyos acabaron'} costando más** del máximo que se anunció.")
     if s["sectors"]:
         facts.append("Trabaja sobre todo en " + join([sector_name.get(k, "otros") for k, n in s["sectors"][:3] if k]) + ".")
+    if s["nif"] in d.group:
+        key, whole = d.group[s["nif"]]
+        facts.append(f"**Es del grupo {whole}.** [Cuánto suman sus empresas y qué más consta](/empresas/{key}/).")
     body.append(section("Lo más destacado", kit.bullets(facts), id="resumen"))
     if s["top"]:
         tot = s["eur"] or 1

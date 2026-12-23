@@ -123,6 +123,8 @@ class World:
         self.firms = {r["wnif"]: r for r in contracts.supplier_table(out)}          # every supplier, also those with one award
         self.grants = {r["nif"]: r for r in table("subvenciones/beneficiarios.csv")}
         self.cat, self.val, self.mad = (table(f"lobbies/{n}.csv") for n in ("organizaciones-cataluna", "comunidad-valenciana-organizaciones", "madrid-ciudad-organizaciones"))
+        for r in self.cat + self.val + self.mad:                                    # three federations give two tax numbers: the one other registers know
+            r["nif"] = next((x for x in r["nif"].split() if x in self.firms or x in self.grants), next(iter(r["nif"].split()), ""))
         self.fines, self.bans, self.bank, self.permits = table("carteles/multas.csv"), table("vetadas/vetadas.csv"), table("vetadas/banco-mundial.csv"), table("puertas/autorizaciones.csv")
         names: dict[str, str] = {}
         for rows, col in ((self.cat, "organizacion"), (self.val, "organizacion"), (self.mad, "organizacion"), (self.fines, "empresa"), (self.bans, "empresa"), (self.bank, "empresa"),
@@ -247,7 +249,7 @@ def ventures(con) -> list[dict]:
     number at all: then its name says it is one."""
     cols = ("mate", "nif", "name", "n", "eur", "buyer", "bnif", "title", "link", "last")
     rows = con.execute(f"""with s as (select *, coalesce(mate, '') m, case when mate is null and regexp_matches(coalesce(wnif, ''), '^U[0-9]{{7}}[0-9A-J]$') then wnif else '' end u from spend where {JOINT})
-                           select m, u, arg_max(coalesce(case when u <> '' then sname end, winner), money) name, count(*) n, coalesce(sum(money), 0)::double eur, arg_max(coalesce(bname, buyer), money) buyer, arg_max(bnif, money) bnif, arg_max(left(title, 180), money) title,
+                           select m, u, arg_max(coalesce(case when u <> '' then sname end, winner), money) name, count(*) n, coalesce(sum(money), 0)::double eur, arg_max(coalesce(bname, buyer), money) buyer, arg_max(bnif, money) bnif, arg_max(title, money) title,
                                   arg_max(link, money) link, max(awarded)::varchar last
                            from (select s.*, t.buyer from s join tenders t using (entry_id) order by money desc nulls last, link, result_n) group by m, u, case when u = '' then upper(winner) end order by eur desc, u, m, name""").fetchall()
     return [dict(zip(cols, r)) for r in rows if r[2]]
@@ -524,7 +526,7 @@ def sheets(con, w: World) -> list[dict]:
     years = grouped("select g, y, count(*), sum(money) from spend join mine on nif = wnif group by all order by all")
     buyers = grouped("""select g, bnif, any_value(coalesce(bname, buyer)), count(*), sum(money) e from (select s.*, t.buyer from spend s join tenders t using (entry_id)) join mine on nif = wnif group by g, bnif, case when bnif is null then buyer end
                         qualify row_number() over (partition by g order by sum(money) desc nulls last, bnif, any_value(buyer)) <= 10 order by g, e desc nulls last, bnif, 3""")
-    big = grouped("""select g, wnif, bnif, bname, left(title, 180), money, offers, proc, awarded, link from spend join mine on nif = wnif where money > 0
+    big = grouped("""select g, wnif, bnif, bname, title, money, offers, proc, awarded, link from spend join mine on nif = wnif where money > 0
                      qualify row_number() over (partition by g order by money desc, link, result_n) <= 10 order by g, money desc, link, result_n""")
     many = {g: x for g, x in con.execute("select g, count(distinct coalesce(bnif, entry_id)) from spend join mine on nif = wnif group by 1").fetchall()}
     usual = {g: (int(a), float(b)) for g, a, b in con.execute("select g, sum(direct), sum(expected) from nego join mine on nif = wnif group by 1").fetchall()}
@@ -534,18 +536,18 @@ def sheets(con, w: World) -> list[dict]:
         v, g = w.found[k], GROUPS[k]
         f = [w.firms[n] for n in v.get("con", ())]
         ute = w.unions.get(k, [])
-        part = [r for r in ute if r["share"]]
+        part = [r for r in ute if r["share"] and r["share"] < 100]
         total = lambda c: sum(x[c] or 0 for x in f)                                                                              # noqa: E731
         fine = lambda r: [r["expediente"], r["caso"], r["fecha_decision"], r["empresa"], money(r["multa_eur"]), r["resultado"], money(r["multa_hoy_eur"]) if r["multa_hoy_eur"] else None, r["enlace_expediente"]]      # noqa: E731
         ban = lambda r: [r["empresa"], r["quien"], r.get("organismo") or r.get("pais"), r.get("donde") or r.get("decide"), r.get("motivo") or r.get("motivos"), r["desde"], r["hasta"], r.get("fuente") or ""]              # noqa: E731
         out.append({**summary(w, k), "slug": k, "also": g.also, "kinds": w.kinds(k), "stake": stake.get(k),
                     "members": [[n, w.names[n], MOVED[n][1] if n in MOVED else w.member[n][1] if n in w.member else "", *(([x["lots"], round(x["eur"]), x["direct_n"], x["minors"], round(x["minors_eur"])] if (x := w.firms.get(n)) else [0, 0, 0, 0, 0])), round(money(w.grants[n]["total"])) if n in w.grants else 0] for n in firms(w, k)],
-                    "buyers": many.get(k, 0), "years": years.get(k, []), "top": buyers.get(k, []), "big": big.get(k, []), "sectors": sectors.get(k, []),
+                    "buyers": many.get(k, 0), "years": years.get(k, []), "top": buyers.get(k, []), "big": [[*r[:3], contracts.cut(r[3] or "", 160), *r[4:]] for r in big.get(k, [])], "sectors": sectors.get(k, []),
                     "solo": [total("single_base"), total("single_n"), round(total("single_exp"), 1)], "direct": [total("direct_n"), *usual.get(k, (0, 0.0))], 
-                    "unions": [[r["name"], r["n"], round(r["eur"]), r["buyer"], r["bnif"], r["title"], r["link"], r["last"], r["share"], r["by"], r["with"]] for r in ute[:10]], "share": [sum(r["n"] for r in part), round(sum(r["eur"] for r in part)), round(sum(r["eur"] * r["share"] / 100 for r in part))],
+                    "unions": [[r["name"], r["n"], round(r["eur"]), r["buyer"], r["bnif"], contracts.cut(r["title"] or "", 160), r["link"], r["last"], r["share"], r["by"], r["with"]] for r in ute[:10]], "share": [sum(r["n"] for r in part), round(sum(r["eur"] for r in part)), round(sum(r["eur"] * r["share"] / 100 for r in part))],
                     "sub_years": [[y, round(sum(money(w.grants[n][y]) for n in v.get("sub", ())))] for y in GRANT_YEARS],
                     "lobby": {"cat": [[r["organizacion"], r["ficha"], int(r["reuniones"]), r["primer_apunte"], r["ultimo_apunte"], r["departamento_principal"]] for r in v.get("cat", ())],
-                              "val": [[r["organizacion"], int(r["actividades_de_influencia"]), int(r["cargos_distintos"])] for r in v.get("val", ())], "mad": [[r["organizacion"], int(r["actos_con_actividad_de_lobby"])] for r in v.get("mad", ())],
+                              "val": [[contracts.company(r["organizacion"]), int(r["actividades_de_influencia"]), int(r["cargos_distintos"])] for r in v.get("val", ())], "mad": [[contracts.company(r["organizacion"]), int(r["actos_con_actividad_de_lobby"])] for r in v.get("mad", ())],
                               "ue": [[r["id"], r["name"], r["country"], r["since"], r["meetings"], r["last"], r["passes"], r["cost"], r["by"]] for r in v.get("ue", ())]},
                     "permits": [[r["cargo"], r["ministerio"], r["fecha_cese"], r["destino"], r["fecha_autorizacion"]] for r in sorted(v.get("pue", ()), key=lambda r: r["fecha_autorizacion"], reverse=True)],
                     "fines": [fine(r) for r in sorted(v.get("mul", ()), key=lambda r: (r["fecha_decision"], r["expediente"], r["empresa"]), reverse=True)], "bans": [ban(r) for r in v.get("vet", ())]})
@@ -589,7 +591,7 @@ def main() -> None:
     order = sorted(rows, key=lambda k: (-rows[k]["eur"], -rows[k]["sub"], k))
     kinds = {k: w.kinds(k) for k in rows}
     yes = lambda v: "si" if v else "no"                                                                                         # noqa: E731
-    listed = [k for k in order if not union(k) and set(kinds[k]) & {"lob", "pue", "mul", "vet"} or rows[k]["eur"] >= 5e6]
+    listed = [k for k in order if not union(k) and (set(kinds[k]) & {"lob", "pue", "mul", "vet"} or rows[k]["eur"] >= 5e6)]
     write("grupos.csv", [{"clave": k.removeprefix("lei:"), "grupo_o_empresa": r["name"], "empresas_con_registros": r["firms"], "adjudicaciones": r["n"], "importe_adjudicado_eur": r["eur"], "sin_publicidad_eur": r["direct_eur"], "uniones_temporales": r["ute"][0], "uniones_temporales_eur": r["ute"][1], "contratos_menores": r["minors"], "contratos_menores_eur": r["minors_eur"],
                           "subvenciones_eur": r["sub"], "lobby_cataluna": yes(r["cat"] is not None), "reuniones_generalitat": r["cat"], "lobby_comunitat_valenciana": yes(r["val"] is not None), "lobby_madrid_ciudad": yes(r["mad"] is not None), "lobby_union_europea": yes(r["ue"] is not None), "reuniones_comision_europea": r["ue"],
                           "registro_ue": " ".join(x["id"] for x in w.found[k].get("ue", ())), "permisos_a_ex_altos_cargos": r["pue"], "multas_cnmc": r["mul"], "multas_cnmc_eur": r["mul_eur"], "prohibiciones": r["vet"], "ficha": f"/empresas/{k}/" if k in slugs else ""} for k in listed for r in [rows[k]]])

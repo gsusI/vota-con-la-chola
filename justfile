@@ -1784,6 +1784,13 @@ integridad-vetos:
   .venv-integridad/bin/python etl/integridad_es/vetos_build.py
   .venv-integridad/bin/python -m unittest tests.test_integridad_vetos tests.test_integridad_carteles tests.test_integridad_datos
 
+# One company across every register, by group (docs/etl/sprints/INTEGRIDAD-20261223/empresas.md). Build the other sections first.
+integridad-empresas:
+  .venv-integridad/bin/python etl/integridad_es/empresas_fetch.py
+  .venv-integridad/bin/python etl/integridad_es/empresas_cuentas.py
+  .venv-integridad/bin/python -m etl.integridad_es.empresas_build
+  .venv-integridad/bin/python -m unittest tests.test_integridad_empresas tests.test_integridad_datos
+
 # Interest-free State loans for weapons (docs/etl/sprints/INTEGRIDAD-20261223/defensa.md): decrees, signed orders and what the grants database shows.
 integridad-defensa:
   .venv-integridad/bin/python etl/integridad_es/defensa_fetch.py --refresh

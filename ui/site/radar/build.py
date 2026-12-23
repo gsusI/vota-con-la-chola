@@ -28,7 +28,7 @@ import cards  # noqa: E402
 import kit  # noqa: E402
 
 PUBLIC = HERE.parent / "public"
-OWNED = ("municipios/", "contratos-publicos/", "corrupcion/", "lobbies/", "doble-vara/", "deberes-incumplidos/", "datos/", "metodologia-integridad/", "calendario-electoral/", "puertas-giratorias/", "sueldos-politicos/", "financiacion-partidos/", "subvenciones/",
+OWNED = ("municipios/", "contratos-publicos/", "corrupcion/", "lobbies/", "doble-vara/", "deberes-incumplidos/", "datos/", "metodologia-integridad/", "calendario-electoral/", "puertas-giratorias/", "sueldos-politicos/", "financiacion-partidos/", "subvenciones/", "empresas/",
          "accountability-dossiers/actors/", "accountability-dossiers/issues/")
 
 
@@ -71,7 +71,7 @@ def modules(only: str) -> list[str]:
     return [n for n in names if (re.search(only, n) if only else n not in waiting)]
 
 
-HUB_ONLY = ("municipios", "partidos", "carteles")     # sections whose next level is one province, party or case
+HUB_ONLY = ("municipios", "partidos", "carteles", "empresas")     # sections whose next level is one province, party, case or group
 
 
 def relate(ctx: Ctx, pages: list, owner: dict[str, str]) -> None:

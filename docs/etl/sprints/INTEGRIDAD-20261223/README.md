@@ -15,6 +15,7 @@ switches them on). **What is next:** each note says what to refresh and when.
 | Cárteles | `/contratos-publicos/carteles/…` | Which companies were fined for agreeing on public tenders, what did the courts say and what have they won since? |
 | Empresas vetadas | `/contratos-publicos/vetadas/…` | Which companies are banned from public contracts, where, why, and what do they win meanwhile? |
 | Préstamos para armamento | `/contratos-publicos/defensa/` | Which companies does the State lend to at 0 % to build weapons, when is it paid back and what is not published? |
+| Empresas | `/empresas/…` | What stands in every register about each group of companies, and do the ones that lobby win with less competition? |
 | Subvenciones | `/subvenciones/…` | Who receives public grants, could others apply, and how late does the public register know? |
 | Lobbies | `/lobbies/…` | Who meets whom, how often, and where is there no register at all? |
 | Corrupción | `/corrupcion/…` | What have the courts found, how long does it take, who was pardoned? |
