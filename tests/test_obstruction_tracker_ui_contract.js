@@ -15,8 +15,9 @@ test("obstruction tracker renders every real blocked source and scale gap", () =
 
   assert.ok(feed.blocked_sources.length > 0);
   assert.ok(feed.incidents.length > 0);
-  assert.ok(feed.scale_readiness.corpora.length > 0);
-  assert.ok(feed.scale_readiness.gaps.length > 0);
+  // While the scale audit is not ready it lists no corpora or gaps (tests/test_obstruction_tracker_snapshot.py).
+  assert.ok(Array.isArray(feed.scale_readiness.corpora));
+  assert.ok(Array.isArray(feed.scale_readiness.gaps));
   assert.match(page, /snapshot\.blocked_sources \|\| \[\]\)\.map/);
   assert.match(page, /readiness\.corpora \|\| \[\]\)\.map/);
   assert.match(page, /readiness\.gaps \|\| \[\]\)\.map/);

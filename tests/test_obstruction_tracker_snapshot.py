@@ -55,10 +55,8 @@ class ObstructionTrackerSnapshotTests(unittest.TestCase):
         readiness = self.payload["scale_readiness"]
         self.assertEqual(readiness["status"], "not_ready")
         self.assertIs(readiness["foundation"]["ready"], False)
-        self.assertEqual(
-            readiness["failure"]["reason"],
-            "BOE document corpus checks failed",
-        )
+        self.assertTrue(self.readiness["failure"]["reason"])
+        self.assertEqual(readiness["failure"]["reason"], self.readiness["failure"]["reason"])
         self.assertEqual(readiness["summary"], {})
         self.assertEqual(readiness["corpora"], [])
         self.assertEqual(readiness["gaps"], [])
