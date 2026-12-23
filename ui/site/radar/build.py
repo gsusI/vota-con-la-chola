@@ -28,7 +28,7 @@ import cards  # noqa: E402
 import kit  # noqa: E402
 
 PUBLIC = HERE.parent / "public"
-OWNED = ("municipios/", "contratos-publicos/", "corrupcion/", "lobbies/", "doble-vara/", "deberes-incumplidos/", "datos/", "metodologia-integridad/", "calendario-electoral/", "puertas-giratorias/", "sueldos-politicos/", "financiacion-partidos/",
+OWNED = ("municipios/", "contratos-publicos/", "corrupcion/", "lobbies/", "doble-vara/", "deberes-incumplidos/", "datos/", "metodologia-integridad/", "calendario-electoral/", "puertas-giratorias/", "sueldos-politicos/", "financiacion-partidos/", "subvenciones/",
          "accountability-dossiers/actors/", "accountability-dossiers/issues/")
 
 

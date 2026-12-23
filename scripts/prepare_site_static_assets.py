@@ -8,6 +8,7 @@ only on a miss (not_found_handling = "none").
 """
 import argparse
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -22,10 +23,15 @@ MAX_FILE_BYTES = 25 * 1024 * 1024
 # Served from R2 only: the content-addressed PLACSP release (35k files, rarely changes) plus the
 # subtrees other publishers write. Everything else is a static asset.
 R2_ONLY_PREFIXES = ("spending/launch/", "releases/", "datasets/", "downloads/")
+# The client router payloads of pages that are only reached through plain links (StaticRouteLink): nobody asks for them, and
+# they take eight asset slots per page. R2 keeps them in case a client-side link ever does.
+UNUSED_PAYLOAD = re.compile(r"(vote-explainer|accountability-evidence/questions)/.+/(__next\..+|index)\.txt")
 
 
 def served_from_r2(rel: str, size: int) -> bool:
-    return rel.startswith(R2_ONLY_PREFIXES) or size > MAX_FILE_BYTES
+    return rel.startswith(R2_ONLY_PREFIXES) or size > MAX_FILE_BYTES or bool(UNUSED_PAYLOAD.fullmatch(rel))
+
+
 HEADERS = """/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

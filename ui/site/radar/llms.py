@@ -16,7 +16,7 @@ def text(ctx, pages: list[kit.Page], cards: list[dict]) -> str:
     by_path = {f"/{p.path}": p for p in pages}
     item = lambda href, name, note: f"- [{name}]({kit.SITE}{href}): {note}"  # noqa: E731
     out = [f"# {kit.BRAND}", "",
-           "> Datos oficiales de España para comprobar qué hacen los partidos, los ayuntamientos y las administraciones: contratos, corrupción en los tribunales, lobbies, plazos legales incumplidos y votos del Congreso. Cada cifra enlaza su fuente.", "",
+           "> Datos oficiales de España para comprobar qué hacen los partidos, los ayuntamientos y las administraciones: contratos, subvenciones, corrupción en los tribunales, lobbies, plazos legales incumplidos y votos del Congreso. Cada cifra enlaza su fuente.", "",
            "Las páginas describen hechos que constan en registros oficiales. Que un dato se salga de lo normal no prueba ninguna irregularidad. Los datos se actualizan; cada página indica su fecha.", ""]
     for s in kit.SECTIONS:
         found = [c for c in cards if s["live"] and c["path"].startswith(s["href"]) and c["path"].count("/") <= 3 and c["path"] in by_path]

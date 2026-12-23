@@ -28,7 +28,7 @@ FROM 'https://votaconlachola.org/datos/municipios/municipios.csv'
 WHERE cuenta_2024 = 'no'
 GROUP BY 1 ORDER BY 2 DESC;
 """
-ABOUT = {"municipios": "ayuntamientos", "contratos": "contratos públicos", "lobbies": "lobbies", "enmiendas": "enmiendas", "corrupcion": "corrupción", "deberes": "deberes incumplidos", "doble-vara": "votos del Congreso", "puertas": "puertas giratorias", "carteles": "cárteles", "partidos": "cuentas de los partidos", "sueldos": "sueldos de los cargos públicos"}
+ABOUT = {"municipios": "ayuntamientos", "contratos": "contratos públicos", "subvenciones": "subvenciones", "lobbies": "lobbies", "enmiendas": "enmiendas", "corrupcion": "corrupción", "deberes": "deberes incumplidos", "doble-vara": "votos del Congreso", "puertas": "puertas giratorias", "carteles": "cárteles", "partidos": "cuentas de los partidos", "sueldos": "sueldos de los cargos públicos"}
 TYPES = {"string": "texto", "integer": "número entero", "number": "número", "date": "fecha", "boolean": "si o no"}
 JSON_TYPE = {"boolean": {"type": "boolean", "trueValues": ["si"], "falseValues": ["no"]}}
 

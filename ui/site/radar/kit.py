@@ -271,15 +271,16 @@ WHOLE = 25
 
 
 def table(cols: list, rows: list[list], *, caption: str = "", sort: bool = True, limit_note: str = "", filter_label: str = "", raw: tuple[int, ...] = ()) -> str:
-    """cols: names, or (name, "n") for right-aligned numbers. A cell may be (shown, sort value). Columns in `raw` hold HTML."""
+    """cols: names, (name, "n") for right-aligned numbers or (name, "w") for long texts, which keep a readable width on phones.
+    A cell may be (shown, sort value). Columns in `raw` hold HTML."""
     heads = [(c, "") if isinstance(c, str) else c for c in cols]
-    th = "".join(f'<th scope="col"{" class=\"n\"" if k == "n" else ""}>{esc(n)}</th>' for n, k in heads)
+    th = "".join(f'<th scope="col"{f" class={k}" if k else ""}>{esc(n)}</th>' for n, k in heads)
     out = []
     for r in rows:
         tds = []
         for i, c in enumerate(r):
             shown, key = c if isinstance(c, tuple) else (c, None)
-            cls = ' class="n"' if heads[i][1] == "n" else ""
+            cls = f" class={heads[i][1]}" if heads[i][1] else ""
             ds = f' data-v="{esc(key)}"' if key is not None else ""
             tds.append(f"<td{cls}{ds}>{shown if i in raw else esc(shown)}</td>")
         out.append(f"<tr>{''.join(tds)}</tr>")

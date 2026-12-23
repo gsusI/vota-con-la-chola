@@ -1,6 +1,6 @@
 # Vota Con La Chola
 
-**Comprueba qué hacen con tu dinero y con tu voto.** Contratos públicos, cárteles, sentencias por corrupción, lobbies, puertas giratorias, sueldos, dinero de los partidos, cuentas de los 8.132 ayuntamientos, plazos legales incumplidos y votos del Congreso, con el documento oficial de cada cifra y todas las tablas abiertas.
+**Comprueba qué hacen con tu dinero y con tu voto.** Contratos públicos, subvenciones, cárteles, sentencias por corrupción, lobbies, puertas giratorias, sueldos, dinero de los partidos, cuentas de los 8.132 ayuntamientos, plazos legales incumplidos y votos del Congreso, con el documento oficial de cada cifra y todas las tablas abiertas.
 
 **[votaconlachola.org](https://votaconlachola.org/) · [Datos abiertos](https://votaconlachola.org/datos/) · [Cómo se hace](https://votaconlachola.org/metodologia-integridad/) · [Avisar de un error](https://github.com/gsusI/vota-con-la-chola/issues/new/choose) · [In English](#in-english)**
 
@@ -19,6 +19,7 @@ Cifras a 23 de diciembre de 2026.
 | **[¿Presenta mi ayuntamiento sus cuentas y paga a tiempo?](https://votaconlachola.org/municipios/)** También deuda y sueldo de la alcaldía | 964 ayuntamientos no han presentado las cuentas de 2024; 490 deben tres años seguidos | [municipios](https://votaconlachola.org/datos/#municipios) |
 | **[¿Quién gana los contratos públicos y contra cuántos rivales?](https://votaconlachola.org/contratos-publicos/)** Organismo a organismo y empresa a empresa | En 35 de cada 100 licitaciones se presenta una sola empresa; 117.575 contratos menores se quedan a 500 € o menos del límite legal y 452 contratos de obra suben justo hasta el tope del 50 % | [contratos](https://votaconlachola.org/datos/#contratos) |
 | **[¿Qué empresas pactaron concursos públicos y cuánto ganan hoy?](https://votaconlachola.org/contratos-publicos/carteles/)** Con lo que dijeron los tribunales | 364 multas de la CNMC, 110 anuladas; 13.207 millones € en contratos desde 2024 para las empresas multadas | [cárteles](https://votaconlachola.org/datos/#carteles) |
+| **[¿Quién recibe subvenciones y cuáles se dan sin convocatoria?](https://votaconlachola.org/subvenciones/)** 903 empresas, asociaciones y fundaciones, sindicatos, patronales, comunidades y ministerios | 1.502 millones € fueron en 2024 a un solo beneficiario privado sin convocatoria; el 46 % de las subvenciones se registró fuera del plazo legal y 420 ayuntamientos que gastan más de 50.000 € en ayudas no han registrado ninguna desde 2022 | [subvenciones](https://votaconlachola.org/datos/#subvenciones) |
 | **[¿Cuánta corrupción llega a sentencia y cuánto tarda?](https://votaconlachola.org/corrupcion/)** También indultos y comparación europea | 3,3 años de mediana entre la acusación de Anticorrupción y el juicio; 0 de 19 recomendaciones del Consejo de Europa aplicadas del todo | [corrupción](https://votaconlachola.org/datos/#corrupcion) |
 | **[¿Qué lobbies se reúnen con quién?](https://votaconlachola.org/lobbies/)** Con los contratos y las ayudas que recibe cada uno | Solo 2 de 17 comunidades publican con quién se reúne cada alto cargo; el Gobierno central, no | [lobbies](https://votaconlachola.org/datos/#lobbies) |
 | **[¿Qué ex altos cargos tienen permiso para trabajar en empresas?](https://votaconlachola.org/puertas-giratorias/)** Ministros, defensa y consultoras | 340 personas con 644 permisos para trabajar en lo privado desde 2014, con su cargo y su destino | [puertas giratorias](https://votaconlachola.org/datos/#puertas) |
@@ -86,7 +87,7 @@ Fuentes, trampas de cada fichero y órdenes para repetirlo todo: [`docs/etl/spri
 git clone --depth 1 --filter=blob:none --sparse https://github.com/gsusI/vota-con-la-chola && cd vota-con-la-chola
 git sparse-checkout set ui/site/radar ui/site/public/datos ui/site/public/accountability-dossiers/data etl/integridad_es tests
 python3 -m unittest tests.test_integridad_datos        # comprueba las tablas abiertas
-python3 ui/site/radar/build.py --out /tmp/radar        # construye las 12.500 páginas en unos segundos
+python3 ui/site/radar/build.py --out /tmp/radar        # construye las 13.500 páginas en unos segundos
 python3 -m http.server -d /tmp/radar
 ```
 
@@ -102,7 +103,7 @@ Hacia dónde va: [`ROADMAP.md`](ROADMAP.md). En qué punto está cada fuente: [t
 
 ## In English
 
-Vota Con La Chola is an open source watchdog of Spanish public life built only on official records: public contracts, bid rigging, corruption rulings and pardons, lobbying, revolving doors, pay and party finance, the accounts of all 8,132 town halls, legal duties that public bodies miss, and every roll-call vote of the Congreso. Each figure links to the document it comes from.
+Vota Con La Chola is an open source watchdog of Spanish public life built only on official records: public contracts, grants, bid rigging, corruption rulings and pardons, lobbying, revolving doors, pay and party finance, the accounts of all 8,132 town halls, legal duties that public bodies miss, and every roll-call vote of the Congreso. Each figure links to the document it comes from.
 
 - **Open tables** (CSV, one dictionary, [Frictionless Data Package](https://votaconlachola.org/datos/datapackage.json)): <https://votaconlachola.org/datos/>
 - **The same tables and the full database in Parquet:** [Hugging Face](https://huggingface.co/datasets/JesusIC/vota-con-la-chola-data)

@@ -299,6 +299,13 @@ class PruneOnlyTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 pso.main([*argv, "--full-sync"], client=client)
 
+    def test_only_the_payloads_nobody_asks_for_leave_the_static_assets(self) -> None:
+        from prepare_site_static_assets import served_from_r2
+
+        for rel, r2 in (("vote-explainer/a/__next._full.txt", True), ("vote-explainer/a/index.txt", True), ("vote-explainer/a/index.html", False),
+                        ("vote-explainer/index.txt", False), ("citizen/vota/a/__next._full.txt", False), ("llms.txt", False)):
+            self.assertEqual(served_from_r2(rel, 10), r2, rel)
+
     def test_unchanged_r2_scope_skips_listing_until_it_changes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             site = write_site(Path(tmp) / "site", {"index.html": b"x", "spending/launch/a/f.json": b"1"})

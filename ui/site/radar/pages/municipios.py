@@ -11,7 +11,7 @@ import elections
 import kit
 from kit import Page, bars, big_eur, columns, dataset_ld, dumbbell, esc, eur, fecha, figure, link, md, num, num1, pct, people, prose, section, slug, sources, stats, table
 
-from . import contratos
+from . import contratos, subvenciones
 
 BASE = "municipios/"
 BANDS = ((0, 100, "hasta 100"), (101, 500, "de 101 a 500"), (501, 1000, "de 501 a 1.000"), (1001, 2000, "de 1.001 a 2.000"),
@@ -43,7 +43,7 @@ def i(v):
 
 class Data:
     def __init__(self, ctx):
-        self.ctx, self.contracts = ctx, any(x.get("module") == "contratos" and x["live"] for x in kit.SECTIONS)
+        self.ctx, self.live = ctx, {x.get("module") for x in kit.SECTIONS if x["live"]}
         self.info = ctx.data("municipios.json")
         self.rows = []
         with ctx.public("datos/municipios/municipios.csv").open(encoding="utf-8") as fh:
@@ -191,8 +191,10 @@ def town(d: Data, r: dict) -> Page:
     if r["nq"]:
         body.append(section(f"¿Paga a tiempo el Ayuntamiento de {r['municipio']}?", columns([(q[5:] + "/" + q[2:4], pm.get(q)) for q in d.quarters], lambda v: f"{num1(v)} días", ref=("30 días", 30), hot=lambda v: v > 30, every=3),
                             '<p class="note">Periodo medio de pago del ayuntamiento y sus entidades, por trimestre. Rayado: no informó.</p>', id="pagos"))
-    if d.contracts:
+    if "contratos" in d.live:
         body.append(contratos.town_block(d.ctx, r))
+    if "subvenciones" in d.live:
+        body.append(subvenciones.town_block(d.ctx, r))
     # --- neighbours
     near = [x for x in sorted(d.prov[prov], key=lambda x: abs(x["pop"] - r["pop"])) if x is not r][:8]
     if near:

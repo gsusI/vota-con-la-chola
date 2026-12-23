@@ -71,15 +71,17 @@ permite el uso comercial (`license_of()` en `ui/site/radar/catalog.py`; `tests/t
 
 | Fuente | Qué permite | Dónde lo dice | Tablas |
 |---|---|---|---|
-| INE | CC BY 4.0 | https://www.ine.es/dyngs/AYU/index.htm?cid=125 | municipios, corrupción, sueldos, partidos |
-| Ministerio de Hacienda: deuda, periodo medio de pago, Plataforma de Contratación, BDNS | Reutilización con fines comerciales y no comerciales, con cita de la fuente y su fecha y sin desnaturalizar los datos (RD 1495/2011) | https://www.hacienda.gob.es/es-ES/Paginas/Avisolegal.aspx | municipios, contratos, cárteles, partidos |
-| IGAE | Reproducción total o parcial, con cita del origen | https://www.igae.pap.hacienda.gob.es/sitios/igae/es-ES/Ayuda/Paginas/AvisoLegal.aspx | deberes |
+| INE | CC BY 4.0 | https://www.ine.es/dyngs/AYU/index.htm?cid=125 | municipios, corrupción, sueldos, partidos, subvenciones |
+| Ministerio de Hacienda: deuda, periodo medio de pago, presupuestos locales (CONPREL), Plataforma de Contratación, inventario de entes (INVENTE) | Reutilización con fines comerciales y no comerciales, con cita de la fuente y su fecha y sin desnaturalizar los datos (RD 1495/2011) | https://www.hacienda.gob.es/es-ES/Paginas/Avisolegal.aspx | municipios, contratos, cárteles, subvenciones, empresas |
+| Base de Datos Nacional de Subvenciones (IGAE) | Reutilización, también comercial, con la cita «Origen de los datos: Intervención General de la Administración del Estado», su fecha, sin desnaturalizarlos ni dar a entender que la IGAE respalda el uso. Los datos personales publicados solo se pueden reutilizar para el control de la actividad pública (RD 130/2019): no se publica ninguno de personas físicas | https://www.infosubvenciones.es/bdnstrans/GE/es/avisolegal | subvenciones, empresas, partidos, lobbies |
+| IGAE | Reproducción total o parcial, con cita del origen | https://www.igae.pap.hacienda.gob.es/sitios/igae/es-ES/Ayuda/Paginas/AvisoLegal.aspx | deberes, subvenciones |
 | IMSERSO, Consejo de Transparencia, Ministerio de Sanidad, Portal de la Transparencia | Reutilización comercial y no comercial con cita y fecha | https://imserso.es/aviso-legal, https://consejodetransparencia.es/aviso-legal, https://www.sanidad.gob.es/avisoLegal/home.htm, https://transparencia.gob.es/utilidades/aviso-legal/reutilizacion | deberes, puertas, sueldos |
 | BOE | Licencia tipo de la Agencia (Resolución de 27 de junio de 2024), con cita | https://www.boe.es/informacion/aviso_legal/index.php | todas |
 | Congreso y Senado | Aviso legal del Congreso y CC BY 4.0 del Senado (tabla de arriba) | https://www.congreso.es/es/avisoLegal | enmiendas, doble vara, sueldos |
 | Generalitat de Catalunya | Llicència oberta d'ús d'informació - Catalunya: reutilizar y transformar, con cita | https://web.gencat.cat/ca/generalitat/dades-indicadors/dades-obertes/llicencies | lobbies |
 | Generalitat Valenciana y Ayuntamiento de Madrid | CC BY (4.0 en Madrid) | https://dadesobertes.gva.es/dataset/sec-regia-actividades, https://datos.madrid.es/pages/condiciones-de-uso | lobbies |
-| Comisión Europea, Registro de Transparencia de la UE, Eurostat | CC BY 4.0 (Decisión de 12 de diciembre de 2011) | https://commission.europa.eu/legal-notice_en | lobbies, deberes |
+| Comisión Europea, Registro de Transparencia de la UE, Eurostat | CC BY 4.0 (Decisión de 12 de diciembre de 2011) | https://commission.europa.eu/legal-notice_en | lobbies, deberes, subvenciones, empresas |
+| Índice global de códigos LEI (GLEIF) | CC0: sin condiciones | https://www.gleif.org/en/meta/lei-data-terms-of-use | empresas (qué grupo consolida las cuentas de cada una) |
 | Parlamento Europeo | Reutilización con cita y sin alterar el contenido | https://www.europarl.europa.eu/legal-notice/es/ | partidos |
 | Transparencia Internacional | Índice de Percepción de la Corrupción con CC BY 4.0, sin cambiar los datos | https://www.transparency.org/en/copyright-enquiries | corrupción |
 | Consejo de Europa (GRECO) | Fuera del uso informativo hace falta permiso; no para extractos de menos de 500 palabras. Se publica un resumen propio en español | https://www.coe.int/en/web/portal/copyright-licensing-permissions | corrupción (`recomendaciones_europa.csv`) |

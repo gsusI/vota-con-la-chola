@@ -34,7 +34,7 @@ class Cards(unittest.TestCase):
 
     def test_every_image_has_text_that_fits_and_a_name_of_its_own(self):
         self.assertEqual(len({c["file"] for c in self.cards}), len(self.cards))
-        self.assertLess(len(self.cards), 150)   # each one is a file of the static hosting plan
+        self.assertLess(len(self.cards), 200)   # each one is a file of the static hosting plan
         for c in self.cards:
             line = cards.sentence(c)
             self.assertTrue(c["eyebrow"] and 15 < len(line) <= 170, (c["file"], len(line)))

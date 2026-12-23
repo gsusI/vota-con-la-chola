@@ -1764,6 +1764,13 @@ integridad-contratos:
   .venv-integridad/bin/python -m etl.integridad_es.contracts_publish
   .venv-integridad/bin/python -m unittest tests.test_integridad_contratos tests.test_integridad_datos
 
+# Grants section (docs/etl/sprints/INTEGRIDAD-20261223/subvenciones.md): what is missing of the national database, then its pages.
+integridad-subvenciones:
+  .venv-integridad/bin/python etl/integridad_es/subvenciones_fetch.py
+  .venv-integridad/bin/python etl/integridad_es/subvenciones_load.py
+  .venv-integridad/bin/python etl/integridad_es/subvenciones_build.py
+  .venv-integridad/bin/python -m unittest tests.test_integridad_subvenciones tests.test_integridad_datos
+
 # The two sections that read contratos.duckdb: run it after `integridad-contratos`.
 integridad-cruces:
   .venv-integridad/bin/python etl/integridad_es/carteles_build.py

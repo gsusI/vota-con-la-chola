@@ -72,7 +72,7 @@
     inp.addEventListener("input", async () => {
       const q = fold(inp.value.trim()); if (q.length < 2) { ul.replaceChildren(); return; }
       const all = await load(), hit = all.filter((r) => r.k.includes(q)).sort((a, b) => (b.k.startsWith(q) - a.k.startsWith(q)) || b.h - a.h).slice(0, 12);
-      ul.replaceChildren(...hit.map((r) => { const li = d.createElement("li"), a = d.createElement("a"), s = d.createElement("small"); a.href = f.dataset.base + r.u + "/"; a.textContent = r.n + " "; s.textContent = r.p; a.append(s); li.append(a); return li; }));
+      ul.replaceChildren(...hit.map((r) => { const li = d.createElement("li"), a = d.createElement(r.u ? "a" : "span"), s = d.createElement("small"); if (r.u) a.href = f.dataset.base + r.u + "/"; a.textContent = r.n + " "; s.textContent = r.p; a.append(s); li.append(a); return li; }));
     });
     f.addEventListener("submit", (e) => { e.preventDefault(); const a = ul.querySelector("a"); if (a) location.href = a.href; });
   });

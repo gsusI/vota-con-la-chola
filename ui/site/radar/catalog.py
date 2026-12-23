@@ -21,6 +21,12 @@ TOWN = {
 BUYER = {"nif_organismo": ("string", "NIF del organismo que contrata; vacío si su plataforma autonómica no lo envía"), "organismo": ("string", "Nombre del organismo que contrata")}
 FIRM = {"nif_empresa": ("string", "NIF de la empresa; vacío si ganaron varias o si es un particular"), "empresa": ("string", "Nombre de la empresa")}
 FILE_LINK = ("string", "Enlace al expediente en la Plataforma de Contratación del Sector Público")
+AIDED = {"nif": ("string", "NIF de la entidad que recibe la ayuda"), "beneficiario": ("string", "Nombre de la entidad")}
+KIND_OF = ("string", "Empresa privada, asociación o fundación, comunidad de propietarios, entidad local, otra administración, entidad del sector público o entidad extranjera")
+WAY_OF = ("string", "Con comparación de solicitudes; abierta, sin comparar; sin convocatoria, a varios o a uno solo; o sin consultar")
+GIVER = ("string", "Organismo que concede la ayuda")
+LEVEL_OF = {"nivel": ("string", "Estado, Autonómica, Local u Otros"), "administracion": ("string", "Ministerio, comunidad, ayuntamiento u otra administración"), "organo": GIVER}
+CALL = {"convocatoria": ("string", "Número de la convocatoria en la base nacional"), "titulo": ("string", "Título de la convocatoria, recortado si es largo"), "enlace": ("string", "Enlace a su ficha oficial")}
 VOTE_WORDS = "a favor, en contra o abstención, según la mayoría de sus diputados; vacío si no consta"
 
 DATASETS: list[dict] = [
@@ -153,6 +159,84 @@ DATASETS: list[dict] = [
             "Los acuerdos marco y sistemas dinámicos no se suman: su importe es un techo, no un gasto. También se apartan los que se llaman «acuerdo marco» en el título aunque la ficha oficial no lo marque.",
             "Los organismos de investigación tienen un máximo de 50.000 € para algunas compras, y aquí se les aplica el general.",
             "Salirse de lo normal no prueba una ilegalidad: puede haber un único proveedor posible, una urgencia o un error al publicar.",
+        ],
+    },
+    {
+        "id": "subvenciones", "page": "/subvenciones/", "title": "Subvenciones: quién las recibe, cómo se dan y cuándo se registran",
+        "summary": "Las subvenciones de todas las administraciones a empresas, asociaciones y otras entidades: quién recibe más, cuáles se dieron sin convocatoria, qué organismos las registran fuera de plazo y qué ayuntamientos no registran ninguna.",
+        "temporal": "2022/2026", "updated": "2026-12-23",
+        "keywords": ["subvenciones", "ayudas públicas", "concesión directa", "BDNS", "sindicatos", "patronales", "ayuntamientos"],
+        "files": {
+            "datos/subvenciones/beneficiarios.csv": ("Entidades que han recibido 100.000 € o más en un año, con lo de cada año", {
+                **AIDED, "tipo": KIND_OF, **{str(y): ("integer", f"Ayuda concedida en {y}, en euros; vacío si no llegó a 100.000 €" + (". Año sin acabar" if y == 2026 else "")) for y in range(2022, 2027)},
+                "total": ("integer", "Suma de esos años. Incluye el pago anual a las renovables y las ventajas fiscales, que en las páginas van aparte"), "ficha": ("string", "Ruta de su página en esta web, si la tiene"),
+            }),
+            "datos/subvenciones/concesiones-mayores-beneficiarios.csv": ("Cada ayuda de 100.000 € o más, desde 2022, a las entidades que más reciben y a las de sindicatos y patronales", {
+                **AIDED, "fecha": ("date", "Día de la concesión"), "quien_la_da": ("string", "Ministerio, comunidad autónoma, ayuntamiento u otro organismo"), "organo": GIVER, **CALL,
+                "importe": ("number", "Importe concedido, en euros. En un préstamo o un aval, la cantidad prestada o avalada"), "ayuda_equivalente": ("number", "Lo que vale la ayuda para quien la recibe, según la base. En una subvención es el mismo importe"),
+                "instrumento": ("string", "Subvención, préstamo, garantía, ventaja fiscal u otro"), "forma": WAY_OF, "registrada": ("date", "Día en que se registró en la base nacional"),
+            }),
+            "datos/subvenciones/un-solo-beneficiario-2024.csv": ("Subvenciones de 2024 sin convocatoria y a un solo beneficiario, privado o extranjero", {
+                **AIDED, "tipo": KIND_OF, "fecha": ("date", "Día de la concesión"), **LEVEL_OF, **CALL, "importe": ("number", "Importe concedido, en euros"), "ayuda_equivalente": ("number", "Lo que vale la ayuda para quien la recibe, según la base"),
+                "registrada": ("date", "Día en que se registró en la base nacional"),
+            }),
+            "datos/subvenciones/convocatorias-2024.csv": ("Las convocatorias de las subvenciones de 2024 cuya forma se ha consultado", {
+                **CALL, **LEVEL_OF, "registrada": ("date", "Día en que se registró la convocatoria"), "forma": WAY_OF, "presupuesto": ("integer", "Presupuesto de la convocatoria, en euros; 0 si no consta"),
+                "concedido_2024": ("integer", "Ayuda concedida a entidades en 2024, en euros"), "concesiones_2024": ("integer", "Subvenciones a entidades en 2024"), "entidades_2024": ("integer", "Entidades distintas que recibieron alguna"),
+                "fondos_mrr": ("boolean", "Si la pagan los fondos europeos de recuperación"), "finalidad": ("string", "Política de gasto que declara la convocatoria"),
+                "motivo_consulta": ("string", "Por qué está en la tabla: es de las de mayor importe, o salió en la muestra al azar de las pequeñas"),
+            }),
+            "datos/subvenciones/formas-2024.csv": ("Cuánto dinero se dio de cada forma en 2024, por administración y tipo de beneficiario", {
+                "nivel": LEVEL_OF["nivel"], "tipo_beneficiario": KIND_OF, "forma": WAY_OF, "ayuda": ("integer", "Ayuda equivalente, en euros"), "importe": ("integer", "Importe concedido, en euros; en préstamos y avales, la cantidad prestada o avalada"),
+                "concesiones": ("integer", "Subvenciones"), "entidades": ("integer", "Entidades distintas"),
+            }),
+            "datos/subvenciones/registro-por-organismo.csv": ("Cuánto tarda cada organismo en registrar sus subvenciones de 2024", {
+                **LEVEL_OF, "concesiones": ("integer", "Subvenciones a entidades concedidas en 2024"), "tarde": ("integer", "De ellas, las registradas fuera del plazo legal"), "porcentaje_tarde": ("number", "Porcentaje fuera de plazo"),
+                "ayuda": ("integer", "Ayuda concedida, en euros"), "ayuda_tarde": ("integer", "Ayuda registrada fuera de plazo, en euros"), "dias_mediana": ("integer", "Días entre la concesión y el registro: la mitad tardó más"), "mas_de_un_ano": ("integer", "Subvenciones que tardaron más de 365 días"),
+            }),
+            "datos/subvenciones/ayuntamientos.csv": ("Lo que gasta en ayudas cada ayuntamiento y lo que registra", {
+                **TOWN, "habitantes_2024": ("integer", "Población a 1 de enero de 2024 (INE)"), "gasto_ayudas_2024": ("integer", "Obligaciones de 2024 en transferencias a familias y entidades sin ánimo de lucro (artículos 48 y 78), en euros; vacío si no entregó sus cuentas"),
+                "gasto_ayudas_empresas_2024": ("integer", "Obligaciones de 2024 en transferencias a empresas privadas (artículos 47 y 77), en euros"), "gasto_total_2024": ("integer", "Todo el gasto de 2024, en euros"),
+                "convocatorias_desde_2022": ("integer", "Convocatorias registradas por el ayuntamiento y sus organismos desde el 1 de enero de 2022"), "convocatorias_en_total": ("integer", "Las registradas desde que existe la base"), "ultima_convocatoria": ("date", "Día en que registró la última"),
+                "concesiones_localizadas_2024": ("integer", "Subvenciones a entidades en 2024 cuya convocatoria se ha podido unir al ayuntamiento"), "ayuda_concedida_2024": ("integer", "Lo que suman, en euros"), "concesiones_tarde_2024": ("integer", "De ellas, las registradas fuera de plazo"),
+                "dias_mediana_registro": ("integer", "Días entre la concesión y el registro: la mitad tardó más"), "ayudas_recibidas_2024": ("integer", "Subvenciones que recibió el ayuntamiento"), "importe_recibido_2024": ("integer", "Lo que suman, en euros"),
+            }),
+            "datos/subvenciones/sindicatos-y-patronales.csv": ("Subvenciones a cada entidad de los sindicatos, las patronales y las organizaciones de autónomos y agrarias", {
+                "organizacion": ("string", "Organización a la que pertenece la entidad"), "nif": ("string", "NIF de la entidad"), "entidad": ("string", "Nombre de la entidad"), "ano": ("integer", "Año de la concesión"), "ayuda": ("integer", "Ayuda concedida ese año, en euros"),
+                "por_que_se_suma": ("string", "Si lleva el nombre de la organización o está en la lista de miembros que ella publica"),
+            }),
+            "datos/subvenciones/control-igae.csv": ("Controles de subvenciones que termina cada año la Intervención del Estado", {
+                "ano": ("integer", "Año de la memoria"), "controles_terminados": ("integer", "Controles terminados"), "piden_reintegro": ("integer", "De ellos, los que proponen que se devuelva dinero"),
+                "porcentaje_de_la_ayuda_controlada": ("number", "Parte de la ayuda controlada que se propone devolver, en %"),
+            }),
+        },
+        "sources": [
+            ("Base de Datos Nacional de Subvenciones, Intervención General de la Administración del Estado", "https://www.infosubvenciones.es/bdnstrans/GE/es/concesiones/consulta"),
+            ("Inventario de entes del sector público, Ministerio de Hacienda", "https://www.pap.hacienda.gob.es/invente2/pagMenuPrincipalV2.aspx"),
+            ("Liquidaciones de presupuestos de las entidades locales, Ministerio de Hacienda", "https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL"),
+            ("Memorias anuales de la Intervención General de la Administración del Estado", "https://www.igae.pap.hacienda.gob.es/sitios/igae/es-ES/Paginas/Memorias.aspx"),
+            ("Ley 38/2003, General de Subvenciones, BOE", "https://www.boe.es/buscar/act.php?id=BOE-A-2003-20977"),
+            ("Real Decreto 130/2019, de la Base de Datos Nacional de Subvenciones, BOE", "https://www.boe.es/buscar/act.php?id=BOE-A-2019-4671"),
+        ],
+        "method": [
+            "**Qué entra.** Todas las subvenciones a entidades concedidas en 2024 y, de las que tienen página propia, todas las concedidas desde 2022. Las ayudas a personas no están: la base retira sus nombres y aquí no se publica ninguno.",
+            "**Público o privado.** Lo decide la letra del NIF y, en sociedades, fundaciones y consorcios, el inventario oficial de entes públicos. Los organismos internacionales y las entidades extranjeras forman un grupo propio.",
+            "**Cómo se dio.** Lo declara cada convocatoria: comparando solicitudes («concurrencia competitiva»), abierta a quien cumpla los requisitos («concesión directa canónica») o sin convocatoria («concesión directa instrumental»). Se han consultado, una a una, las de más dinero y una muestra al azar de las pequeñas.",
+            "**A un solo beneficiario.** En 2024, cuando solo una entidad recibió dinero con ese registro. En los demás años, cuando a ella le fue al menos el 90 % de su presupuesto.",
+            "**Fuera de plazo.** Cuando se registra después del último día del mes siguiente al de la concesión, que es el límite del Real Decreto 130/2019.",
+            "**Préstamos y avales.** Cuentan por la ayuda que suponen, que calcula la propia base, y no por el dinero prestado.",
+            "**Dos cosas van aparte:** el pago anual a las plantas de energía renovable, que fija la ley, y las ventajas fiscales, que tienen su propio plazo de once meses.",
+            "**Sindicatos, patronales y organizaciones agrarias.** Se suman las entidades que llevan su nombre y las que cada una incluye en la lista de miembros que publica. La tabla dice por qué está cada una.",
+            "**Ayuntamientos.** Se unen por código INE lo que cada uno declara que gasta en ayudas y las convocatorias que constan a su nombre y al de sus organismos.",
+            "**Personas.** Si el título de una convocatoria nombra a alguien, su nombre se sustituye por «[nombre]». Las comunidades de propietarios o de bienes y las sociedades civiles se cuentan, pero no se nombran: suelen llevar el nombre de sus dueños.",
+        ],
+        "limits": [
+            "Es dinero concedido, no pagado. Una parte se devuelve o no llega a cobrarse.",
+            "Que haya un solo beneficiario no prueba que se eligiera sin motivo: a veces la ley obliga a pagarle, o ganó antes otro concurso.",
+            "El País Vasco no envía aún todos sus datos a la base nacional: sus cifras son un mínimo.",
+            "Los grupos de empresas no se suman: cada NIF va por separado.",
+            "Parte de lo que un ayuntamiento gasta en ayudas no son subvenciones que haya que registrar, y puede concederlas a través de otra entidad.",
+            "La Intervención del Estado no ha revisado estos cálculos ni los respalda.",
         ],
     },
     {

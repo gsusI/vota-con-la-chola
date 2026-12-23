@@ -63,6 +63,8 @@ def wide(tab: str, cls: str = "wide") -> str:
 class Data:
     def __init__(self, ctx):
         self.j = ctx.data("deberes.json")
+        n, slow, *_ = ctx.data("subvenciones/nacional.json")["all"]["late"]
+        self.grants_late = 100 * slow / n
         self.today, self.names = self.j["today"], self.j["names"]
         with ctx.public("datos/deberes/fuentes.csv").open(encoding="utf-8", newline="") as fh:
             self.files = {r["archivo"]: r for r in csv.DictReader(fh)}
@@ -1152,7 +1154,8 @@ def hub(d: Data) -> Page:
         f"**España tenía más expedientes europeos en 2005** ({d.inf['yearly']['2005']['ES'][0]}) que ahora ({es['active']}), aunque han subido desde 2015 ({d.inf['yearly']['2015']['ES'][0]})."]), id="lo-que-se-cumple")
     how = section("Qué cuenta como deber incumplido", prose(
         "Solo entran deberes con un plazo o un límite escrito en una norma y con un dato oficial que permita medirlo. Que una cifra pase del límite es un hecho medible; quién tiene la culpa, no. A veces falla una consejería, a veces falta un acuerdo en el Parlamento, a veces es un año de elecciones.",
-        "Los ayuntamientos tienen [su propia sección](/municipios/): cuentas sin presentar, facturas y sueldos, uno a uno."), id="criterio")
+        "Los ayuntamientos tienen [su propia sección](/municipios/): cuentas sin presentar, facturas y sueldos, uno a uno.",
+        f"Registrar a tiempo las subvenciones también es obligatorio: [el {pct(d.grants_late, 0)} de las de 2024 entró tarde en la base pública](/subvenciones/registro-tarde/), por comunidades y ministerios."), id="criterio")
     gaps = section("Qué no hemos podido medir", bullets([
         "**Objetivos de déficit por comunidad.** El informe oficial de 2025 no dice quién cumplió el suyo.", "**Transparencia en las 17 comunidades.** La mayoría tiene su propio consejo y no hay una estadística común.",
         "**Primeras consultas y pruebas médicas.** No hay un plazo máximo igual en toda España.", "**Otros organismos con mandato fijo**, como los de competencia, bolsa o seguridad nuclear: falta reunir su serie."]), id="limites")
