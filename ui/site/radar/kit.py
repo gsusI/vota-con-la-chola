@@ -308,26 +308,51 @@ def bars(rows: list[tuple], fmt=num, *, top: float | None = None, ref: tuple[str
     return f'<ul class="bars{" hasref" if ref else ""}"{extra}>{"".join(out)}</ul>{rl}'
 
 
-def columns(points: list[tuple[str, float | None]], fmt=num, *, ref: tuple[str, float] | None = None, hot=None, every: int = 1) -> str:
+def columns(points: list[tuple[str, float | None]], fmt=num, *, ref: tuple[str, float] | None = None, hot=None, every: int = 1, at: set[int] | None = None) -> str:
     """Small column strip in HTML. points: (label, value or None); hot(value) -> True paints the warning color.
+    at: positions to single out: painted with the warning color, and the only ones with a value and a name on the axis.
 
-    The highest and the last column carry their value; the rest is in the tooltip and the aria label."""
+    With six columns or fewer every one carries its value if it fits on a phone; with more, the highest and the last, and the
+    rest is in the tooltip and the aria label. A last label that would cover taller neighbours goes above them, with a line."""
     vals = [v for _, v in points if v is not None]
     if not vals:
         return ""
+    n = len(points)
     top = max(vals + ([ref[1] * 1.15] if ref else []) + [1e-9])
     last = max(i for i, (_, v) in enumerate(points) if v is not None)
     peak = next(i for i, (_, v) in enumerate(points) if v == max(vals))
-    marks = {last} | ({peak} if abs(last - peak) > max(1, len(points) // 8) else set())
+    height = [100.0 if v is None else (max(1.0, 100 * v / top) if v else 0.0) for _, v in points]
+    wide = [0 if v is None else 6.3 * len(fmt(v)) * n / 350 for _, v in points]  # label width in columns, on a phone
+    reach = max(height[max(0, last - math.ceil(wide[last] - 0.5)):last + 1]) if last == n - 1 else height[last]
+    if n <= 6 and max(wide) <= 1:
+        marks, reach = {i for i, (_, v) in enumerate(points) if v is not None}, height[last]
+    else:
+        marks = {last}
+        if last - peak > wide[last] + wide[peak] / 2 or (last != peak and height[peak] - reach > 16):
+            marks.add(peak)
+    if at is not None:
+        marks, reach = set(at), height[last]
+    side = ""
+    if ref:  # the name of the reference line goes where no bar or value is in its way
+        line, k = 100 * ref[1] / top, math.ceil((6.3 * len(ref[0]) + 12) * n / 350)
+        taken = {i: reach if i == last else height[i] for i in marks}
+        clash = lambda part: any(height[i] > line for i in part) or any(abs(taken[i] - line) < 15 for i in taken if i in part)  # noqa: E731
+        if clash(range(k)):
+            if not clash(range(n - max(k, math.ceil(wide[last])), n)):
+                side = " r"
+            elif peak != last and peak < k:
+                marks.discard(peak)
     cols = []
     for i, (lab, v) in enumerate(points):
         tip = f"{lab}: {fmt(v)}" if v is not None else f"{lab}: sin dato"
-        cls = " nd" if v is None else (" hot" if hot and hot(v) else "")
-        h = 100 if v is None else (max(1.0, 100 * v / top) if v else 0)
-        val = f"<b>{esc(fmt(v))}</b>" if i in marks else ""
-        lab_ = f"<span>{esc(lab)}</span>" if i == len(points) - 1 or (i % every == 0 and len(points) - 1 - i >= min(every, 2)) else ""
+        cls = " nd" if v is None else (" hot" if (hot and hot(v)) or (at and i in at) else "")
+        h = height[i]
+        up = i == last and h and reach - h > 1
+        val = (f'<u style="height:{100 * (reach - h) / h:.0f}%"></u><b style="bottom:{100 * reach / h:.0f}%">' if up else "<b>") + f"{esc(fmt(v))}</b>" if i in marks else ""
+        named = i in at if at is not None else i == n - 1 or (i % every == 0 and n - 1 - i >= min(every, 2))
+        lab_ = f"<span>{esc(lab)}</span>" if named else ""
         cols.append(f'<li class="c{cls}" data-tip="{esc(tip)}"><i style="height:{h:.1f}%">{val}</i>{lab_}</li>')
-    r = f'<div class="cref" style="--y:{ref[1] / top:.3f}"><span>{esc(ref[0])}</span></div>' if ref else ""
+    r = f'<div class="cref{side}" style="--y:{ref[1] / top:.3f}"><span>{esc(ref[0])}</span></div>' if ref else ""
     label = "; ".join(f"{a}: {fmt(b) if b is not None else 'sin dato'}" for a, b in points)
     return f'<div class="cols" role="img" aria-label="{esc(label)}"><ol>{"".join(cols)}</ol>{r}</div>'
 
@@ -500,12 +525,19 @@ def dumbbell(rows: list[tuple[str, float, float]], a: str, b: str, fmt=num, *, c
     return legend([(a, ca), (b, cb)]) + f'<ul class="dumb">{"".join(out)}</ul>'
 
 
+def ink_on(color: str) -> str:
+    """Text color for a label printed on a fill: white, or dark ink where white would not reach 3:1."""
+    r, g, b = (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    lum = sum(w * (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4) for w, c in ((0.2126, r), (0.7152, g), (0.0722, b)))
+    return "#fff" if 1.05 / (lum + 0.05) >= 3 else "#14202b"
+
+
 def stacked(rows: list[tuple[str, list[float]]], names: list[str], colors: list[str], fmt=pct) -> str:
     """100 % segmented bars, one per row; parts too narrow for their label keep it in the tooltip and the table."""
     out = []
     for label, parts in rows:
         tot = sum(parts) or 1
-        segs = "".join(f'<i style="width:{100 * v / tot:.2f}%;background:{c}" data-tip="{esc(label)} · {esc(n)}: {esc(fmt(100 * v / tot))}">{esc(fmt(100 * v / tot)) if v / tot > 0.12 else ""}</i>'
+        segs = "".join(f'<i{" class=s" if 0.12 < v / tot < 0.2 else ""} style="width:{100 * v / tot:.2f}%;background:{c};color:{ink_on(c)}" data-tip="{esc(label)} · {esc(n)}: {esc(fmt(100 * v / tot))}">{esc(fmt(100 * v / tot)) if v / tot > 0.12 else ""}</i>'
                        for v, n, c in zip(parts, names, colors) if v)
         out.append(f'<li><span class="bl">{esc(label)}</span><span class="st">{segs}</span></li>')
     return legend(list(zip(names, colors))) + f'<ul class="stk">{"".join(out)}</ul>'

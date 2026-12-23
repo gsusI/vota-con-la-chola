@@ -1754,6 +1754,16 @@ etl-backfill-money-contract-records:
 etl-backfill-money-subsidy-records:
   docker compose run --rm --build etl "python3 scripts/ingestar_politicos_es.py backfill-money-subsidy-records --db {{db_path}}"
 
+# Contracts section (docs/etl/sprints/INTEGRIDAD-20261223/contratos.md): bring the archives read by "Integridad PLACSP" runs.
+integridad-placsp-pull +runs:
+  scripts/integridad_placsp_pull.sh {{runs}}
+
+# Rebuild the contracts checks, their open tables and the data of their pages, and test them.
+integridad-contratos:
+  .venv-integridad/bin/python -m etl.integridad_es.contracts_build
+  .venv-integridad/bin/python -m etl.integridad_es.contracts_publish
+  .venv-integridad/bin/python -m unittest tests.test_integridad_contratos tests.test_integridad_datos
+
 # Lossless disk reclaim: byte-identical local data files become copy-on-write
 # clones (APFS/reflink). Runs on the host; Docker bind mounts cannot clone.
 storage-dedupe-dry-run:
