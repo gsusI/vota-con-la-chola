@@ -1,6 +1,6 @@
 # Bid rigging (`/contratos-publicos/carteles/`)
 
-**Where we are:** 28 pages (hub, the ban on contracting, 26 cases), 5 open CSV files, one data file of 334 kB and 46
+**Where we are:** 28 pages (hub, the ban on contracting, 26 cases), 5 open CSV files, one data file of 334 kB and 45
 offline tests. Every decision of the competition authority since 2010 that fined companies for agreeing on public tenders
 (33), what the courts did with each fine (364) and the public money the same companies won since January 2024. **What is
 next:** rerun when the CNMC publishes a decision or a ruling (three cases are open), follow the ban on contracting (if the
@@ -42,7 +42,7 @@ needed to see new rulings on a page already read.
 | Decisions and rulings hosted by the CNMC (PDF, RTF) | Quotes, dates of the agreement, fine per company, outcome, final or not |
 | State contracts platform, through `contratos.duckdb` | Awards since January 2024 |
 | BOE: Ley 9/2017 arts. 71 to 73, Ley 15/2007 arts. 1, 62, 63 and 72, Comunicación 1/2023 | The ban and who fixes it |
-| Treasury page on banned companies, registers of Andalusia and Aragon | What is published about bans |
+| Treasury page on banned companies; lists of five regions, through `vetos.json` (see `vetos.md`) | What is published about bans |
 | Central contract appeals tribunal, resolution 1014/2026 | What happened to the only ban fixed |
 
 No dataset of sanctions exists: `data.cnmc.es` was checked. The judiciary's search (`poderjudicial.es`) and the German
@@ -99,10 +99,16 @@ A fine **stands** when it is confirmed, lowered (not to zero) or without a known
 ## The ban on contracting
 
 One decision fixes it (travel agencies, December 2025), 14 send it to the Treasury's advisory board, 3 mention it and 15 do
-not. The CNMC says it cannot reach conduct that ended before 22 October 2015: 17 cases are later, 15 invoke it. No agreement
-fixing any of the 14 was found. That is what we say: it is not proof that none exists, because the Treasury no longer
-publishes the list and a ban only shows in the certificate of each company. Andalusia and Aragon do publish theirs (25 and
-19 bans); none is of these companies.
+not. The CNMC says it cannot reach conduct that ended before 22 October 2015: 17 cases are later, 15 invoke it. Of the 14 sent
+to the Treasury, one ban is known: Instalaciones Inabensa (S/DC/0598/16, railway electrification) is on the Catalan list,
+banned from all the public sector from 20 November 2025 to 19 May 2028. The Treasury does not publish its list, so there may
+be more. In 2025 the State board handled 5 cartel cases, and does not say which.
+
+The Catalan competition authority sets the ban in its own decision: 7 times since December 2019, all for public tenders. Five
+regions publish their lists: `vetos.md` has the detail.
+
+**Correction (2026-12-23).** The first version of the pages said that no ban of the 14 cases was known and that only Andalusia
+and Aragon published theirs. Both were wrong: the Catalan list had not been read.
 
 ## Traps
 

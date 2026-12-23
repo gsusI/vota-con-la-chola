@@ -21,15 +21,11 @@ LINKS = {
     "hacienda-prohibiciones.html": "https://www.hacienda.gob.es/es-ES/Areas%20Tematicas/Contratacion/Junta%20Consultiva%20de%20Contratacion%20Administrativa/Paginas/prohibicion.aspx",
     "tacrc-1014-2026.pdf": "https://www.hacienda.gob.es/tacrc/resoluciones/a%C3%B1o%202026/recurso%200218-2026%20(res%201014)%2011-06-2026.%20corregida.pdf",
     "anuario-cnmc-prohibicion.pdf": "https://anuariocompetencia.cnmc.es/files/original/97174f79b29d1fa06544afb1312878406007144c.pdf",
-    "andalucia-prohibiciones.pdf": "https://www.juntadeandalucia.es/sites/default/files/inline-files/2026/11/Listado_Prohibiciones_Contratar_2026-11-12.pdf",
-    "aragon-prohibiciones.html": "https://aplicaciones.aragon.es/rlicfp/prohibicion",
     "blog-cnmc-suspension.html": "https://blog.cnmc.es/2022/12/29/la-audiencia-nacional-esta-anulando-las-multas-de-la-cnmc-a-las-grandes-constructoras/",
 }
 
 LINKS["alemania-registro.html"] = "https://www.gesetze-im-internet.de/englisch_wregg/englisch_wregg.html"
 LINKS["directiva-2014-24.html"] = "https://www.boe.es/buscar/doc.php?id=DOUE-L-2014-80598"
-# The list behind the page of Aragon is a query of its own application, sent as POST with an empty body.
-POSTS = {"aragon-prohibiciones.json": "https://aplicaciones.aragon.es/rlicbk/public/prohibiciones?page=0&pageSize=200&orderBy=nombre&order=true"}
 
 # id of the page is also its address: /contratos-publicos/carteles/<id>/
 CASES = [
@@ -385,13 +381,6 @@ BAN_STORY = [
      "El 14 de enero de 2026, la Subdirección General de Clasificación de Contratistas y Registro de Contratos procedió a inscribir en el ROLECE la suspensión cautelar"),
     ("2026-01-21", "El Consejo declara desierto el concurso.", TACRC, "El 21 de enero de 2026, el Órgano de Contratación del Consejo General del Poder Judicial dictó resolución por la que declaró desierto el procedimiento"),
     ("2026-06-11", "El Tribunal Administrativo Central de Recursos Contractuales da la razón a la empresa.", TACRC, "Único. Estimar el recurso interpuesto por"),
-]
-
-# Public lists of banned companies kept by regions, as read on the retrieval date: region, day of the list, bans in it, bans under
-# article 71.1.b, note. The list of Andalusia is a scanned PDF, read page by page.
-REGIONS = [
-    ("Andalucía", "andalucia-prohibiciones.pdf", "2026-11-12", 25, "Condenas penales, contratos resueltos, ofertas retiradas y declaraciones falsas."),
-    ("Aragón", "aragon-prohibiciones.html", "2026-12-23", 19, "Las declararon la Dirección General de Trabajo, la Vicepresidencia del Gobierno de Aragón y un ayuntamiento."),
 ]
 
 # Texts quoted on the ban page: key -> (file in enlaces/ or document stem, where, literal words). The build checks each one.

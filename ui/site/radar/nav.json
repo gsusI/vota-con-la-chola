@@ -1,6 +1,6 @@
 [
   {"label": "Ayuntamientos", "href": "/municipios/", "module": "municipios", "related": ["contratos", "deberes"], "live": true},
-  {"label": "Contratos", "href": "/contratos-publicos/", "module": "contratos", "related": ["carteles", "subvenciones", "puertas"], "live": true},
+  {"label": "Contratos", "href": "/contratos-publicos/", "module": "contratos", "also": ["vetos"], "related": ["carteles", "subvenciones", "puertas"], "live": true},
   {"label": "Cárteles", "href": "/contratos-publicos/carteles/", "module": "carteles", "related": ["contratos", "subvenciones", "lobbies"], "live": true},
   {"label": "Subvenciones", "href": "/subvenciones/", "module": "subvenciones", "related": ["contratos", "partidos", "deberes"], "live": true},
   {"label": "Corrupción", "href": "/corrupcion/", "module": "corrupcion", "related": ["puertas", "lobbies", "sueldos"], "live": true},

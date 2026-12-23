@@ -388,6 +388,8 @@ class Words(unittest.TestCase):
                 elif target.startswith(f"/{P.BASE}"):
                     self.assertIn(target.strip("/") + "/", PAGES, path)
                     self.assertTrue(not anchor or f'id="{anchor}"' in PAGES[target.strip("/") + "/"].body, href)
+                elif target.startswith("/contratos-publicos/vetadas/"):  # the section about bans, tested in test_integridad_vetos
+                    self.assertIn(target, ("/contratos-publicos/vetadas/", "/contratos-publicos/vetadas/banco-mundial/"), path)
                 elif target.startswith("/contratos-publicos/") and target != "/contratos-publicos/":
                     self.assertIn(target.removeprefix("/contratos-publicos/"), known, path)
             for anchor in re.findall(r'href="#([^"]+)"', p.body):
@@ -523,7 +525,7 @@ class Quoted(unittest.TestCase):
         b, w = DATA["ban"], DATA["ban"]["waiting"]
         kind = Counter(r["prohibicion_de_contratar"] for r in DECISIONS)
         used = kind["fijada"] + kind["remitida"]
-        self.says(P.BAN, f"{used} decisiones invocan la prohibición de contratar por pactar concursos; una la fija", f"Las {kind['remitida']} decisiones que esperan", f"{b['open_after']} tratan de conductas posteriores a octubre de 2015",
+        self.says(P.BAN, f"{used} decisiones de la CNMC invocan la prohibición de contratar por pactar concursos; una la fija", f"Las {kind['remitida']} decisiones enviadas a Hacienda", f"{b['open_after']} tratan de conductas posteriores a octubre de 2015",
                   f"hay {w['fines']} multas que un tribunal ha confirmado o rebajado", f"Las {w['firms']} empresas que hemos podido seguir han ganado {es(w['money'] / 1e6)} millones", f"{es(w['indra'] / 1e6)} son de Indra", f"y {es((w['money'] - w['indra']) / 1e6)} de las otras {w['firms'] - 1}",
                   "Son cinco decisiones desde julio de 2025")
         self.assertEqual((len(b["fixed"]), b["fixed"][0]["date"][:7]), (5, "2025-07"))

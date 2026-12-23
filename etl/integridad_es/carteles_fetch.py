@@ -176,15 +176,8 @@ def documents(man: Manifest, force: bool) -> None:
 
 
 def links(man: Manifest, force: bool) -> None:
-    from etl.integridad_es.carteles_catalog import LINKS, POSTS
+    from etl.integridad_es.carteles_catalog import LINKS
     many(man, [(f"enlaces/{name}", url) for name, url in LINKS.items()], force)
-    for name, url in POSTS.items():
-        path = RAW / "enlaces" / name
-        if force or not path.is_file():
-            r = session().post(url, json={}, timeout=60)
-            r.raise_for_status()
-            path.write_bytes(r.content)
-            man.note(f"enlaces/{name}", url, r.content)
 
 
 GROUPS = {"lista": listing, "expedientes": case_pages, "documentos": documents, "enlaces": links}

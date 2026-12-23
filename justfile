@@ -1771,11 +1771,18 @@ integridad-subvenciones:
   .venv-integridad/bin/python etl/integridad_es/subvenciones_build.py
   .venv-integridad/bin/python -m unittest tests.test_integridad_subvenciones tests.test_integridad_datos
 
-# The two sections that read contratos.duckdb: run it after `integridad-contratos`.
+# The three sections that read contratos.duckdb: run it after `integridad-contratos`.
 integridad-cruces:
+  .venv-integridad/bin/python etl/integridad_es/vetos_build.py
   .venv-integridad/bin/python etl/integridad_es/carteles_build.py
   .venv-integridad/bin/python etl/integridad_es/puertas_build.py
-  .venv-integridad/bin/python -m unittest tests.test_integridad_carteles tests.test_integridad_puertas
+  .venv-integridad/bin/python -m unittest tests.test_integridad_vetos tests.test_integridad_carteles tests.test_integridad_puertas
+
+# Companies banned from public contracts (docs/etl/sprints/INTEGRIDAD-20261223/vetos.md): the five regional lists again, once a month.
+integridad-vetos:
+  .venv-integridad/bin/python etl/integridad_es/vetos_fetch.py --refresh
+  .venv-integridad/bin/python etl/integridad_es/vetos_build.py
+  .venv-integridad/bin/python -m unittest tests.test_integridad_vetos tests.test_integridad_carteles tests.test_integridad_datos
 
 # Lossless disk reclaim: byte-identical local data files become copy-on-write
 # clones (APFS/reflink). Runs on the host; Docker bind mounts cannot clone.

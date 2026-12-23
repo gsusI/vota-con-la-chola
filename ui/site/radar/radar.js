@@ -48,6 +48,9 @@
     };
     th.addEventListener("click", go); th.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
   }));
+  // A ban that ended since the page was built leaves it: first its line, then the row if it was the last one.
+  const today = new Date().toISOString().slice(0, 10);
+  $("[data-ends]").forEach((el) => { if (el.dataset.ends && el.dataset.ends < today) { const row = el.closest("tr,li"); el.remove(); if (row && !row.querySelector("[data-ends]")) row.remove(); } });
   const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   $("input[data-filter]").forEach((inp) => { const rows = [...inp.closest(".tw").querySelectorAll("tbody tr")].map((r) => [fold(r.textContent), r]); inp.addEventListener("input", () => { const q = fold(inp.value.trim()); rows.forEach(([t, r]) => { r.hidden = !t.includes(q); }); }); });
   // Town index (name, province, path, inhabitants, map x, map y): loads on first use of the finder or the map.

@@ -262,8 +262,7 @@ def compose(rows: dict[str, list[dict]], found: dict[str, dict], won: dict) -> d
         "ban": {"counts": {k: sum(c["ban"] == k for c in cases) for k in cat.BAN}, "labels": cat.BAN, "from": cat.BAN_FROM, "open_after": sum(moment(c["end"]) > moment(cat.BAN_FROM) for c in cases),
                 "clock": [[k, len(v), min(v), max(v)] for k, v in sorted(clock.items(), key=lambda kv: min(kv[1]))], "waiting": {"fines": len(pending), "firms": len(waiting), "money": round(sum(alone.get(n, 0) for n in waiting), 2), "indra": round(alone.get(money.INDRA, 0), 2)},
                 "fixed": [{**{k: b[k] for k in ("number", "date", "who", "months", "about", "tenders", "quote")}, "url": CNMC + b["page"]} for b in cat.BANS_FIXED],
-                "story": [[when, text, cat.LINKS.get(doc) or next(c["pdf"] for c in cases if c["pdf"] and docs.stem(c["pdf"]) == doc)] for when, text, doc, _ in cat.BAN_STORY],
-                "regions": [[name, cat.LINKS[file], day, n, note] for name, file, day, n, note in cat.REGIONS]},
+                "story": [[when, text, cat.LINKS.get(doc) or next(c["pdf"] for c in cases if c["pdf"] and docs.stem(c["pdf"]) == doc)] for when, text, doc, _ in cat.BAN_STORY]},
         "law": {k: {"where": w, "quote": q, "url": cat.LINKS.get(f) or next((u for v in found.values() for x in v.values() for r in x for u in [r["url"]] if u and docs.stem(u) == f), "") or next((c["pdf"] for c in cases if c["pdf"] and docs.stem(c["pdf"]) == f), "")} for k, (f, w, q) in cat.LAW.items()},
         "excluded": [[n, CNMC + p, t, d, why] for n, p, t, d, why in cat.EXCLUDED], "open": [[n, CNMC + p, t, d] for n, p, t, d in cat.OPEN],
     }

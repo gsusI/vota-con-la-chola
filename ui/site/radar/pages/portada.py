@@ -13,7 +13,7 @@ import re
 import kit
 from kit import Page, esc, link, num
 
-ORDER = ("contratos", "corrupcion", "subvenciones", "sueldos", "lobbies", "puertas", "partidos", "municipios", "carteles", "doble_vara", "deberes")
+ORDER = ("contratos", "corrupcion", "subvenciones", "sueldos", "lobbies", "puertas", "partidos", "municipios", "carteles", "doble_vara", "deberes", "vetos")
 # What each live section adds to the page's promise: the words for the title and for the opening sentence.
 TOPICS = {"corrupcion": ("corrupción", "sentencias por corrupción"), "contratos": ("contratos", "contratos públicos"), "subvenciones": ("subvenciones", "subvenciones"), "lobbies": ("lobbies", "lobbies"),
           "sueldos": ("sueldos", "sueldos de los políticos"), "puertas": ("puertas giratorias", "puertas giratorias"), "partidos": ("partidos", "dinero de los partidos"),
@@ -76,7 +76,7 @@ def chart_title(ctx, slug: str, fallback: str) -> str:
 
 
 def pages(ctx):
-    live = {s.get("module") for s in kit.SECTIONS if s["live"]}
+    live = {m for s in kit.SECTIONS if s["live"] for m in (s.get("module"), *s.get("also", ()))}
     found = [importlib.import_module(f"pages.{name}").highlight(ctx) for name in ORDER if name in live]
     picked = [h for row in itertools.zip_longest(*found) for h in row if h]
     picked = picked[:max(FINDINGS, len(found))]

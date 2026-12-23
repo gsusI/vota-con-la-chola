@@ -276,6 +276,7 @@ def hub(d: Data) -> Page:
         (f"/{BASE}sin-publicidad/", "Negociados sin publicidad", "Los mayores contratos adjudicados sin anunciarlos antes y los sectores que más usan esta vía."),
         (f"/{BASE}sobrecostes/", "Sobrecostes", f"{num(n['over']['rises']['points'][49])} contratos de obra subieron justo hasta el 50 %, el tope legal. {num(n['over']['above'])} contratos costaron más del máximo anunciado."),
         ("/contratos-publicos/carteles/", "Cárteles", "Empresas multadas por pactar concursos públicos y los contratos que han ganado después."),
+        ("/contratos-publicos/vetadas/", "Empresas vetadas", "Quién tiene prohibido contratar, con qué administración, por qué y hasta cuándo."),
         (f"/{BASE}organismos/", "Todos los organismos", f"{num(len(d.buyers))} compradores públicos, con lo que se sale de lo normal en cada uno."),
         (f"/{BASE}empresas/", "Empresas que más ganan", f"Las 100 primeras se llevan el {pct(100 * co['top100'] / co['eur'], 0)} del dinero."),
     ])

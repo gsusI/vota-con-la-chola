@@ -4,7 +4,8 @@ Every figure comes from data/carteles.json, written by etl/integridad_es/cartele
 decisions, the rulings and the contracts database. COPY holds the hand-written words of each case; its numbers come from the data.
 
 Two rules of this section: a fine that a court annulled never counts as a fine, and what a company won afterwards is shown next
-to its fine as a separate fact, because winning contracts is legal unless a ban is in force."""
+to its fine as a separate fact, because winning contracts is legal unless a ban is in force. The bans in force come from
+data/vetos.json, the same file as /contratos-publicos/vetadas/, so that both pages agree."""
 from __future__ import annotations
 
 import re
@@ -13,15 +14,21 @@ import unicodedata
 import kit
 from kit import MUTED, SERIES, Page, bars, big_eur, bullets, cap, dataset_ld, dumbbell, esc, eur, fecha, figure, join, link, md, num, num1, pct, prose, section, sources, stacked, stats, table
 
+from .vetos import rigged, where, why
+
 BASE = "contratos-publicos/carteles/"
 BAN = BASE + "prohibicion-de-contratar/"
+LISTED = "contratos-publicos/vetadas/"
 PUBLISHED = "2026-12-23"
 CNMC = "https://www.cnmc.es/buscador?t=licitaciones&f%5B0%5D=type%3Aexpediente"
 PLACSP = "https://www.hacienda.gob.es/es-ES/GobiernoAbierto/Datos%20Abiertos/Paginas/licitaciones_plataforma_contratacion.aspx"
 LCSP = "https://www.boe.es/buscar/act.php?id=BOE-A-2017-12902"
 LDC = "https://www.boe.es/buscar/act.php?id=BOE-A-2007-12946"
+OIRESCON = "https://www.hacienda.gob.es/rsc/oirescon/informe-anual-supervision-2026/ias2026-modulo7.pdf"
+RULINGS = "https://www.acco.cat/content/dam/acco/80_acco/documents/arxius/actuacions/sentencies_fermes/"
 CSV = "/datos/carteles/"
 INDRA = "A28599033"
+INABENSA = "A41694266"
 # state of a fine -> (name, colour, name in the plural). Order of the bars: what stands first, what fell last.
 STATE = {"confirmada": ("Confirmada", "#1c5cab", "confirmadas"), "rebajada": ("Rebajada", "#6da7ec", "rebajadas"), "sin_sentencia": ("Sin sentencia", "#c9c7be", "sin sentencia"),
          "desconocida": ("No se sabe", "#c9c7be", "sin resultado conocido"), "devuelta": ("Devuelta por el Supremo", "#eda100", "devueltas por el Supremo"), "anulada": ("Anulada", "#d84a32", "anuladas"),
@@ -94,6 +101,12 @@ class Data:
         self.sn, self.bn = names["s"], names["b"]
         cov = ctx.data("contratos/nacional.json")["coverage"]
         self.last, self.read = cov["last"], cov["read"]
+        self.lists = lists = ctx.data("vetos.json")
+        self.banned: dict[str, list[dict]] = {}
+        for v in lists["vetos"]:
+            if v["nif"]:
+                self.banned.setdefault(v["nif"], []).append(v)
+        self.rigged = rigged(lists)
         self.cases = d["cases"]
         self.by = {c["id"]: c for c in d["cases"]}
         self.money = {t["nif"]: t for t in d["money"]["top"]}
@@ -120,6 +133,15 @@ class Data:
     def buyer(self, name: str, nif: str) -> str:
         shown, key = self.bn.get(nif, (None, None))
         return link(f"/contratos-publicos/organismo/{key}/", shown) if key else esc(name)
+
+    def bans(self, c: dict) -> list[str]:
+        """What the public lists say today of the companies of a case, whatever the reason: one sentence for each ban."""
+        out = []
+        for f in c["firms"]:
+            for v in self.banned.get(f["nif"], []):
+                until = f" y el {fecha(v['hasta'])}" if v["hasta"] else ""
+                out.append(f"**{f['name']}** no puede contratar {where(v)} {'entre' if until else 'desde'} el {fecha(v['desde'])}{until}, {why(v, self.rigged, True)}")
+        return out
 
     def src(self, contracts: bool = True, extra: str = "") -> str:
         return (f"[CNMC, páginas, decisiones y sentencias de cada expediente]({CNMC}), descargadas el {fecha(self.d['asof'])}"
@@ -369,10 +391,10 @@ def hub(d: Data) -> Page:
     top_tiles = [("Multas anuladas por los tribunales", f"{num(d.n('anulada'))} de {num(j['fines'])}", f"{num(sum(worst))} de ellas en dos casos: [residuos]({d.url(d.by['residuos'])}) y [autobuses escolares de Navarra]({d.url(d.by['transporte-escolar-navarra'])})"),
              ("Ganado en contratos desde 2024", big_eur(alone), f"al menos {num(m['winners'])} de las {num(j['stands_firms'])} empresas con alguna multa en pie; el {pct(100 * ind['alone']['money'] / alone, 0)} es de Indra, casi todo de Defensa"),
              ("Del inicio del pacto a la multa", f"{num1(t['total'])} años", f"mediana de los {num(len(d.cases))} casos; hasta la última sentencia, {num1(t['whole'])} en los {num(t['court_n'])} que tienen alguna"),
-             ("Prohibición de contratar fijada", f"{num(b['counts']['fijada'])} de {num(len(d.cases))}", f"otras {num(lone)} decisiones la dejan en manos de Hacienda y [no consta que se haya fijado](/{BAN})")]
+             ("Prohibición de contratar fijada", f"{num(b['counts']['fijada'])} de {num(len(d.cases))}", f"otras {num(lone)} decisiones la dejan en manos de Hacienda, que [no publica a quién se la pone](/{BAN})")]
     q, fld = kit.faq([
         ("¿Qué es el cártel de las constructoras?", f"Es como se conoce la decisión de la CNMC de {fecha(cons['date'][:7])} que multó con {big_eur(cons['imposed'])} a Acciona, Dragados, FCC, Ferrovial, OHL y Sacyr. Según la decisión, se reunían cada semana y compartían en secreto los trabajos técnicos de sus ofertas. No lo llama cártel. [Qué pasó y qué han ganado después]({d.url(cons)})."),
-        ("¿Puede una empresa multada seguir ganando contratos públicos?", f"Sí. La ley impide contratar a las que tienen una multa firme por falsear la competencia, pero alguien tiene que fijar antes a qué contratos afecta y durante cuánto tiempo. En los casos de concursos pactados consta una vez. [Cómo funciona la prohibición de contratar](/{BAN})."),
+        ("¿Puede una empresa multada seguir ganando contratos públicos?", f"Sí. La ley impide contratar a las que tienen una multa firme por falsear la competencia, pero alguien tiene que fijar antes a qué contratos afecta y durante cuánto tiempo. En los concursos pactados, la CNMC lo ha hecho una vez; en los demás casos decide Hacienda, que no publica la lista. [Cómo funciona la prohibición de contratar](/{BAN})."),
         ("¿Por qué se anulan tantas multas?", f"Por el plazo, por la prueba o porque el acuerdo era necesario para poder presentarse. La mayoría de las anulaciones viene de dos casos. En los demás, los tribunales han anulado {num(d.n('anulada') - sum(worst))} de {num(j['fines'] - len(d.by['residuos']['firms']) - len(d.by['transporte-escolar-navarra']['firms']))}."),
         ("¿Qué pasa con la empresa que delata a las demás?", f"No paga. En estos casos hay {num(d.n('exenta'))} empresas exentas por haber contado el pacto a la CNMC antes que nadie. Otras tuvieron una rebaja por colaborar."),
         ("¿Puede la Administración reclamar lo que pagó de más?", f"Sí. Quien sufre un daño por un pacto prohibido tiene derecho a reclamarlo entero en los tribunales ([artículo 72 de la Ley de Defensa de la Competencia]({LDC}#a7-3)). Ni la CNMC ni la plataforma de contratos publican esas reclamaciones, así que aquí no aparecen."),
@@ -390,7 +412,7 @@ def hub(d: Data) -> Page:
                 f"Contamos lo adjudicado a cada empresa con una multa que ningún tribunal ha anulado, desde enero de 2024 o desde la decisión si es posterior. Son {num(m['alone']['n'])} adjudicaciones por **{big_eur(alone)}**: el {pct(100 * alone / m['national']['money'])} de todo el dinero público adjudicado en ese tiempo.",
                 f"De ese dinero, {num(m['upheld']['money'] / 1e6)} millones son de {num(m['upheld']['firms'])} empresas con alguna multa que un tribunal ya ha confirmado o rebajado. El resto, de {num(m['no_ruling']['firms'])} cuyas multas no tienen sentencia en la página de la CNMC.",
                 f"Las uniones temporales en las que aparece su nombre ganaron otros {num(m['joint']['money'] / 1e6)} millones. Los dejamos aparte porque no se publica qué parte toca a cada socia."), top_figure(d), share_figure(d), before_after(d), id="contratos")
-            + section("La prohibición de contratar", prose(f"La ley no deja contratar con la Administración a una empresa con una multa firme por falsear la competencia. Pero esa prohibición necesita que alguien fije su alcance y su duración, tres años como mucho. La única fijada en estos casos es la de las [agencias de viajes]({d.url(d.by['agencias-viaje'])}), de seis y tres meses."), ban_steps(d), prose(f"[Quién la decide, cuándo caduca y dónde se publica](/{BAN})"), id="prohibicion")
+            + section("La prohibición de contratar", prose(f"La ley no deja contratar con la Administración a una empresa con una multa firme por falsear la competencia. Pero esa prohibición necesita que alguien fije su alcance y su duración, tres años como mucho. La única que ha fijado la propia CNMC en estos casos es la de las [agencias de viajes]({d.url(d.by['agencias-viaje'])}), de seis y tres meses."), ban_steps(d), prose(f"[Quién la decide, cuándo caduca y dónde se publica](/{BAN}). [Qué empresas la tienen hoy](/{LISTED})."), id="prohibicion")
             + section("Cuánto tarda", bullets([
                 f"Un pacto de estos dura **{num1(t['length'])} años** y la multa llega {num1(t['lag'])} después de que acabe. Son medianas: la mitad de los casos está por encima y la mitad por debajo.",
                 f"El más largo según la decisión es el de los [{low(long_['name'])}]({d.url(long_)}), de {long_['start'][:4]} a {long_['end'][:4]}. El de las [constructoras]({d.url(cons)}) duró {num(cons['length'])} años.",
@@ -415,7 +437,7 @@ def hub(d: Data) -> Page:
     p = Page(path=BASE, title=f"Cárteles en contratos públicos: {num(j['stands_firms'])} empresas multadas por la CNMC", crumb="Cárteles",
              description=f"Qué empresas multó la CNMC por pactar concursos públicos, qué dijeron los tribunales ({num(d.n('anulada'))} de {num(j['fines'])} multas, anuladas) y cuánto han ganado en contratos desde 2024.",
              h1=f"{num(alone / 1e6)} millones de euros en contratos desde 2024 para empresas multadas por pactar concursos públicos", eyebrow="Contratos públicos · decisiones de competencia",
-             dek=f"Desde 2010, la autoridad de competencia ha dictado **{num(len(d.cases))} decisiones** por pactos en contratos públicos, con {num(j['fines'])} multas. Los tribunales han anulado **{num(d.n('anulada'))}**. Las empresas con alguna en pie siguen ganando contratos. Es legal mientras no tengan prohibido contratar, y esa prohibición consta fijada en uno de los {num(len(d.cases))} casos.",
+             dek=f"Desde 2010, la autoridad de competencia ha dictado **{num(len(d.cases))} decisiones** por pactos en contratos públicos, con {num(j['fines'])} multas. Los tribunales han anulado **{num(d.n('anulada'))}**. Las empresas con alguna en pie siguen ganando contratos. Es legal mientras no tengan prohibido contratar. La CNMC ha fijado esa prohibición en uno de los {num(len(d.cases))} casos y en otros {num(lone)} la ha dejado en manos de Hacienda.",
              links=[("Busca una empresa", "#empresas"), ("Prohibición de contratar", f"/{BAN}"), ("Descargar los datos", "#fuentes")], body=body, kind="article", published=PUBLISHED, modified=j["asof"], crumbs=crumbs(True), style=STYLE)
     p.ld = [ds, fld]
     return done(p)
@@ -438,15 +460,22 @@ def ban_page(d: Data) -> Page:
     b_total = {q: sum(v[q] for v in win.values()) for q in ("n", "money")}
     clock = b["clock"][0]
     until = f"{int(clock[2][:4]) + 3}{clock[2][4:7]}"
-    regions = b["regions"]
+    ina = d.banned[INABENSA][0]
+    after = d.lists["empresas"][INABENSA]
+    months = round((int(ina["hasta"][:4]) - int(ina["desde"][:4])) * 12 + int(ina["hasta"][5:7]) - int(ina["desde"][5:7]))
+    rail = d.by["electrificacion-ferroviaria"]
+    others = [s for c in d.cases for s in d.bans(c) if "Inabensa" not in s]
+    acco = d.lists["decisiones"]
+    active = {nif for c in acco for _, nif, since, _ in c["empresas"] if since}
+    firms = sum(v["empresas"] for v in d.lists["listas"].values())
     top_tiles = [("Decisiones que la invocan", f"{num(used)} de {num(len(d.cases))}", f"{num(b['open_after'])} tratan de conductas posteriores a octubre de 2015, las únicas a las que alcanza"),
              ("Decisiones que la fijan", num(k["fijada"]), f"la de las [agencias de viajes](/{BASE}agencias-viaje/): seis meses para tres de ellas y tres meses para otra"),
-             ("Dejadas en manos de Hacienda", num(k["remitida"]), "en ninguna consta que se haya fijado"),
+             ("Dejadas en manos de Hacienda", num(k["remitida"]), "que no publica a quién se la pone. En 2025 tramitó [cinco casos de cárteles](#esperan)"),
              ("Duración máxima", "3 años", f"y el procedimiento caduca si no empieza en los tres años siguientes a que la multa sea firme ([artículo 72]({LCSP}#a7-4))")]
     q, fld = kit.faq([
         ("¿Una empresa multada por pactar concursos puede seguir ganando contratos públicos?", "Sí, mientras no haya una prohibición de contratar en vigor con su alcance y su duración fijados. Tener la multa no basta."),
         ("¿Quién fija la prohibición de contratar?", "La propia decisión que impone la multa, si dice a qué contratos afecta y cuánto dura. Si no lo dice, el Ministerio de Hacienda, a propuesta de la Junta Consultiva de Contratación Pública del Estado."),
-        ("¿Se puede consultar qué empresas la tienen?", "No hay una lista pública del Estado. Hacienda remite al certificado de cada empresa en el registro oficial de licitadores. Andalucía y Aragón sí publican la suya."),
+        ("¿Se puede consultar qué empresas la tienen?", f"No hay una lista pública del Estado. Hacienda remite al certificado de cada empresa en el registro oficial de licitadores. Cinco comunidades sí publican la suya, y [las hemos juntado en una tabla](/{LISTED})."),
         ("¿Puede librarse una empresa?", "Sí. La ley la excluye si paga la multa, o se compromete a pagarla, y toma medidas para no repetir la infracción. Delatar el pacto cuenta entre esas medidas."),
     ])
     body = (tiles(top_tiles) + ban_steps(d)
@@ -464,33 +493,44 @@ def ban_page(d: Data) -> Page:
                       prose(f"Entre el {fecha(j['ban_window']['days'][0])} y el {fecha(j['ban_window']['days'][1])}, las fechas que el registro dio a la prohibición de Viajes El Corte Inglés, las cuatro agencias ganaron {num(b_total['n'])} contratos públicos por {big_eur(b_total['money'])}: "
                             + join([f"{n} ({big_eur(win[t]['money'])})" for n, t in (("IAG7", "A84523505"), ("Viajes El Corte Inglés", "A28229813"), ("Ávoris", "B07012107"), ("Nautalia", "B86049137"))])
                             + ". La de Viajes El Corte Inglés estuvo suspendida desde enero. De las otras tres no hay ningún documento público que diga si la prohibición llegó a estar en vigor, así que no se puede saber si esos contratos eran compatibles con ella."), id="agencias-de-viajes")
-            + section(f"Las {num(k['remitida'])} decisiones que esperan", prose(
-                f"En {num(k['remitida'])} casos la CNMC envió la decisión a la Junta Consultiva para que se fijara la prohibición. No hemos encontrado ningún acuerdo que lo haga en las páginas de la CNMC y de Hacienda ni en las listas de Andalucía y Aragón. En 2020, un letrado de la CNMC escribió que ni siquiera se había empezado:"), say("ninguno"),
-                prose(f"En esos casos hay {num(w['fines'])} multas que un tribunal ha confirmado o rebajado. Las {num(w['firms'])} empresas que hemos podido seguir han ganado {num(w['money'] / 1e6)} millones en contratos desde 2024: {num(w['indra'] / 1e6)} son de Indra, casi todos de Defensa, y {num((w['money'] - w['indra']) / 1e6)} de las otras {num(w['firms'] - 1)}. Es legal: no hay prohibición fijada.",
+            + section(f"Las {num(k['remitida'])} decisiones enviadas a Hacienda", prose(
+                f"En {num(k['remitida'])} casos la CNMC envió la decisión a la Junta Consultiva para que se fijara la prohibición. En 2020, un letrado de la CNMC escribió que ni siquiera se había empezado:"), say("ninguno"),
+                prose(f"Ahora sí se tramitan algunas. La [Oficina de Supervisión de la Contratación]({OIRESCON}) cuenta **cinco casos por cárteles en 2025** y tres por otros pactos contra la competencia en 2024. El informe no dice de qué empresas ni cuáles acabaron en prohibición. De los {num(d.lists['informe']['junta']['total'])} casos de todo tipo que llegaron a la junta estatal en 2025, {num(d.lists['informe']['medidas']['2025'][0])} se cerraron sin ella porque la empresa pagó y tomó medidas.",
+                      f"Una empresa de estos casos sí aparece en la [lista que publica Cataluña]({d.lists['listas']['Cataluña']['url']}). **Instalaciones Inabensa**, multada en la [{low(rail['name'])}]({d.url(rail)}), no puede contratar con ninguna administración entre el {fecha(ina['desde'])} y el {fecha(ina['hasta'])}: {num(months)} meses. La lista dice que es por una sanción firme, sin decir cuál. {'Desde que empezó no ha ganado ningún contrato público' if not after['despues']['n'] + after['dentro']['n'] + after['dudoso']['n'] else 'Desde que empezó ha ganado contratos públicos'}, según las adjudicaciones publicadas hasta el {fecha(d.lists['hasta'])}.",
+                      f"Otras {SMALL[len(others)]} empresas multadas en estos casos están en las listas de las comunidades por motivos distintos:"),
+                bullets([s + "." for s in others]),
+                prose(f"En las {num(k['remitida'])} decisiones hay {num(w['fines'])} multas que un tribunal ha confirmado o rebajado. Las {num(w['firms'])} empresas que hemos podido seguir han ganado {num(w['money'] / 1e6)} millones en contratos desde 2024: {num(w['indra'] / 1e6)} son de Indra, casi todos de Defensa, y {num((w['money'] - w['indra']) / 1e6)} de las otras {num(w['firms'] - 1)}. Es legal mientras la prohibición no esté en vigor. Si Hacienda se la ha puesto a alguna más, no se puede saber sin pedir su certificado.",
                       f"El plazo corre. La página de la CNMC marca como firmes {num(clock[1])} sentencias de {fecha(clock[2][:7])} sobre la [{low(d.by[clock[0]]['name'])}]({d.url(d.by[clock[0]])}). Si los tres años cuentan desde ese día, el procedimiento de esas empresas tiene que empezar antes de que acabe {fecha(until)}."),
                 table(["Caso", "Decisión", "Multas"], [[link(d.url(c), c["name"]), (day(c["date"]), c["date"]), cap(tally(c))] for c in sent], raw=(0,)), id="esperan")
             + section("Las prohibiciones que ha fijado la CNMC", prose(f"Son {SMALL[len(b['fixed'])]} decisiones desde julio de 2025. Una es de concursos públicos pactados; las demás castigan otras conductas."),
                       table(["Empresas", "Por qué", ("Meses", "n"), "Decisión"], [[x["who"], cap(x["about"]), x["months"], f"{link(x['url'], x['number'])}, {day(x['date'])}"] for x in b["fixed"]], raw=(3,), sort=False), id="fijadas")
+            + section("En Cataluña la fija quien pone la multa", prose(
+                f"La Autoridad Catalana de la Competencia ha fijado la prohibición en su propia decisión {SMALL[len(acco)]} veces desde diciembre de 2019, todas por pactar concursos públicos: radares del tiempo, el autobús al aeropuerto de Barcelona, servicios de playa, pruebas médicas o el metro.",
+                f"Varias empresas recurrieron. Entre diciembre de 2025 y febrero de 2026, el Tribunal Supremo le ha dado la razón a la autoridad en tres sentencias: [la primera]({RULINGS}20251216-STS-MCV_censurat.pdf) dice que puede fijar en la misma decisión a qué contratos afecta y cuánto dura. Hoy tienen la prohibición en vigor {SMALL[len(active)]} de esas empresas.",
+                f"[Las {SMALL[len(acco)]} decisiones, sus fechas y qué han ganado entretanto](/{LISTED}#competencia)"), id="cataluna")
             + section("Dónde se publica", prose(f"Las prohibiciones se apuntan en el registro oficial de licitadores del Estado, el ROLECE. Hacienda ya no publica la lista. Su página dice que las prohibiciones"), say("certificado"),
-                      prose("Ese certificado se pide empresa a empresa. Dos comunidades sí publican una lista, y en ninguna está una empresa de estos casos:"),
-                      bullets([f"**[{name}]({u}).** {num(n)} prohibiciones el {fecha(a)}. {note}" + (" Ninguna es por falsear la competencia." if name == "Andalucía" else " La lista no dice la causa de cada una.") for name, u, a, n, note in regions]), id="donde")
+                      prose(f"Ese certificado se pide empresa a empresa. {join(list(d.lists['listas']))} sí publican la lista de las suyas. Están todas en [Empresas con prohibición de contratar](/{LISTED}), con el organismo, el motivo y las fechas."), id="donde")
             + section("Cómo lo hacen fuera", prose(f"La [directiva europea de contratos]({law['directiva']['url']}) permite dejar fuera de un concurso a una empresa cuando el organismo tiene «{law['directiva']['quote']}», sin esperar a una prohibición general.",
                       f"En Alemania, las multas por cártel de 50.000 € o más se anotan en un [registro oficial]({law['alemania']['url']}), y la Administración tiene que consultarlo antes de adjudicar contratos de 30.000 € o más."), id="fuera")
             + section("Qué no dicen estos datos", bullets([
-                "**Que no se haya fijado ninguna otra prohibición.** Decimos que no consta en fuentes públicas. Podría estar en el certificado de una empresa sin que nadie lo haya publicado.",
+                "**A qué otras empresas se la ha puesto Hacienda.** El registro del Estado contesta empresa a empresa y pide un certificado electrónico. Puede haber más de las que aparecen aquí.",
+                "**Qué sanción hay detrás de cada prohibición.** Las listas de las comunidades citan el artículo de la ley, no el expediente.",
                 "**Si una empresa ha evitado la prohibición** pagando y tomando medidas. Tampoco se publica.",
                 "**Si un organismo concreto ha dejado fuera de su concurso a una empresa multada.** No hay un registro de esas exclusiones."]), id="limites") + q
             + section("Fuentes", sources([
                 ("Ley 9/2017 de Contratos del Sector Público", LCSP, "artículos 71, 72 y 73"), ("Comunicación 1/2023 de la CNMC", law["desde"]["url"], "criterios para fijar la prohibición"),
                 ("Tribunal Administrativo Central de Recursos Contractuales, resolución 1014/2026", law["inscrita"]["url"], "el caso de Viajes El Corte Inglés"), ("Ministerio de Hacienda, prohibiciones de contratar", law["certificado"]["url"], "dónde se consultan"),
+                ("Oficina Independiente de Regulación y Supervisión de la Contratación, informe de 2026, módulo VII", OIRESCON, "prohibiciones tramitadas por la Junta Consultiva en 2024 y 2025, páginas 111 a 123"),
+                ("Listas de prohibiciones de las comunidades", f"/{LISTED}#fuentes", f"leídas el {fecha(d.lists['leido'])}"),
                 ("CNMC, buscador de expedientes", CNMC, f"decisiones y sentencias, descargadas el {fecha(j['asof'])}")]),
                 prose(f"[Descargar las prohibiciones fijadas]({CSV}prohibiciones-fijadas.csv) y [las {num(len(d.cases))} decisiones]({CSV}decisiones.csv)."), id="fuentes"))
-    p = Page(path=BAN, title=f"Prohibición de contratar por cártel: {num(k['fijada'])} fijada en {num(len(d.cases))} casos", crumb="Prohibición de contratar",
-             description=f"{num(used)} decisiones sobre concursos pactados invocan la prohibición de contratar con la Administración y una la fija. Quién la decide, cuánto dura, cuándo caduca y dónde se publica.",
-             h1=f"{num(used)} decisiones invocan la prohibición de contratar por pactar concursos; una la fija", eyebrow="Contratos públicos · cárteles",
-             dek=f"Las otras {num(k['remitida'])} la dejan en manos de Hacienda y ninguna fuente pública dice que se haya llegado a fijar. La única fijada, la de cuatro agencias de viajes, quedó suspendida para una de ellas al mes de empezar.",
+    p = Page(path=BAN, title="Prohibición de contratar por cártel: quién la fija y cuánto dura", crumb="Prohibición de contratar",
+             description=f"De {num(len(d.cases))} decisiones de la CNMC sobre concursos pactados, {num(used)} invocan la prohibición de contratar y una la fija. Hacienda tramitó cinco casos de cárteles en 2025 y no dice cuáles.",
+             h1=f"{num(used)} decisiones de la CNMC invocan la prohibición de contratar por pactar concursos; una la fija", eyebrow="Contratos públicos · cárteles",
+             dek=f"Las otras {num(k['remitida'])} la dejan en manos de Hacienda, que tramitó **cinco casos de cárteles en 2025** y no publica cuáles. Una de las multadas en estos casos, Instalaciones Inabensa, está en la lista de Cataluña: no puede contratar con ninguna administración hasta {fecha(ina['hasta'][:7])}.",
              body=body, kind="article", published=PUBLISHED, modified=j["asof"], crumbs=crumbs(), style=STYLE)
     p.ld = [fld]
+    p.links = [("Empresas con prohibición de contratar", f"/{LISTED}"), ("Los casos", f"/{BASE}")]
     return done(p)
 
 
@@ -706,16 +746,17 @@ def ban_text(d: Data, c: dict) -> str:
     if c["ban"] == "fijada":
         t = "La decisión la fija: seis meses para Viajes El Corte Inglés, Nautalia y Ávoris, y tres para IAG7, en todo el territorio nacional. La de Viajes El Corte Inglés quedó suspendida en enero de 2026, con efecto desde el primer día. De las otras tres no hay ningún documento público que diga si llegó a estar en vigor."
     elif c["ban"] == "remitida":
-        t = "No consta. La decisión la invoca y la envía a la Junta Consultiva de Contratación Pública del Estado para que se fije a qué contratos afecta y cuánto dura. No hemos encontrado ningún acuerdo que la fije."
+        t = "La decisión la invoca y la envía a la Junta Consultiva de Contratación Pública del Estado para que se fije a qué contratos afecta y cuánto dura. Hacienda no publica a qué empresas se la ha puesto."
         if c["id"] == "electrificacion-ferroviaria":
             t += " Alstom y Siemens quedaron fuera de ella por haber colaborado con la investigación."
     elif c["ban"] == "mencionada":
-        t = "No consta. La decisión habla de la prohibición de contratar, pero no la aplica."
+        t = "La decisión habla de la prohibición de contratar, pero no la aplica."
     else:
-        t = "No consta. La decisión no habla de ella."
+        t = "La decisión no habla de ella."
     if not late:
         t += f" Según la CNMC, no alcanza a conductas que acabaron antes del {fecha(d.d['ban']['from'])}, como esta ([Comunicación 1/2023]({law['desde']['url']}))."
-    return t
+    bans = d.bans(c)
+    return t + (f" Las listas que publican cinco comunidades sí recogen esto: {join(bans)}. [Todas las empresas con prohibición de contratar](/{LISTED})." if bans else f" Ninguna de estas empresas está en las [listas que publican cinco comunidades](/{LISTED})." if c["ban"] != "fijada" else "")
 
 
 def steps(d: Data, c: dict) -> str:
