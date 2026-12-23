@@ -64,8 +64,14 @@ class Ctx:
 
 def modules(only: str) -> list[str]:
     names = sorted(p.stem for p in (HERE / "pages").glob("*.py") if p.stem != "__init__")
-    waiting = {s.get("module") for s in kit.SECTIONS if not s["live"]}
+    waiting = {m for s in kit.SECTIONS if not s["live"] for m in (s.get("module"), *s.get("also", ()))}
     return [n for n in names if (re.search(only, n) if only else n not in waiting)]
+
+
+def unlisted(ctx: Ctx) -> list[str]:
+    """Open files on disk that no live section describes: Next.js copies them with public/, and they must not ship yet."""
+    listed = {f for d in importlib.import_module("catalog").published(ctx) for f in d["files"]}
+    return [rel for p in (PUBLIC / "datos").rglob("*") if p.is_file() and (rel := p.relative_to(PUBLIC).as_posix()) not in listed]
 
 
 def main() -> int:
@@ -113,10 +119,13 @@ def main() -> int:
         path.write_text(doc, encoding="utf-8")
         total += len(doc.encode())
     if not a.only:
+        hidden = set(unlisted(ctx))
+        for rel in hidden:
+            (a.out / rel).unlink(missing_ok=True)
         for h, src in hrefs.items():
-            if not h or h in seen or (a.out / h).is_file() or (PUBLIC / h).is_file() or not (h.startswith(OWNED) or site):
+            if not h or h in seen or (a.out / h).is_file() or (a.out / h / "index.html").is_file():
                 continue
-            if not (a.out / h / "index.html").is_file():
+            if site or h in hidden or h.startswith(OWNED) and not (PUBLIC / h).is_file():
                 errors.append(f"{src}: broken link to /{h}")
     if errors:
         print("\n".join(errors[:40]), file=sys.stderr)

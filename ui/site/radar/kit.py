@@ -141,6 +141,7 @@ class Page:
     brand: bool = True             # False drops " | Vota Con La Chola" from <title> (long names)
     hero: str = ""                 # HTML that replaces the standard title block (home page)
     cls: str = ""                  # extra class on <main>: "perfil" keeps small charts in the text column
+    style: str = ""                # CSS of one section only; what two sections share goes to radar.css
 
 
 def json_ld(blocks: list[dict]) -> str:
@@ -213,6 +214,7 @@ def render(p: Page, css: str, js: str, nav_items=NAV) -> str:
         f'<meta property="og:image" content="{SITE}{p.image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(p.image_alt or p.title)}">',
         f'<meta name="twitter:card" content="summary_large_image">',
         f'<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="{css}">',
+        f"<style>{p.style}</style>" if p.style else "",
         f'<script src="{js}" defer></script>' if p.script else "",
         json_ld(ld),
     ]
@@ -226,7 +228,7 @@ def render(p: Page, css: str, js: str, nav_items=NAV) -> str:
         + glue(f"<h1>{esc(p.h1)}</h1>" + (f'<p class="dek">{md(p.dek)}</p>' if p.dek else "")) + quick
         + "</header>") + f"{glue(p.body)}</main>"
         f'<footer class="foot"><p><strong>{BRAND}</strong> publica datos públicos de España con la fuente oficial a un clic. '
-        f'Un aviso no es una acusación: señala un dato que merece explicación, no un delito.</p>'
+        f'Que un dato se salga de lo normal no es una acusación: conviene pedir una explicación.</p>'
         f'<p>{link("/datos/", "Descargar los datos")} · {link("/metodologia-integridad/", "Cómo se hace")} · {link(REPO, "Código abierto")} · '
         f'{link(REPO + "/issues", "Avisar de un error")}</p></footer></body></html>'
     )
@@ -253,6 +255,9 @@ def section(h2: str, *blocks: str, id: str | None = None) -> str:
     return f'<section id="{id or slug(h2)}"><h2>{esc(h2)}</h2>{"".join(blocks)}</section>'
 
 
+WHOLE = 25
+
+
 def table(cols: list, rows: list[list], *, caption: str = "", sort: bool = True, limit_note: str = "", filter_label: str = "", raw: tuple[int, ...] = ()) -> str:
     """cols: names, or (name, "n") for right-aligned numbers. A cell may be (shown, sort value). Columns in `raw` hold HTML."""
     heads = [(c, "") if isinstance(c, str) else c for c in cols]
@@ -269,7 +274,8 @@ def table(cols: list, rows: list[list], *, caption: str = "", sort: bool = True,
     flt = f'<label class="filter">{esc(filter_label)}<input type="search" data-filter autocomplete="off"></label>' if filter_label else ""
     cap = f"<caption>{md(caption)}</caption>" if caption else ""
     note = f'<p class="note">{md(limit_note)}</p>' if limit_note else ""
-    return f'<div class="tw">{flt}<div class="ts"><table{" data-sort" if sort else ""}>{cap}<thead><tr>{th}</tr></thead><tbody>{"".join(out)}</tbody></table></div>{note}</div>'
+    whole = len(rows) <= WHOLE and not filter_label  # short tables show every row instead of scrolling inside the page
+    return f'<div class="tw">{flt}<div class="ts{" whole" if whole else ""}"><table{" data-sort" if sort else ""}>{cap}<thead><tr>{th}</tr></thead><tbody>{"".join(out)}</tbody></table></div>{note}</div>'
 
 
 def figure(id: str, title: str, chart: str, *, dek: str = "", source: str = "", table_html: str = "", notes: str = "") -> str:
@@ -415,7 +421,7 @@ def _place(points: list[dict], px, py, w: float, right: float, topm: float, bloc
 
 
 def _scatter(points, w, h, cls, xlabel, ylabel, xfmt, yfmt, logx, xref, yref) -> str:
-    left, right, topm, bottom = (58, 16, 26, 46) if w > 500 else (44, 10, 24, 44)
+    left, right, topm, bottom = (58, 16, 26, 46) if w > 500 else (44, 10, 24 + 14 * (len(ylabel) * 6.4 > w - 20), 44 + 14 * (len(xlabel) * 6.4 > w - 20))
     xmax, ymax_ = max(p["x"] for p in points), max(p["y"] for p in points) * 1.05
     if logx:
         lo, hi = math.floor(math.log10(min(p["x"] for p in points))), math.ceil(math.log10(xmax))
@@ -444,7 +450,15 @@ def _scatter(points, w, h, cls, xlabel, ylabel, xfmt, yfmt, logx, xref, yref) ->
         o.append(f'<circle class="pt" cx="{px(p["x"]):.1f}" cy="{py(p["y"]):.1f}" r="{p["size"]:.1f}" fill="{p.get("color") or SERIES[0]}" data-tip="{esc(p["name"])}: {esc(xfmt(p["x"]))} · {esc(yfmt(p["y"]))}"/>')
     for lx, ly, anchor, name in _place(pts, px, py, w, right, topm, blocked):
         o.append(f'<text class="pl" x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}">{esc(name)}</text>')
-    o.append(f'<text class="al" x="{(w + left) / 2:.0f}" y="{h - 6}" text-anchor="middle">{esc(xlabel)}</text><text class="al" x="4" y="12">{esc(ylabel)}</text></svg>')
+    def label(text: str, x: float, y: float, anchor: str, up: bool) -> str:
+        words, rows = text.split(" "), [""]
+        for word in words:
+            if len(rows[-1]) + len(word) > (w - 20) / 6.4 and rows[-1]:
+                rows.append("")
+            rows[-1] = f"{rows[-1]} {word}".strip()
+        first = y - 14 * (len(rows) - 1) if up else y
+        return "".join(f'<text class="al" x="{x:.0f}" y="{first + 14 * k:.0f}" text-anchor="{anchor}">{esc(r)}</text>' for k, r in enumerate(rows))
+    o.append(label(xlabel, w / 2 if w < 500 else (w + left) / 2, h - 6, "middle", True) + label(ylabel, 4, 12, "start", False) + "</svg>")
     return "".join(o)
 
 
@@ -495,6 +509,55 @@ def stacked(rows: list[tuple[str, list[float]]], names: list[str], colors: list[
                        for v, n, c in zip(parts, names, colors) if v)
         out.append(f'<li><span class="bl">{esc(label)}</span><span class="st">{segs}</span></li>')
     return legend(list(zip(names, colors))) + f'<ul class="stk">{"".join(out)}</ul>'
+
+
+def _histogram(panels, step, xfmt, yfmt, w: int, h: int, cls: str) -> str:
+    left, right, head, foot = 44, 24, 34, 30
+    lo, hi = panels[0][1][0][0] - step, panels[0][1][-1][0]
+    top = max(v for _, pts, _ in panels for _, v in pts) * 1.04
+    ticks = nice_ticks(0, top, 4)
+    px = lambda x: left + (x - lo) / (hi - lo) * (w - left - right)  # noqa: E731
+    o = [f'<svg class="{cls}" viewBox="0 0 {w} {h * len(panels)}" role="img" aria-label="{esc("; ".join(p[0] for p in panels))}">']
+    for k, (name, pts, limit) in enumerate(panels):
+        y0 = h * k
+        py = lambda v: y0 + h - foot - v / top * (h - head - foot)  # noqa: B023, E731
+        o.append(f'<text class="hd" x="0" y="{y0 + 15}">{esc(name)}</text>')
+        for t in ticks:
+            o.append(f'<line class="gr" x1="{left}" x2="{w - right}" y1="{py(t):.1f}" y2="{py(t):.1f}"/><text class="tk" x="{left - 6}" y="{py(t) + 4:.1f}" text-anchor="end">{esc(yfmt(t))}</text>')
+        for upper, v in pts:
+            near = 0.9 * limit < upper <= limit
+            x, bw = px(upper - step), px(upper) - px(upper - step)
+            o.append(f'<rect x="{x + 0.75:.1f}" y="{py(v):.1f}" width="{bw - 1.5:.1f}" height="{max(0.0, py(0) - py(v)):.1f}" rx="{min(2.0, bw / 4):.1f}" fill="{"#d84a32" if near else "#7fa3cc"}" data-tip="De {esc(xfmt(upper - step))} a {esc(xfmt(upper))}: {esc(num(v, 1))} %"/>')
+        o.append(f'<line class="rf" x1="{px(limit):.1f}" x2="{px(limit):.1f}" y1="{y0 + head - 8}" y2="{py(0):.1f}"/>')
+        for x in nice_ticks(lo, hi, 7 if w > 500 else 3):
+            o.append(f'<text class="tk" x="{px(x):.1f}" y="{py(0) + 17:.1f}" text-anchor="middle">{esc(xfmt(x))}</text>')
+    return "".join(o) + "</svg>"
+
+
+def histogram(panels: list[tuple[str, list[tuple[float, float]], float]], step: float, xfmt=eur, yfmt=pct) -> str:
+    """Stacked histograms on shared axes. panels: (title, [(upper bound of the band, value)], limit).
+
+    The bands in the last tenth under each limit take the warning color; the limit is the dashed line."""
+    return (legend([("Contratos", "#7fa3cc"), ("Último 10 % antes del límite", "#d84a32")])
+            + f'<div class="chart">{_histogram(panels, step, xfmt, yfmt, 1100, 210, "w")}{_histogram(panels, step, xfmt, yfmt, 380, 170, "p")}</div>')
+
+
+def heat(rows: list[str], cols: list[str], cells: dict[tuple[str, str], tuple[float, str] | None], *, corner: str, fmt=lambda v: pct(v, 0)) -> str:
+    """Matrix on one 0-100 scale, one hue from pale to mid blue so the figures stay readable. cells: (row, col) -> (value, note).
+
+    A missing cell says why in the figure notes; the note of each cell goes in the tooltip."""
+    def shade(v: float) -> str:
+        a, b = (240, 244, 249), (111, 168, 232)
+        return "#" + "".join(f"{round(x + (y - x) * min(1.0, v / 100)):02x}" for x, y in zip(a, b))
+    head = "".join(f'<th scope="col">{esc(c)}</th>' for c in cols)
+    body = []
+    for r in rows:
+        tds = []
+        for c in cols:
+            cell = cells.get((r, c))
+            tds.append(f'<td style="background:{shade(cell[0])}" data-tip="{esc(cell[1])}">{esc(fmt(cell[0]))}</td>' if cell else '<td class="nd">–</td>')
+        body.append(f'<tr><th scope="row">{esc(r)}</th>{"".join(tds)}</tr>')
+    return f'<div class="ts"><table class="heat"><thead><tr><td class="co">{esc(corner)}</td>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
 
 
 def callout(text: str) -> str:
