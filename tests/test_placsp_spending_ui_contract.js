@@ -28,7 +28,7 @@ test("spending route renders every real public award without truncation", () => 
 
 test("spending route exposes exact actors, amounts, and official evidence", () => {
   const page = readRepoFile("ui/site/app/spending/page.js");
-  const home = readRepoFile("ui/site/app/page.js");
+  const home = readRepoFile("ui/site/radar/pages/portada.py");
   const catalog = readRepoFile("ui/site/app/siteCatalog.mjs");
   const routeAudit = readRepoFile("scripts/audit_public_routes.js");
 
@@ -36,7 +36,7 @@ test("spending route exposes exact actors, amounts, and official evidence", () =
   assert.match(page, /Importe adjudicado sin impuestos/);
   assert.match(page, /Adjudicado no significa pagado/);
   assert.match(page, /Abrir expediente oficial/);
-  assert.match(home, /href: "\/spending\/"/);
+  assert.match(home, /"\/spending\/"/);
   assert.match(catalog, /path: "\/spending\/data\/placsp-sample\.json"/);
   assert.match(routeAudit, /"\/spending\/"/);
   assert.match(routeAudit, /"\/spending\/data\/placsp-sample\.json"/);

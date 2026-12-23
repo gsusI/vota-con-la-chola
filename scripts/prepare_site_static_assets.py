@@ -35,6 +35,8 @@ HEADERS = """/*
   Cache-Control: public, max-age=31536000, immutable
 /_next/static/media/*
   Cache-Control: public, max-age=31536000, immutable
+/radar/*
+  Cache-Control: public, max-age=31536000, immutable
 """
 # Not immutable: /_next/static/runtime/webpack.js keeps its name across builds (ui/site/next.config.mjs).
 

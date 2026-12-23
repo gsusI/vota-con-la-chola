@@ -28,7 +28,7 @@ test("agreements route renders every real record without truncation", () => {
 
 test("agreements route exposes actors, exact evidence, and inference limits", () => {
   const page = readRepoFile("ui/site/app/agreements/page.js");
-  const home = readRepoFile("ui/site/app/page.js");
+  const home = readRepoFile("ui/site/radar/pages/portada.py");
   const catalog = readRepoFile("ui/site/app/siteCatalog.mjs");
   const routeAudit = readRepoFile("scripts/audit_public_routes.js");
 
@@ -37,7 +37,7 @@ test("agreements route exposes actors, exact evidence, and inference limits", ()
   assert.match(page, /no afirmada/);
   assert.match(page, /Abrir referencia oficial/);
   assert.match(page, /party\.source_label/);
-  assert.match(home, /href: "\/agreements\/"/);
+  assert.match(home, /"\/agreements\/"/);
   assert.match(catalog, /path: "\/agreements\/data\/moncloa-sample\.json"/);
   assert.match(routeAudit, /"\/agreements\/"/);
   assert.match(routeAudit, /"\/agreements\/data\/moncloa-sample\.json"/);

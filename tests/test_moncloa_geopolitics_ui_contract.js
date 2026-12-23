@@ -32,7 +32,7 @@ test("geopolitics route renders every real action without truncation", () => {
 
 test("geopolitics route exposes actors, source evidence, and legal-stage limits", () => {
   const page = readRepoFile("ui/site/app/geopolitics/page.js");
-  const home = readRepoFile("ui/site/app/page.js");
+  const home = readRepoFile("ui/site/radar/pages/portada.py");
   const catalog = readRepoFile("ui/site/app/siteCatalog.mjs");
   const breadcrumbs = readRepoFile(
     "ui/site/app/components/Breadcrumbs.js",
@@ -45,7 +45,7 @@ test("geopolitics route exposes actors, source evidence, and legal-stage limits"
   assert.match(page, /actor\.source_label/);
   assert.match(page, /evidence\?\.exact_quote/);
   assert.match(page, /Abrir referencia oficial/);
-  assert.match(home, /href: "\/geopolitics\/"/);
+  assert.match(home, /"\/geopolitics\/"/);
   assert.match(catalog, /path: "\/geopolitics\/data\/moncloa-sample\.json"/);
   assert.match(breadcrumbs, /geopolitics: "Geopolítica"/);
   assert.match(routeAudit, /"\/geopolitics\/"/);

@@ -4,7 +4,7 @@ const path = require("node:path");
 const test = require("node:test");
 
 const pageSource = fs.readFileSync(
-  path.join(__dirname, "..", "ui", "site", "app", "page.js"),
+  path.join(__dirname, "..", "ui", "site", "radar", "pages", "portada.py"),
   "utf8",
 );
 
@@ -21,31 +21,26 @@ const expectedRoutes = [
   "/explorer-sources/",
   "/parliamentary-accountability/",
   "/initiative-lifecycle/",
-  "/elections-behavior/",
   "/calendario-electoral/",
   "/elecciones/andalucia-2026/",
   "/political-positions/",
   "/explorer/",
-  "/legal-sanctions/",
   "/policy-outcomes/",
 ];
 
 test("homepage keeps every public entry route wired", () => {
   for (const route of expectedRoutes) {
-    assert.match(pageSource, new RegExp(`href: "${route.replace(/[/?]/g, "\\$&")}"`));
+    assert.match(pageSource, new RegExp(`"${route.replace(/[/?]/g, "\\$&")}"`));
   }
 });
 
-test("homepage rendered structure has semantic classes", () => {
-  for (const className of [
-    "homepage-hero",
-    "homepage-primary-link",
-    "homepage-signal-panel",
-    "homepage-route-group",
-    "homepage-route-link",
-    "homepage-proof",
-  ]) {
-    assert.match(pageSource, new RegExp(`className="${className}`));
+test("homepage does not send readers to pages whose dataset is empty", () => {
+  for (const route of ["/legal-sanctions/", "/elections-behavior/"]) assert.ok(!pageSource.includes(`"${route}"`), route);
+});
+
+test("homepage leads with findings, the town finder and the voting aid", () => {
+  for (const marker of ["Lo que dicen los datos oficiales", 'class="finder"', 'href="/citizen/vota/"', "accounts_map"]) {
+    assert.ok(pageSource.includes(marker), marker);
   }
 });
 

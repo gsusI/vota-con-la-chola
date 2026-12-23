@@ -141,12 +141,12 @@ test("election index points to the current receipt, not stale election metadata"
 
 test("homepage exposes the focused receipt", () => {
   const homeSource = fs.readFileSync(
-    path.join(root, "ui", "site", "app", "page.js"),
+    path.join(root, "ui", "site", "radar", "pages", "portada.py"),
     "utf8",
   );
 
-  assert.match(homeSource, /href: "\/elecciones\/andalucia-2026\/"/u);
-  assert.match(homeSource, /title: "El recibo del agua de Andalucía"/u);
+  assert.match(homeSource, /"\/elecciones\/andalucia-2026\/"/u);
+  assert.match(homeSource, /"El recibo del agua de Andalucía"/u);
   assert.match(homeSource, /Tres compromisos de investidura, estado verificable y fuentes oficiales/u);
 });
 

@@ -32,7 +32,7 @@ test("indicator route exposes the complete bounded real Eurostat slice", () => {
 
 test("indicator route states revision and causal limits in reader-facing language", () => {
   const page = readRepoFile("ui/site/app/indicators/page.js");
-  const home = readRepoFile("ui/site/app/page.js");
+  const home = readRepoFile("ui/site/radar/pages/portada.py");
   const catalog = readRepoFile("ui/site/app/siteCatalog.mjs");
   const breadcrumbs = readRepoFile("ui/site/app/components/Breadcrumbs.js");
   const routeAudit = readRepoFile("scripts/audit_public_routes.js");
@@ -42,7 +42,7 @@ test("indicator route states revision and causal limits in reader-facing languag
   assert.match(page, /pendiente de segunda captura/);
   assert.match(page, /No demuestra que una política, partido o cargo causara/);
   assert.match(page, /Todos los códigos oficiales|Toda la geografía española/);
-  assert.match(home, /href: "\/indicators\/"/);
+  assert.match(home, /"\/indicators\/"/);
   assert.match(catalog, /path: "\/indicators\/data\/eurostat-gdp-es\.json"/);
   assert.match(breadcrumbs, /indicators: "Indicadores"/);
   assert.match(routeAudit, /"\/indicators\/"/);

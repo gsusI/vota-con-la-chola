@@ -34,7 +34,7 @@ test("actor graph route uses only real public data and exposes bounded samples",
 
 test("actor graph route states identity and causal limits in citizen-facing language", () => {
   const page = readRepoFile("ui/site/app/actor-graph/page.js");
-  const home = readRepoFile("ui/site/app/page.js");
+  const home = readRepoFile("ui/site/radar/pages/portada.py");
   const catalog = readRepoFile("ui/site/app/siteCatalog.mjs");
   const breadcrumbs = readRepoFile("ui/site/app/components/Breadcrumbs.js");
   const routeAudit = readRepoFile("scripts/audit_public_routes.js");
@@ -45,7 +45,7 @@ test("actor graph route states identity and causal limits in citizen-facing lang
   assert.match(page, /no demuestra causalidad, influencia, mérito, culpa/);
   assert.match(page, /Nombres oficiales ocultados/);
   assert.match(page, /datos reales, cero filas sintéticas/);
-  assert.match(home, /href: "\/actor-graph\/"/);
+  assert.match(home, /"\/actor-graph\/"/);
   assert.match(catalog, /path: "\/actor-graph\/data\/graph\.json"/);
   assert.match(breadcrumbs, /"actor-graph": "Grafo de actores"/);
   assert.match(routeAudit, /"\/actor-graph\/"/);

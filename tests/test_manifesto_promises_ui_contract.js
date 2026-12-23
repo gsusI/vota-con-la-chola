@@ -26,14 +26,14 @@ test("promises route renders every reviewed real public item", () => {
 
 test("promises route exposes official evidence and public machine-readable data", () => {
   const page = readRepoFile("ui/site/app/promises/page.js");
-  const home = readRepoFile("ui/site/app/page.js");
+  const home = readRepoFile("ui/site/radar/pages/portada.py");
   const catalog = readRepoFile("ui/site/app/siteCatalog.mjs");
   const routeAudit = readRepoFile("scripts/audit_public_routes.js");
 
   assert.match(page, /Abrir PDF oficial/);
   assert.match(page, /Lo dicho no es lo cumplido/);
   assert.match(page, /no afirma si se cumplieron/);
-  assert.match(home, /href: "\/promises\/"/);
+  assert.match(home, /"\/promises\/"/);
   assert.match(catalog, /path: "\/promises\/data\/bng-2023\.json"/);
   assert.match(routeAudit, /"\/promises\/"/);
   assert.match(routeAudit, /"\/promises\/data\/bng-2023\.json"/);

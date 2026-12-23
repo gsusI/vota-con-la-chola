@@ -78,12 +78,12 @@ test("comparison route is discoverable, auditable, semantic, and motion-safe", (
   const styles = readRepoFile(
     "ui/site/app/comparisons/comparisons.module.css",
   );
-  const home = readRepoFile("ui/site/app/page.js");
+  const home = readRepoFile("ui/site/radar/pages/portada.py");
   const catalog = readRepoFile("ui/site/app/siteCatalog.mjs");
   const breadcrumbs = readRepoFile("ui/site/app/components/Breadcrumbs.js");
   const routeAudit = readRepoFile("scripts/audit_public_routes.js");
 
-  assert.match(home, /href: "\/comparisons\/"/);
+  assert.match(home, /"\/comparisons\/"/);
   assert.match(catalog, /path: "\/comparisons\/data\/comparisons\.json"/);
   assert.match(breadcrumbs, /comparisons: "Dicho frente a hecho"/);
   assert.match(routeAudit, /"\/comparisons\/"/);

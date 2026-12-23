@@ -35,7 +35,7 @@ function formatBreadcrumb(segment, index, segments) {
     "initiative-id": "Iniciativa",
     "political-positions": "Posturas",
     "policy-outcomes": "Estado de resultados",
-    "legal-sanctions": "Cumplimiento legal",
+    "legal-sanctions": "Normas y sanciones",
     "obstruction-tracker": "Obstrucción de datos",
     transparency: "Transparencia",
     promises: "Promesas",
@@ -45,7 +45,7 @@ function formatBreadcrumb(segment, index, segments) {
     geopolitics: "Geopolítica",
     indicators: "Indicadores",
     "actor-graph": "Grafo de actores",
-    questions: "Q&A",
+    questions: "Preguntas",
     citizen: "Ciudadanía",
     vota: "¿Con quién coincides?",
     metodologia: "Cómo se hizo",
@@ -56,6 +56,31 @@ function formatBreadcrumb(segment, index, segments) {
     partidos: "Partidos",
     votacion: "Votación",
     mapa: "Mapa de partidos",
+    pregunta: "Preguntas",
+    "vote-explainer": "Votaciones explicadas",
+    "accountability-dossiers": "Registro de responsabilidades",
+    "accountability-evidence": "Preguntas con prueba",
+    "responsibility-explainer": "Casos de responsabilidad",
+    "dana-valencia-2024": "DANA de Valencia de 2024",
+    "cash-payment-limit-spain": "Límite de pagos en efectivo",
+    actors: "Actores",
+    issues: "Temas",
+    topics: "Temas",
+    decisions: "Decisiones",
+    elecciones: "Elecciones",
+    "andalucia-2026": "Andalucía 2026",
+    workbench: "Tabla de trabajo",
+    "calendario-electoral": "Calendario electoral",
+    "elections-behavior": "Antes y después de votar",
+    explorer: "Explorador",
+    "explorer-sources": "Fuentes",
+    "explorer-temas": "Temas y pruebas",
+    "explorer-votaciones": "Votaciones",
+    "explorer-politico": "Mandatos",
+    graph: "Grafo",
+    methods: "Datos y método",
+    datasets: "Archivos",
+    coverage: "Cobertura",
   };
 
   // Voting-aid version and share pages: /citizen/vota/v1/ and /citizen/vota/t/<statement>/.
@@ -154,7 +179,8 @@ function BreadcrumbTrail({ pathname, basePath, initiativeParam = null }) {
               {isLast ? (
                 <span className="site-breadcrumbs__current">{crumb.label}</span>
               ) : (
-                <Link className="site-breadcrumbs__link" href={crumb.href}>{crumb.label}</Link>
+                // The home page is not a Next.js page (ui/site/radar writes it), so its link is a plain one.
+                index === 0 ? <a className="site-breadcrumbs__link" href={crumb.href}>{crumb.label}</a> : <Link className="site-breadcrumbs__link" href={crumb.href}>{crumb.label}</Link>
               )}
             </li>
           );

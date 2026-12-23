@@ -25,7 +25,7 @@ test("obstruction tracker renders every real blocked source and scale gap", () =
 
 test("obstruction tracker exposes source evidence, policy and machine-readable feed", () => {
   const page = readRepoFile("ui/site/app/obstruction-tracker/page.js");
-  const home = readRepoFile("ui/site/app/page.js");
+  const home = readRepoFile("ui/site/radar/pages/portada.py");
   const catalog = readRepoFile("ui/site/app/siteCatalog.mjs");
   const routeAudit = readRepoFile("scripts/audit_public_routes.js");
 
@@ -34,7 +34,7 @@ test("obstruction tracker exposes source evidence, policy and machine-readable f
   assert.match(page, /No prueba por sí sola ilegalidad, intención ni corrupción/);
   assert.match(page, /incident\.evidence/);
   assert.match(page, /incident\.tracker_rows_impacted/);
-  assert.match(home, /href: "\/obstruction-tracker\/"/);
+  assert.match(home, /"\/obstruction-tracker\/"/);
   assert.match(catalog, /path: "\/obstruction-tracker\/data\/obstructions\.json"/);
   assert.match(routeAudit, /"\/obstruction-tracker\/"/);
   assert.match(routeAudit, /"\/obstruction-tracker\/data\/obstructions\.json"/);

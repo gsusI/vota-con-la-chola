@@ -1,6 +1,6 @@
 import "./globals.css";
 import Breadcrumbs from "./components/Breadcrumbs";
-import VotingAidBanner from "./components/VotingAidBanner";
+import SiteNav from "./components/SiteNav";
 import { Suspense } from "react";
 import { SITE_ORIGIN, resolveBasePath, siteCardImage } from "./path-utils.mjs";
 
@@ -11,7 +11,7 @@ export const metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   title: "Vota Con La Chola",
   description:
-    "Portal estático de Vota Con La Chola para ciudadanía, explorador y artefactos JSON reproducibles por corte.",
+    "Votos, contratos, sueldos y cuentas públicas de España, con la fuente oficial de cada dato.",
   icons: {
     icon: `${basePath}/favicon.svg`,
   },
@@ -23,7 +23,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="es">
       <body>
-        <VotingAidBanner />
+        <SiteNav />
         <Suspense fallback={null}>
           <Breadcrumbs />
         </Suspense>

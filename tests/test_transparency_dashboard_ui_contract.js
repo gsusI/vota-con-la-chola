@@ -24,7 +24,7 @@ test("transparency dashboard renders all traced metrics and real releases", () =
 
 test("transparency route exposes snapshot, freshness, obstruction and release-note flow", () => {
   const page = readRepoFile("ui/site/app/transparency/page.js");
-  const home = readRepoFile("ui/site/app/page.js");
+  const home = readRepoFile("ui/site/radar/pages/portada.py");
   const catalog = readRepoFile("ui/site/app/siteCatalog.mjs");
   const routeAudit = readRepoFile("scripts/audit_public_routes.js");
 
@@ -32,7 +32,7 @@ test("transparency route exposes snapshot, freshness, obstruction and release-no
   assert.match(page, /Salud de fuentes/);
   assert.match(page, /Cambios publicados/);
   assert.match(page, /Información personal oficial de dominio público: retenida/);
-  assert.match(home, /href: "\/transparency\/"/);
+  assert.match(home, /"\/transparency\/"/);
   assert.match(catalog, /path: "\/transparency\/data\/transparency\.json"/);
   assert.match(routeAudit, /"\/transparency\/"/);
   assert.match(routeAudit, /"\/transparency\/data\/transparency\.json"/);
