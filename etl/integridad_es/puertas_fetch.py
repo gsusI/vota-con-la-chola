@@ -65,9 +65,9 @@ def get(url: str, session: requests.Session) -> bytes:
     raise AssertionError
 
 
-def export(category: str, order: str, session: requests.Session) -> bytes:
+def export(category: str, order: str, session: requests.Session, page_url: str = "") -> bytes:
     """The XLSX of a whole register, from the download link of its list."""
-    page = get(LIST.format(category, order), session).decode("utf-8", "replace")
+    page = get(page_url or LIST.format(category, order), session).decode("utf-8", "replace")
     href = re.search(r'href="(/servicios-buscador/buscar/expTab\.htm\?[^"]+)"', page)
     if not href:
         raise SystemExit(f"{category}: the list has no download link any more")

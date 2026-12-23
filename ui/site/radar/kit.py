@@ -40,13 +40,13 @@ def slug(name: str) -> str:
 
 
 def num(v, dec: int = 0) -> str:
-    """1234567.8 -> 1.234.568 (Spanish separators)."""
+    """1234567.8 -> 1.234.568 (Spanish separators, and a minus sign instead of a hyphen)."""
     if v is None:
         return "sin dato"
     s = f"{round(v, dec):,.{dec}f}"
     if float(s.replace(",", "")) == 0:
         s = s.replace("-", "")
-    return s.replace(",", "·").replace(".", ",").replace("·", ".")
+    return s.replace(",", "·").replace(".", ",").replace("·", ".").replace("-", "\u2212")
 
 
 def pct(v, dec: int = 1) -> str:
@@ -202,8 +202,8 @@ def render(p: Page, css: str, js: str, nav_items=NAV) -> str:
     ld = [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u} for i, (n, u) in enumerate(trail)]}] + p.ld
     url = f"{SITE}/{p.path}"
     title = p.title if p.title.endswith(BRAND) or not p.brand else f"{p.title} | {BRAND}"
-    section = "/" + p.path.split("/")[0] + "/"
-    nav = "".join(f'<a href="{u}"{" aria-current=\"true\"" if u == section else ""}>{esc(n)}</a>' for n, u in nav_items)
+    here = max((u for _, u in nav_items if f"/{p.path}".startswith(u)), key=len, default="")
+    nav = "".join(f'<a href="{u}"{" aria-current=\"true\"" if u == here else ""}>{esc(n)}</a>' for n, u in nav_items)
     quick = f'<p class="quick">{"".join(link(u, n) for n, u in p.links)}</p>' if p.links else ""
     head = [
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
@@ -238,9 +238,9 @@ def render(p: Page, css: str, js: str, nav_items=NAV) -> str:
 # --- blocks -----------------------------------------------------------------------------------------------------------
 
 def stats(items: list[tuple[str, str, str]]) -> str:
-    """[(label, value, note)] -> tinted tiles; the note accepts inline markup."""
+    """[(label, value, note)] -> tinted tiles; the note accepts inline markup. "13.207 millones €" may break after the figure (see glue)."""
     return '<div class="stats">' + "".join(
-        f'<div class="stat"><span class="stat-l">{esc(a)}</span><span class="stat-v">{esc(b)}</span><span class="stat-n">{md(c)}</span></div>' for a, b, c in items) + "</div>"
+        f'<div class="stat"><span class="stat-l">{esc(a)}</span><span class="stat-v">{esc(b).replace(" mil", "&#32;mil")}</span><span class="stat-n">{md(c)}</span></div>' for a, b, c in items) + "</div>"
 
 
 def prose(*paras: str) -> str:
@@ -292,19 +292,20 @@ def legend(items: list[tuple[str, str]]) -> str:
 
 
 def bars(rows: list[tuple], fmt=num, *, top: float | None = None, ref: tuple[str, float] | None = None) -> str:
-    """Horizontal bars in HTML (text stays readable on phones). rows: (label, value[, href[, color[, note]]])."""
+    """Horizontal bars in HTML (text stays readable on phones). rows: (label, value[, href[, color[, note]]]). Negative values grow to the left of zero."""
     vals = [r[1] or 0 for r in rows]
-    top = top or max(vals + ([ref[1]] if ref else []) + [1e-9])
+    low = min(0, *vals)
+    top = (top or max(vals + ([ref[1]] if ref else []) + [1e-9])) - low
     out = []
     room = max(len(fmt(v)) for v in vals) + 1   # characters kept free for the value, so every bar shares one scale
     for r in rows:
         label, v = r[0], r[1] or 0
         href, color, note = (list(r[2:]) + [None] * 3)[:3]
         name = link(href, label) if href else esc(label)
-        c = f"background:{color};" if color else ""
+        c = (f"background:{color};" if color else "") + (f"--o:{(min(v, 0) - low) / top:.4f};" if low else "")
         out.append(f'<li><span class="bl">{name}{f"<small>{esc(note)}</small>" if note else ""}</span>'
-                   f'<span class="bt"><i style="{c}--w:{max(0.004, v / top) if v else 0:.4f}" data-tip="{esc(label)}: {esc(fmt(v))}"></i><b>{esc(fmt(v))}</b></span></li>')
-    extra = f' style="--v:{room}ch' + (f';--ref-n:{ref[1] / top:.3f}' if ref else "") + '"'
+                   f'<span class="bt"><i{" class=neg" if v < 0 else ""} style="{c}--w:{max(0.004, abs(v) / top) if v else 0:.4f}" data-tip="{esc(label)}: {esc(fmt(v))}"></i><b>{esc(fmt(v))}</b></span></li>')
+    extra = f' style="--v:{room}ch' + (f';--ref-n:{(ref[1] - low) / top:.3f}' if ref else "") + '"'
     rl = f'<p class="refl">Línea: {esc(ref[0])} ({esc(fmt(ref[1]))})</p>' if ref else ""
     return f'<ul class="bars{" hasref" if ref else ""}"{extra}>{"".join(out)}</ul>{rl}'
 
@@ -343,6 +344,7 @@ def columns(points: list[tuple[str, float | None]], fmt=num, *, ref: tuple[str, 
                 side = " r"
             elif peak != last and peak < k:
                 marks.discard(peak)
+    thin = math.ceil((6.3 * max(len(lab) for lab, _ in points) + 6) * n / 350 / every)
     cols = []
     for i, (lab, v) in enumerate(points):
         tip = f"{lab}: {fmt(v)}" if v is not None else f"{lab}: sin dato"
@@ -351,7 +353,7 @@ def columns(points: list[tuple[str, float | None]], fmt=num, *, ref: tuple[str, 
         up = i == last and h and reach - h > 1
         val = (f'<u style="height:{100 * (reach - h) / h:.0f}%"></u><b style="bottom:{100 * reach / h:.0f}%">' if up else "<b>") + f"{esc(fmt(v))}</b>" if i in marks else ""
         named = i in at if at is not None else i == n - 1 or (i % every == 0 and n - 1 - i >= min(every, 2))
-        lab_ = f"<span>{esc(lab)}</span>" if named else ""
+        lab_ = f'<span{" class=x" if at is None and (n - 1 - i) % (every * thin) else ""}>{esc(lab)}</span>' if named else ""
         cols.append(f'<li class="c{cls}" data-tip="{esc(tip)}"><i style="height:{h:.1f}%">{val}</i>{lab_}</li>')
     r = f'<div class="cref{side}" style="--y:{ref[1] / top:.3f}"><span>{esc(ref[0])}</span></div>' if ref else ""
     label = "; ".join(f"{a}: {fmt(b) if b is not None else 'sin dato'}" for a, b in points)
@@ -449,6 +451,7 @@ def _place(points: list[dict], px, py, w: float, right: float, topm: float, bloc
 def _scatter(points, w, h, cls, xlabel, ylabel, xfmt, yfmt, logx, xref, yref) -> str:
     left, right, topm, bottom = (58, 16, 26, 46) if w > 500 else (44, 10, 24 + 14 * (len(ylabel) * 6.4 > w - 20), 44 + 14 * (len(xlabel) * 6.4 > w - 20))
     xmax, ymax_ = max(p["x"] for p in points), max(p["y"] for p in points) * 1.05
+    left = max(left, round(10 + 6.6 * max(len(yfmt(t)) for t in nice_ticks(0, ymax_, 5))))
     if logx:
         lo, hi = math.floor(math.log10(min(p["x"] for p in points))), math.ceil(math.log10(xmax))
         px = lambda x: left + (math.log10(x) - lo) / (hi - lo) * (w - left - right)  # noqa: E731
@@ -533,15 +536,20 @@ def ink_on(color: str) -> str:
     return "#fff" if 1.05 / (lum + 0.05) >= 3 else "#14202b"
 
 
-def stacked(rows: list[tuple[str, list[float]]], names: list[str], colors: list[str], fmt=pct) -> str:
-    """100 % segmented bars, one per row; parts too narrow for their label keep it in the tooltip and the table."""
+def stacked(rows: list[tuple], names: list[str], colors: list[str], fmt=pct, *, total: bool = False) -> str:
+    """Segmented bars, one per row: (label, parts[, note]). Every row fills the width as 100 %; with total=True the bars keep their
+    real length on one shared scale, fmt receives the amounts and the sum goes at the end. Parts too narrow for their label keep it
+    in the tooltip and the table."""
     out = []
-    for label, parts in rows:
-        tot = sum(parts) or 1
-        segs = "".join(f'<i{" class=s" if 0.12 < v / tot < 0.2 else ""} style="width:{100 * v / tot:.2f}%;background:{c};color:{ink_on(c)}" data-tip="{esc(label)} · {esc(n)}: {esc(fmt(100 * v / tot))}">{esc(fmt(100 * v / tot)) if v / tot > 0.12 else ""}</i>'
-                       for v, n, c in zip(parts, names, colors) if v)
-        out.append(f'<li><span class="bl">{esc(label)}</span><span class="st">{segs}</span></li>')
-    return legend(list(zip(names, colors))) + f'<ul class="stk">{"".join(out)}</ul>'
+    most = max(sum(r[1]) for r in rows)
+    room = max(len(fmt(sum(r[1]))) for r in rows) + 1
+    for label, parts, *note in rows:
+        base = most if total else sum(parts) or 1
+        val = lambda v: fmt(v if total else 100 * v / base)  # noqa: B023, E731
+        segs = "".join(f'<i{" class=s" if 0.12 < v / base < (0.45 if total else 0.2) else ""} style="{"--w" if total else "width"}:{f"{v / base:.4f}" if total else f"{100 * v / base:.2f}%"};background:{c};color:{ink_on(c)}" '
+                       f'data-tip="{esc(label)} · {esc(n)}: {esc(val(v))}">{esc(val(v)) if v / base > 0.12 else ""}</i>' for v, n, c in zip(parts, names, colors) if v)
+        out.append(f'<li><span class="bl">{esc(label)}{f"<small>{esc(note[0])}</small>" if note else ""}</span><span class="st">{segs}{f"<b>{esc(val(sum(parts)))}</b>" if total else ""}</span></li>')
+    return legend(list(zip(names, colors))) + f'<ul class="stk{" abs" if total else ""}"{f" style=--v:{room}ch" if total else ""}>{"".join(out)}</ul>'
 
 
 def _histogram(panels, step, xfmt, yfmt, w: int, h: int, cls: str) -> str:

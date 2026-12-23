@@ -35,7 +35,7 @@
     });
   });
   $("[data-until]").forEach((el) => { const n = Math.round((new Date(el.dataset.until + "T12:00") - new Date().setHours(12, 0, 0, 0)) / 864e5); if (n >= 0) el.textContent = n > 1 ? `faltan ${n} días` : n ? "es mañana" : "es hoy"; });
-  const val = (td) => { const r = td.dataset.v ?? td.textContent.trim(); const n = /^\d{4}-\d\d/.test(r) ? NaN : td.dataset.v != null || td.classList.contains("n") ? parseFloat(String(td.dataset.v ?? r.replace(/\./g, "").replace(",", "."))) : NaN; return Number.isNaN(n) ? r.toLowerCase() : n; };
+  const val = (td) => { const r = td.dataset.v ?? td.textContent.trim(); const n = /^\d{4}-\d\d/.test(r) ? NaN : td.dataset.v != null || td.classList.contains("n") ? parseFloat(String(td.dataset.v ?? r.replace(/\./g, "").replace(",", ".").replace("\u2212", "-"))) : NaN; return Number.isNaN(n) ? r.toLowerCase() : n; };
   $("table[data-sort]").forEach((t) => $("thead th", t).forEach((th, i) => {
     th.tabIndex = 0;
     const go = () => {

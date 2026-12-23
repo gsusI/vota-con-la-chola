@@ -1,0 +1,372 @@
+{
+ "id": "sueldos",
+ "page": "/sueldos-politicos/",
+ "title": "Sueldos y patrimonio de los políticos y altos cargos",
+ "summary": "Lo que cobra cada alto cargo del Estado desde 2013, el sueldo por ley del presidente y los ministros desde 1986, lo que pagan las cámaras y las comunidades, las indemnizaciones por dejar el cargo y los bienes que declaran los miembros del Gobierno.",
+ "keywords": [
+  "sueldos de los políticos",
+  "altos cargos",
+  "presidente del Gobierno",
+  "diputados",
+  "presidentes autonómicos",
+  "declaración de bienes",
+  "indemnización por cese"
+ ],
+ "sources": [
+  [
+   "Retribuciones de altos cargos, Portal de la Transparencia",
+   "https://transparencia.gob.es/publicidad-activa/por-materias/altos-cargos/retribuciones"
+  ],
+  [
+   "Indemnizaciones por el abandono del cargo, Portal de la Transparencia",
+   "https://transparencia.gob.es/publicidad-activa/por-materias/altos-cargos/indemnizaciones-abandono"
+  ],
+  [
+   "Leyes de presupuestos del Estado y declaraciones de bienes, BOE",
+   "https://www.boe.es/buscar/act.php?id=BOE-A-2015-3444"
+  ],
+  [
+   "Régimen económico de los diputados, Congreso",
+   "https://www.congreso.es/es/cem/regecodip"
+  ],
+  [
+   "Régimen económico de los senadores, Senado",
+   "https://www.senado.es/web/composicionorganizacion/senadores/regimeneconomico/index.html"
+  ]
+ ],
+ "method": [
+  "Las cifras son las de cada documento oficial, sin redondear. Las listas del portal se leen puesto a puesto y se agrupan en 11 tipos.",
+  "**El plus se calcula restando.** La lista del portal da un total por puesto; quitamos lo que fija la ley de presupuestos para ese rango y la antigüedad. Solo se hace en los años con ley propia.",
+  "**Precios de 2025:** índice de precios de consumo del INE. Antes de 2002 lo encadenamos con sus tasas mensuales.",
+  "**Las declaraciones de bienes de 2018** se publicaron como imágenes: las cifras del Gobierno se copiaron de cada imagen y se contrastaron con dos lecturas automáticas."
+ ],
+ "limits": [
+  "La lista del Estado no trae nombres. Solo los ponemos en el Gobierno, las presidencias autonómicas y el registro de indemnizaciones, que sí los publica.",
+  "Faltan puestos en las propias listas: por ejemplo, Presidencia del Gobierno en 2019 y 2020.",
+  "El registro de indemnizaciones no se actualiza desde el 17 de marzo de 2025.",
+  "Los inmuebles se declaran por su valor catastral, que no puede superar el de mercado. No sirve para comparar con el precio de una casa."
+ ],
+ "temporal": "1986-01-01/2026-12-23",
+ "updated": "2026-12-23",
+ "files": {
+  "datos/sueldos/altos_cargos.csv": [
+   "Un puesto por fila y año: lo que cobró cada alto cargo del Estado de 2013 a 2025",
+   {
+    "anio": [
+     "integer",
+     "Año del pago"
+    ],
+    "cargo": [
+     "string",
+     "Puesto, como lo escribe el portal; la lista no trae nombres"
+    ],
+    "organismo": [
+     "string",
+     "Organismo, empresa pública o mutua; vacío si el puesto es del propio ministerio"
+    ],
+    "ministerio": [
+     "string",
+     "Ministerio del que depende"
+    ],
+    "grupo": [
+     "string",
+     "Tipo de puesto, uno de 11"
+    ],
+    "retribucion_eur": [
+     "number",
+     "Retribución bruta de ese año en euros, con antigüedad"
+    ],
+    "retribucion_eur_2025": [
+     "number",
+     "La misma cifra en euros de 2025, con el índice de precios del INE"
+    ],
+    "trienios": [
+     "integer",
+     "Número de trienios que cobra quien ocupa el puesto; vacío si la lista no lo dice"
+    ],
+    "parte_del_anio": [
+     "string",
+     "sí si la cifra es de una parte del año"
+    ],
+    "cobra_mas_que_el_presidente": [
+     "string",
+     "sí si supera la retribución del presidente del Gobierno de ese año; vacío si no se puede comparar"
+    ],
+    "fuente": [
+     "string",
+     "Enlace a la lista oficial de ese año"
+    ]
+   }
+  ],
+  "datos/sueldos/plus_altos_cargos.csv": [
+   "Un puesto por fila y año: qué parte fija la ley de presupuestos y qué parte es el plus de productividad",
+   {
+    "anio": [
+     "integer",
+     "Año, de los que tienen ley de presupuestos propia y son comparables"
+    ],
+    "cargo": [
+     "string",
+     "Puesto, como lo escribe el portal"
+    ],
+    "ministerio": [
+     "string",
+     "Ministerio"
+    ],
+    "rango": [
+     "string",
+     "Secretaría de Estado, Subsecretaría o Dirección general"
+    ],
+    "retribucion_eur": [
+     "number",
+     "Retribución bruta del año entero"
+    ],
+    "fijado_por_ley_eur": [
+     "number",
+     "Sueldo, complementos y pagas extra que la ley de presupuestos fija para ese rango"
+    ],
+    "trienios_eur": [
+     "number",
+     "Antigüedad: trienios del puesto por la cuantía de la ley"
+    ],
+    "productividad_calculada_eur": [
+     "number",
+     "Cálculo propio: la retribución menos lo que fija la ley y menos la antigüedad"
+    ],
+    "ley": [
+     "string",
+     "Identificador en el BOE de la ley de presupuestos"
+    ]
+   }
+  ],
+  "datos/sueldos/sueldos_por_ley.csv": [
+   "Un cargo por fila y año: sueldo por ley del presidente, los vicepresidentes y los ministros desde 1986; las secretarías de Estado, hasta 1997, y las subsecretarías, hasta 1991",
+   {
+    "anio": [
+     "integer",
+     "Año"
+    ],
+    "cargo": [
+     "string",
+     "Cargo"
+    ],
+    "retribucion_eur": [
+     "number",
+     "Cuantía anual en euros; hasta 2001, pesetas de la ley entre 166,386"
+    ],
+    "retribucion_eur_2025": [
+     "number",
+     "La misma cifra en euros de 2025, con los precios del INE"
+    ],
+    "ley": [
+     "string",
+     "Identificador en el BOE; vacío si la cifra sale de la lista del portal"
+    ],
+    "nota": [
+     "string",
+     "Aclaración sobre ese año"
+    ],
+    "fuente": [
+     "string",
+     "Enlace al documento oficial"
+    ]
+   }
+  ],
+  "datos/sueldos/cargos_electos.csv": [
+   "Un concepto por fila: lo que pagan Congreso, Senado, comunidades autónomas y Casa Real",
+   {
+    "ambito": [
+     "string",
+     "Congreso, Senado, Presidencias autonómicas o Casa Real"
+    ],
+    "cargo": [
+     "string",
+     "Cargo o concepto que se paga"
+    ],
+    "titular": [
+     "string",
+     "Quién ocupa el cargo, solo en las presidencias autonómicas y la Casa Real"
+    ],
+    "anio": [
+     "integer",
+     "Año de la cuantía"
+    ],
+    "cuantia_mensual_eur": [
+     "number",
+     "Cuantía de un mes en euros; vacío si el documento da solo la anual"
+    ],
+    "pagas_al_anio": [
+     "integer",
+     "Pagas al año que dice el documento; vacío si no lo dice"
+    ],
+    "cuantia_anual_eur": [
+     "number",
+     "Cuantía anual en euros; vacío si no se puede saber"
+    ],
+    "nota": [
+     "string",
+     "Aclaración: por ejemplo, si no tributa"
+    ],
+    "documento": [
+     "string",
+     "Documento oficial del que sale"
+    ],
+    "fuente": [
+     "string",
+     "Enlace al documento oficial"
+    ],
+    "nombramiento": [
+     "string",
+     "Enlace al nombramiento en el BOE, en las presidencias autonómicas"
+    ]
+   }
+  ],
+  "datos/sueldos/jefes_de_gobierno.csv": [
+   "Un país por fila: sueldo oficial del jefe del Gobierno en siete países europeos",
+   {
+    "pais": [
+     "string",
+     "País"
+    ],
+    "anio": [
+     "integer",
+     "Año de la cuantía"
+    ],
+    "cuantia_mensual_eur": [
+     "number",
+     "Cuantía de un mes; vacío si el documento da la anual"
+    ],
+    "cuantia_anual_eur": [
+     "number",
+     "Cuantía anual; si el documento da la mensual, por 12"
+    ],
+    "nota": [
+     "string",
+     "Aclaración: pagas extra o conceptos incluidos"
+    ],
+    "documento": [
+     "string",
+     "Documento oficial"
+    ],
+    "fuente": [
+     "string",
+     "Enlace al documento oficial"
+    ]
+   }
+  ],
+  "datos/sueldos/indemnizaciones.csv": [
+   "Una persona por fila: lo que consta que cobró por dejar un alto cargo del Estado, desde 2012",
+   {
+    "nombre": [
+     "string",
+     "Nombre publicado en el portal"
+    ],
+    "cargo": [
+     "string",
+     "Cargo que dejó"
+    ],
+    "ministerio": [
+     "string",
+     "Ministerio que da el portal"
+    ],
+    "cese": [
+     "string",
+     "Día del cese (AAAA-MM-DD)"
+    ],
+    "inicio": [
+     "string",
+     "Primer día de la indemnización"
+    ],
+    "fin": [
+     "string",
+     "Último día; vacío si el registro no lo da"
+    ],
+    "cuantia_mensual_eur": [
+     "number",
+     "Cuantía de un mes en euros"
+    ],
+    "total_percibido_eur": [
+     "number",
+     "Total que da el registro; vacío donde pone 0 €"
+    ],
+    "situacion": [
+     "string",
+     "Cómo se lee un total de 0 € con la regla del portal en su última actualización, el 17 de marzo de 2025: la cobraba o renunció; vacío si hay total o no se puede saber"
+    ]
+   }
+  ],
+  "datos/sueldos/patrimonio_gobierno.csv": [
+   "Una declaración por fila: bienes y deudas de los miembros del Gobierno publicados en el BOE desde 2009",
+   {
+    "nombre": [
+     "string",
+     "Nombre publicado en el BOE"
+    ],
+    "gobierno": [
+     "string",
+     "Presidente con el que entró"
+    ],
+    "cargo": [
+     "string",
+     "Cargo al que se refiere la declaración"
+    ],
+    "motivo": [
+     "string",
+     "nombramiento o cese"
+    ],
+    "fecha": [
+     "string",
+     "Fecha a la que se refiere (AAAA-MM o AAAA-MM-DD)"
+    ],
+    "inmuebles_eur": [
+     "number",
+     "Inmuebles, por su valor catastral"
+    ],
+    "cuentas_eur": [
+     "number",
+     "Dinero en cuentas y depósitos"
+    ],
+    "valores_negociados_eur": [
+     "number",
+     "Acciones y fondos que cotizan"
+    ],
+    "valores_no_negociados_eur": [
+     "number",
+     "Participaciones que no cotizan"
+    ],
+    "seguros_eur": [
+     "number",
+     "Seguros de vida, planes de pensiones y rentas"
+    ],
+    "otros_eur": [
+     "number",
+     "Otros bienes: vehículos, joyas, derechos"
+    ],
+    "resto_sin_desglose_eur": [
+     "number",
+     "Resto de los bienes, cuando el BOE no lo separa (hasta 2014)"
+    ],
+    "total_activo_eur": [
+     "number",
+     "Suma de los bienes"
+    ],
+    "deudas_eur": [
+     "number",
+     "Créditos, préstamos y deudas"
+    ],
+    "patrimonio_neto_eur": [
+     "number",
+     "Cálculo propio: bienes menos deudas"
+    ],
+    "publicado": [
+     "string",
+     "Día en que lo publicó el BOE"
+    ],
+    "fuente": [
+     "string",
+     "Enlace al BOE; en 2018, a la imagen de la página"
+    ]
+   }
+  ]
+ }
+}

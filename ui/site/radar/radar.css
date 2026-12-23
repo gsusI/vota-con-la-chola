@@ -35,13 +35,13 @@ figcaption{font-size:.82rem;color:var(--mute);line-height:1.5;margin-top:10px}fi
 .bars li,.stk li{display:grid;grid-template-columns:minmax(110px,min(30%,230px)) 1fr;gap:10px;align-items:center}
 .bl{line-height:1.25;overflow-wrap:anywhere}.bl small{display:block;color:var(--mute);font-size:.78rem}
 .bt{display:flex;align-items:center;gap:8px;min-width:0;position:relative}
-.bt i{display:block;height:18px;border-radius:0 4px 4px 0;background:var(--s1);flex:none;width:calc((100% - var(--v,8ch) - 8px)*var(--w))}.bt b{font-size:.86rem;white-space:nowrap}
+.bt i{display:block;height:18px;border-radius:0 4px 4px 0;background:var(--s1);flex:none;width:calc((100% - var(--v,8ch) - 8px)*var(--w));margin-left:calc((100% - var(--v,8ch) - 8px)*var(--o,0))}.bt .neg{border-radius:4px 0 0 4px;background:var(--hot)}.bt b{font-size:.86rem;white-space:nowrap}
 .bars.hasref .bt b{position:relative;z-index:1;background:#fff;padding:0 3px}.bars.hasref .bt::after{content:"";position:absolute;top:-4px;bottom:-4px;left:calc((100% - var(--v,8ch) - 8px)*var(--ref-n,1));border-left:1.5px dashed var(--ink2)}
 .refl{font-size:.82rem;color:var(--mute);margin-top:0}
 .dumb li{display:grid;grid-template-columns:minmax(110px,min(30%,230px)) 1fr 74px;gap:10px;align-items:center}
 .dt{position:relative;height:18px;border-bottom:1px solid var(--grid)}.dt u{position:absolute;top:8px;height:3px;background:#cfd4d2}.dt i{position:absolute;top:4px;width:11px;height:11px;margin-left:-5px;border-radius:50%;box-shadow:0 0 0 2px #fff}
 .dumb b{text-align:right;font-size:.86rem}
-.st{display:flex;gap:2px;height:28px}.st i{display:block;border-radius:4px;font:600 .78rem/28px var(--sans);color:#fff;padding-left:6px;overflow:hidden;white-space:nowrap;min-width:0}
+.st{display:flex;gap:2px;height:28px}.st i{display:block;border-radius:4px;font:600 .78rem/28px var(--sans);color:#fff;padding-left:6px;overflow:hidden;white-space:nowrap;min-width:0}.abs .st{align-items:center}.abs .st i{flex:none;width:calc((100% - var(--v) - 8px)*var(--w))}.st b{font-size:.86rem;white-space:nowrap;padding-left:6px}
 .cols{position:relative;margin:10px 0 14px;padding-top:1.3rem}.cols ol{display:flex;gap:2px;height:170px;list-style:none;margin:0;padding:0 0 1.4rem}
 .cols li{flex:1;height:100%;position:relative;display:flex;align-items:flex-end;min-width:0;margin:0!important}.cols i{display:block;position:relative;max-width:24px;width:100%;margin:0 auto;background:var(--s1);border-radius:4px 4px 0 0}
 .cols .hot i{background:var(--hot)}.cols .nd i{background:repeating-linear-gradient(45deg,#e4e7e2 0 4px,#fff 4px 8px);border-radius:0}
@@ -82,5 +82,5 @@ td small{display:block;color:var(--mute);font-size:.8rem}td details summary{curs
 .rules strong{font-size:1.02rem}
 .foot{border-top:1px solid var(--line);padding:22px 16px 40px;font-size:.9rem;color:var(--ink2)}.foot p{max-width:var(--m);margin:.5rem auto}
 @media(max-width:860px){.cover{grid-template-columns:1fr}.cover-m{margin:0 -6px}}
-@media(max-width:560px){body{font-size:16px}.heat tbody th{white-space:normal;max-width:112px}.links{columns:2 130px}.chart .w{display:none}.chart .p{display:block}.stats{grid-template-columns:1fr 1fr}.stat{padding:12px 13px}.stat-v{font-size:1.45rem}.bars li,.stk li{grid-template-columns:38% 1fr}.stk .s{font-size:0}.dumb li{grid-template-columns:34% 1fr 62px}th,td{padding:6px 8px}.top nav{order:3;flex:1 0 100%;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}.top .vote{margin-left:auto}}
+@media(max-width:560px){body{font-size:16px}.heat tbody th{white-space:normal;max-width:112px}.links{columns:2 130px}.chart .w{display:none}.chart .p{display:block}.stats{grid-template-columns:1fr 1fr}.stat{padding:12px 13px}.stat-v{font-size:1.45rem}.bars li,.stk li{grid-template-columns:38% 1fr}.stk .s{text-indent:-99em}.cols .x{display:none}.crumbs ol{flex-wrap:wrap;gap:2px 8px;white-space:normal}.dumb li{grid-template-columns:34% 1fr 62px}th,td{padding:6px 8px}.top nav{order:3;flex:1 0 100%;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}.top .vote{margin-left:auto}}
 @media print{.top nav,.finder,.filter{display:none}}
