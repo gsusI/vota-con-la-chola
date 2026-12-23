@@ -108,7 +108,9 @@ jobs:
         if: always()
         env:
           GROUP: ${{ matrix.group }}
-        run: echo "name=placsp-$(echo "$GROUP" | tr ': ' '-_')" >> "$GITHUB_OUTPUT"
+        run: |
+          name="${GROUP//:/-}"
+          echo "name=placsp-${name// /_}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
