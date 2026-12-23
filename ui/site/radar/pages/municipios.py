@@ -5,7 +5,9 @@ import csv
 import statistics as st
 from bisect import bisect_left
 from collections import Counter, defaultdict
+from datetime import date
 
+import elections
 import kit
 from kit import Page, bars, big_eur, columns, dataset_ld, dumbbell, esc, eur, fecha, figure, link, md, num, num1, pct, people, prose, section, slug, sources, stats, table
 
@@ -17,6 +19,7 @@ BANDS = ((0, 100, "hasta 100"), (101, 500, "de 101 a 500"), (501, 1000, "de 501 
          (20001, 50000, "de 20.001 a 50.000"), (50001, 100000, "de 50.001 a 100.000"), (100001, 500000, "de 100.001 a 500.000"),
          (500001, 10**9, "más de 500.000"))
 YEARS = [str(y) for y in range(2013, 2026)]
+NEXT_VOTE = elections.local_vote(max(date.today(), elections.day(elections.CHECKED))).isoformat()
 FAMILY_COLOR = {"PP": "#2a78d6", "PSOE": "#d8412f", "Vox": "#3a9d3a", "Junts": "#13b3ad", "ERC y Acord Municipal": "#eda100", "EH Bildu": "#8bbf2f",
                 "PNV": "#2f7d3b", "IU, Podemos y confluencias": "#7a3b8f", "Ciudadanos": "#eb6834", "Compromís": "#e07b27", "BNG": "#7fb2e5"}
 OTHER = "#8a8f98"
@@ -156,7 +159,7 @@ def town(d: Data, r: dict) -> Page:
     top = seats[:8]
     rest = sum(n for _, _, n in seats[8:])
     rows = [(p.title() if len(p) > 24 else p, n, None, FAMILY_COLOR.get(fam, OTHER)) for p, fam, n in top] + ([("Otros", rest, None, OTHER)] if rest else [])
-    body.append(section(f"¿Quién gobierna en {r['municipio']}?", prose(f"{who} {maj}"), bars(rows, lambda v: num(v)),
+    body.append(section(f"¿Quién gobierna en {r['municipio']}?", prose(f"{who} {maj} Las próximas elecciones municipales son el [{fecha(NEXT_VOTE)}](/calendario-electoral/)."), bars(rows, lambda v: num(v)),
                         f'<p class="note">Concejales por lista. Registro de cargos electos del Gobierno a {fecha(d.info["council_snapshot"])}: los relevos posteriores aún no figuran.</p>', id="gobierno"))
     # --- pay
     h = f"¿Cuánto cobra el alcalde o la alcaldesa de {r['municipio']}?"

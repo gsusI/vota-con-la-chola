@@ -3,6 +3,7 @@
 
     python3 ui/site/radar/build.py --out ui/site/out                     # inside site-build-frozen, after `next build`
     python3 ui/site/radar/build.py --out /tmp/radar --only municipios    # preview one module; open with any static server
+    python3 ui/site/radar/build.py --cards                               # list of share images, before `next build`
 
 Each module in pages/ yields kit.Page objects from the committed data in data/ (or ui/site/public/datos/). The build
 fails on: two pages with the same path, a missing title/description/h1, a link to a radar page that does not exist, or a
@@ -16,16 +17,18 @@ import importlib
 import json
 import re
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import cards  # noqa: E402
 import kit  # noqa: E402
 
 PUBLIC = HERE.parent / "public"
-OWNED = ("municipios/", "contratos-publicos/", "corrupcion/", "lobbies/", "doble-vara/", "deberes-incumplidos/", "datos/", "metodologia-integridad/",
+OWNED = ("municipios/", "contratos-publicos/", "corrupcion/", "lobbies/", "doble-vara/", "deberes-incumplidos/", "datos/", "metodologia-integridad/", "calendario-electoral/",
          "accountability-dossiers/actors/", "accountability-dossiers/issues/")
 
 
@@ -74,11 +77,30 @@ def unlisted(ctx: Ctx) -> list[str]:
     return [rel for p in (PUBLIC / "datos").rglob("*") if p.is_file() and (rel := p.relative_to(PUBLIC).as_posix()) not in listed]
 
 
+def write_cards() -> int:
+    """Texts come from the same pages, so an image never says something its page does not."""
+    with tempfile.TemporaryDirectory() as tmp:   # modules write their indexes next to the pages; not needed here
+        ctx = Ctx(Path(tmp))
+        names = [m for m in modules("") if m != "dossiers"]   # built on top of the Next.js export, no image of their own
+        found = cards.build(ctx, [p for m in names for p in importlib.import_module(f"pages.{m}").pages(ctx)])
+    text = json.dumps(found, ensure_ascii=False, indent=1) + "\n"
+    changed = not cards.FILE.is_file() or cards.FILE.read_text(encoding="utf-8") != text
+    if changed:
+        cards.FILE.write_text(text, encoding="utf-8")
+    print(f"radar: {len(found)} share images{', list updated' if changed else ''}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--cards", action="store_true", help="only write the list of share images that `next build` draws")
     ap.add_argument("--only", default="", help="regex over module names; skips the cross-module checks")
     a = ap.parse_args()
+    if a.cards:
+        return write_cards()
+    if not a.out:
+        ap.error("--out is required")
     t0 = time.time()
     a.out.mkdir(parents=True, exist_ok=True)
     assets = {}
@@ -109,7 +131,10 @@ def main() -> int:
             pages.append(p)
         print(f"radar: {name}: {len(pages) - n} pages")
     nav = [(s["label"], s["href"]) for s in kit.SECTIONS if a.only or s["live"]]
-    site = (a.out / "index.html").is_file()
+    site = (a.out / "og" / "site.png").is_file()   # on top of the exported site, not a preview
+    images = json.loads(cards.FILE.read_text(encoding="utf-8"))
+    cards.assign(pages, images)
+    errors += sorted({f"{p.path}: no share image {p.image}; run build.py --cards before `next build`" for p in pages if site and not (a.out / p.image[1:]).is_file()})
     for p in pages:
         doc = kit.render(p, assets["radar.css"], assets["radar.js"], nav)
         for h in re.findall(r'(?:href|data-index)="/([^"#?]*)', doc):
@@ -119,6 +144,7 @@ def main() -> int:
         path.write_text(doc, encoding="utf-8")
         total += len(doc.encode())
     if not a.only:
+        ctx.write("llms.txt", importlib.import_module("llms").text(ctx, pages, images))
         hidden = set(unlisted(ctx))
         for rel in hidden:
             (a.out / rel).unlink(missing_ok=True)

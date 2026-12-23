@@ -67,10 +67,6 @@ const ROUTES = {
     description: "Tiempo de tramitación de las iniciativas parlamentarias, comisiones donde se acumulan y votaciones de cada una.",
   },
   "/legal-sanctions/": { title: "Normas, infracciones y sanciones", description: "Relación entre normas, tipos de infracción y sanciones publicadas.", index: false },
-  "/calendario-electoral/": {
-    title: "Próximas elecciones en España: calendario y fechas",
-    description: "Fechas de las próximas elecciones municipales, autonómicas, generales y europeas, con la norma o la convocatoria oficial de cada una.",
-  },
   "/accountability-dossiers/": { title: "Qué hizo cada partido e institución, por tema", description: "Votos, iniciativas y actos registrados de cada actor público en cada tema, con su fuente.", index: false },
   "/accountability-dossiers/actors/": { title: "Actores: qué hizo cada uno", description: "Personas, grupos, partidos y organismos con actos registrados, y los temas en que aparecen.", index: false },
   "/accountability-dossiers/issues/": { title: "Temas: quién actuó en cada uno", description: "Temas e iniciativas con los actores que intervinieron en cada uno.", index: false },

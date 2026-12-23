@@ -2567,7 +2567,7 @@ def load_published_capture_index(
     schema_version = str(payload.get("schema_version") or "")
     candidates: set[tuple[str, str, str, str, str | None, int | None]] = set()
 
-    if schema_version == "election-calendar.v1":
+    if schema_version in ("election-calendar.v1", "election-calendar.v2"):
         for item in payload.get("scraped_sources") or []:
             if not isinstance(item, dict) or not is_official_jec_document_url(
                 str(item.get("url") or "")

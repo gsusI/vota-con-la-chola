@@ -464,7 +464,7 @@ def dependency_region(d: Data, c: str) -> Page:
              dek=f"Hay {num(wait)} personas a la espera de la valoración o de la prestación. La ley da tres meses para responder; hasta noviembre de 2026 daba seis.",
              links=[("Todas las comunidades", "/" + DEP), ("Descargar los datos (CSV)", CSV + "dependencia-comunidades.csv")],
              style=STYLE, body=stats(tiles) + prose(*para) + fig1 + warn + ex + fig2 + section(f"Otros límites legales en {in_(name)}", region_checks(d, c), id="otros-limites") + section("Días de media en las demás", others, id="comparar") + q,
-             kind="article", published=PUBLISHED, modified=d.today)
+             kind="article", published=PUBLISHED, modified=d.today, card=(f"{num(v['days'])} días", f"tarda de media la ayuda a la dependencia en {in_(name)}. La ley da tres meses."))
     p.ld = [kit.article_ld(p), fld]
     return p
 

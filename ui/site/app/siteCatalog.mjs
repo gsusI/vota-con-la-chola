@@ -203,14 +203,14 @@ export const siteSections = [
     href: "/calendario-electoral/",
     navLabel: "Calendario",
     title: "Calendario electoral",
-    question: "¿Cuándo son las próximas elecciones y con qué fuente?",
+    question: "¿Cuándo son las próximas elecciones?",
     description:
-      "Ordena convocatorias oficiales, ciclos legales y fechas condicionales por ámbito y territorio.",
-    chips: ["Convocatorias", "Ciclos", "Territorio"],
+      "Fecha o fecha límite de cada elección en España, si puede adelantarse y la ley que la fija.",
+    chips: ["Municipales", "Autonómicas", "Generales"],
     tasks: [
       {
         title: "Ver próximas elecciones",
-        note: "Timeline de citas oficiales, fechas calculadas y ventanas condicionales.",
+        note: "Qué se vota, cuándo y qué plazos hay para apuntarse o votar por correo.",
         href: "/calendario-electoral/",
         cta: "Abrir calendario",
       },
@@ -237,7 +237,7 @@ export const siteSections = [
       {
         title: "Calendario electoral",
         href: "/calendario-electoral/",
-        note: "Próximas citas por ámbito, territorio, estado y fuente.",
+        note: "Todas las elecciones, con su ley y su última convocatoria.",
       },
       {
         title: "Páginas electorales",
@@ -785,7 +785,7 @@ export const datasetCatalog = [
     sectionId: "calendar",
     label: "Calendario electoral",
     path: "/calendario-electoral/data/election-calendar.json",
-    note: "Convocatorias oficiales, ciclos legales y fechas condicionales.",
+    note: "Próxima fecha o fecha límite de cada elección, última votación y ley que la fija.",
     confidence: "Publicado",
   },
   {
@@ -872,7 +872,7 @@ export const datasetCatalog = [
     id: "sources-coverage",
     sectionId: "methods",
     label: "Cobertura esperada",
-    path: "/explorer-sources/data/coverage-capacity.json",
+    path: "/legacy/graph/data/coverage-capacity.json",
     note: "Cobertura frente al total esperado en cada dimensión.",
     confidence: "Publicado",
   },
@@ -880,7 +880,7 @@ export const datasetCatalog = [
     id: "sources-coverage-model",
     sectionId: "methods",
     label: "Modelo de cobertura",
-    path: "/explorer-sources/data/coverage-model.json",
+    path: "/legacy/graph/data/coverage-model.json",
     note: "Definición de unidades y criterios usados para medir cobertura.",
     confidence: "Publicado",
   },
@@ -894,66 +894,10 @@ export const datasetCatalog = [
   },
 ];
 
-export const homeQuestions = [
-  {
-    id: "question-topics",
-    sectionId: "topics",
-    title: "¿Qué posición existe sobre un tema?",
-    note: "Empieza por tema, postura, evidencia y cobertura.",
-  },
-  {
-    id: "question-actors",
-    sectionId: "actors",
-    title: "¿Qué ha hecho este actor?",
-    note: "Busca una persona, un partido o una institución y sigue su rastro.",
-  },
-  {
-    id: "question-decisions",
-    sectionId: "decisions",
-    title: "¿Qué se votó y cómo se llegó ahí?",
-    note: "Entra por evento, iniciativa o disciplina parlamentaria.",
-  },
-  {
-    id: "question-calendar",
-    sectionId: "calendar",
-    title: "¿Cuándo vuelve a votar cada ámbito?",
-    note: "Consulta citas oficiales, ciclos fijos y ventanas condicionales.",
-  },
-  {
-    id: "question-outcomes",
-    sectionId: "outcomes",
-    title: "¿Qué vínculos con resultados están validados?",
-    note: "Distingue candidatos, revisión humana y publicaciones trazables.",
-  },
-  {
-    id: "question-methods",
-    sectionId: "methods",
-    title: "¿Qué cobertura tiene esta información?",
-    note: "Consulta cobertura, archivos publicados y herramientas de comprobación.",
-  },
-];
-
 export function getSectionById(sectionId) {
   return siteSections.find((section) => section.id === sectionId) || null;
 }
 
 export function getDatasetsForSection(sectionId) {
   return datasetCatalog.filter((dataset) => dataset.sectionId === sectionId);
-}
-
-export function getHomeQuestionCards() {
-  return homeQuestions
-    .map((item) => {
-      const section = getSectionById(item.sectionId);
-      if (!section) {
-        return null;
-      }
-      return {
-        ...item,
-        href: section.href,
-        label: section.navLabel,
-        question: section.question,
-      };
-    })
-    .filter(Boolean);
 }

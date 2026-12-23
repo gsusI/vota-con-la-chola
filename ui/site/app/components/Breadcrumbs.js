@@ -70,7 +70,6 @@ function formatBreadcrumb(segment, index, segments) {
     elecciones: "Elecciones",
     "andalucia-2026": "Andalucía 2026",
     workbench: "Tabla de trabajo",
-    "calendario-electoral": "Calendario electoral",
     "elections-behavior": "Antes y después de votar",
     explorer: "Explorador",
     "explorer-sources": "Fuentes",

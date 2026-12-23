@@ -459,8 +459,11 @@ def region_page(d: Data, r: dict) -> Page:
     description = (f"{num(t['personas'])} personas procesadas por corrupción {where} de 2016 a 2025, {num(rate, 2)} al año por cada 100.000 habitantes: {rank_text}. Con condenas firmes e indultos." if not empty
                    else f"El CGPJ no recoge ningún proceso por corrupción {where} desde 2015; el INE cuenta {num(r['firmes_total'])} delitos con condena firme. Datos por año, indultos y comparación.")
     dek = (f"{cap(where)} hay {num(rate, 2)} personas procesadas al año por cada 100.000 habitantes, {against} las {num(d.rate_all, 2)} del conjunto de las comunidades. Es el {rank_text}." if not empty else "Es la única comunidad sin ningún caso en la estadística de los jueces. Las condenas firmes que cuenta el INE dicen otra cosa.")
-    return page(d, f"{BASE}comunidades/{r['slug']}/", title=f"Corrupción {where}: casos, procesados y condenas", h1=h1, description=description, dek=dek, crumb=name, eyebrow="Corrupción · por comunidades", parents=UP + [("Por comunidades", REGIONS)],
-                body=body, sources=("cgpj", "ine_ccaa", "boe"), cls="perfil")
+    p = page(d, f"{BASE}comunidades/{r['slug']}/", title=f"Corrupción {where}: casos, procesados y condenas", h1=h1, description=description, dek=dek, crumb=name, eyebrow="Corrupción · por comunidades", parents=UP + [("Por comunidades", REGIONS)],
+             body=body, sources=("cgpj", "ine_ccaa", "boe"), cls="perfil")
+    if not empty:
+        p.card = (num(t["personas"]), f"personas procesadas por corrupción {where} de 2016 a 2025, y {num(t['condenatorias']) + ' sentencias de condena' if t['condenatorias'] else 'ninguna sentencia'}.")
+    return p
 
 
 # --- pardons ------------------------------------------------------------------------------------------------------------

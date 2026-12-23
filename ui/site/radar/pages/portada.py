@@ -28,7 +28,7 @@ DIRECTORY = (
         ("/citizen/", "Comparar partidos por tema", "Con la prueba de cada postura."),
         ("/citizen/?mode=audit", "Modo auditoría", "La misma comparación, con todo el detalle."),
         ("/citizen/leaderboards/", "Clasificaciones", "Partidos ordenados según tus prioridades."),
-        ("/calendario-electoral/", "Calendario electoral", "Próximas elecciones por territorio."),
+        ("/calendario-electoral/", "Próximas elecciones", "Qué se vota, cuándo y qué plazos hay."),
     )),
     ("Para seguir el dinero", (
         ("/spending/", "Buscador de adjudicaciones", "Quién ganó cada contrato y por cuánto."),

@@ -131,6 +131,7 @@ class Page:
     ld: list[dict] = field(default_factory=list)
     image: str = "/og/site.png"
     image_alt: str = ""
+    card: tuple[str, str] | None = None   # (big figure, text) of its share image when the h1 does not state it (cards.py)
     kind: str = "website"
     published: str | None = None
     modified: str | None = None

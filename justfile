@@ -1816,8 +1816,9 @@ etl-live-parlamentario:
   for attempt in 1 2; do docker compose run --rm --build etl "python3 scripts/ingestar_parlamentario_es.py ingest --db {{db_path}} --source senado_votaciones --snapshot-date {{snapshot_date}} --timeout {{live_parl_timeout}} --senado-legs {{live_parl_senado_legs}} --max-votes {{live_parl_max_votes}} --senado-skip-details" && break; if [ "$attempt" = 2 ]; then exit 1; fi; echo "retrying after a failed attempt" >&2; sleep 30; done
   for attempt in 1 2; do docker compose run --rm --build etl "python3 scripts/ingestar_parlamentario_es.py ingest --db {{db_path}} --source senado_iniciativas --snapshot-date {{snapshot_date}} --timeout {{live_parl_timeout}} --senado-legs {{live_parl_senado_legs}} --max-records {{live_parl_max_records}}" && break; if [ "$attempt" = 2 ]; then exit 1; fi; echo "retrying after a failed attempt" >&2; sleep 30; done
 
+# Standard library and no network: dates and rules live in ui/site/radar/elections.py, which also builds the public page.
 etl-elecciones:
-  docker compose run --rm --build etl "python3 scripts/generar_proximas_elecciones_espana.py --today {{snapshot_date}} --timeout {{infoelectoral_timeout}} --public-json-out ui/site/public/calendario-electoral/data/election-calendar.json"
+  python3 scripts/generar_proximas_elecciones_espana.py
 
 etl-publish-representantes:
   docker compose run --rm --build etl "python3 scripts/publicar_representantes_es.py --db {{db_path}} --snapshot-date {{snapshot_date}}"
@@ -4838,6 +4839,7 @@ site-build-frozen:
   node scripts/build_spending_backend.mjs /tmp/vclc-spending-build-validation --plan-only
   cp /tmp/vclc-spending-build-validation/release.json infra/cloudflare/spending-api/src/release.json
   node tests/test_spending_backend.mjs /tmp/vclc-spending-build-validation/verify.db --published-release
+  python3 ui/site/radar/build.py --cards
   cd "{{site_app_dir}}" && NEXT_PUBLIC_BASE_PATH="{{site_base_path}}" node node_modules/next/dist/bin/next build --webpack
   python3 scripts/check_next_export_notfound_payloads.py --path "{{site_out_dir}}"
   python3 ui/site/radar/build.py --out "{{site_out_dir}}"
@@ -4887,6 +4889,7 @@ site-build-refresh:
   else \
     echo "Reusing existing {{site_app_dir}}/node_modules"; \
   fi
+  python3 ui/site/radar/build.py --cards
   cd "{{site_app_dir}}" && NEXT_PUBLIC_BASE_PATH="{{site_base_path}}" node node_modules/next/dist/bin/next build --webpack
   python3 scripts/check_next_export_notfound_payloads.py --path "{{site_out_dir}}"
   python3 ui/site/radar/build.py --out "{{site_out_dir}}"
@@ -5701,7 +5704,6 @@ cloudflare-pages-refresh-data:
     {{static_data_dir}}/political-positions {{static_data_dir}}/political-positions/data \
     {{static_data_dir}}/elections-behavior {{static_data_dir}}/elections-behavior/data \
     {{static_data_dir}}/elecciones {{static_data_dir}}/elecciones/andalucia-2026 {{static_data_dir}}/elecciones/andalucia-2026/data \
-    {{static_data_dir}}/calendario-electoral {{static_data_dir}}/calendario-electoral/data \
     {{static_data_dir}}/people {{static_data_dir}}/people/data \
     {{static_data_dir}}/legal-sanctions {{static_data_dir}}/legal-sanctions/data \
     {{static_data_dir}}/policy-outcomes {{static_data_dir}}/policy-outcomes/data \
@@ -5731,6 +5733,7 @@ cloudflare-pages-refresh-data:
   @just responsibility-explainer-next-prime
   @just accountability-dossiers-next-prime
   @just vote-explainer-next-prime
+  python3 ui/site/radar/build.py --cards
   cd "{{site_app_dir}}" && NEXT_PUBLIC_BASE_PATH="{{site_base_path}}" node node_modules/next/dist/bin/next build --webpack
   python3 scripts/check_next_export_notfound_payloads.py --path "{{site_out_dir}}"
   python3 ui/site/radar/build.py --out "{{site_out_dir}}"
@@ -5811,11 +5814,7 @@ cloudflare-pages-refresh-data:
     --hunt-results "etl/data/published/andalucia-2026-delivery-evidence-hunt-results.json" \
     --out "etl/data/published/andalucia-2026-delivery-evidence-review-drafts.json" \
     --public-out "{{static_data_dir}}/elecciones/andalucia-2026/data/delivery-evidence-review-drafts.json"
-  python3 scripts/generar_proximas_elecciones_espana.py \
-    --today "{{snapshot_date}}" \
-    --timeout "{{infoelectoral_timeout}}" \
-    --json-out "etl/data/published/proximas-elecciones-espana.json" \
-    --public-json-out "{{static_data_dir}}/calendario-electoral/data/election-calendar.json"
+  python3 scripts/generar_proximas_elecciones_espana.py
   python3 scripts/export_legal_sanctions_snapshot.py \
     --db "{{db_path}}" \
     --out "{{static_data_dir}}/legal-sanctions/data/legal-sanctions.json"
@@ -5992,10 +5991,8 @@ cloudflare-pages-refresh-data:
   cp -f "{{static_data_dir}}/elecciones/andalucia-2026/data/accountability.json" "{{site_app_dir}}/public/elecciones/andalucia-2026/data/accountability.json"
   cp -f "{{static_data_dir}}/elecciones/andalucia-2026/data/delivery-evidence-hunt-results.json" "{{site_app_dir}}/public/elecciones/andalucia-2026/data/delivery-evidence-hunt-results.json"
   cp -f "{{static_data_dir}}/elecciones/andalucia-2026/data/delivery-evidence-review-drafts.json" "{{site_app_dir}}/public/elecciones/andalucia-2026/data/delivery-evidence-review-drafts.json"
-  mkdir -p "{{site_app_dir}}/public/calendario-electoral/data"
-  cp -f "{{static_data_dir}}/calendario-electoral/data/election-calendar.json" "{{site_app_dir}}/public/calendario-electoral/data/election-calendar.json"
   cp -f "{{static_data_dir}}/policy-outcomes/data/policy-outcomes.json" "{{site_app_dir}}/public/policy-outcomes/data/policy-outcomes.json"
-  for rel in citizen/data graph/data explorer-politico/data explorer-sources/data obstruction-tracker/data obstruction-tracker/evidence explorer-temas/data explorer-votaciones/data calendario-electoral/data people/data; do \
+  for rel in citizen/data graph/data explorer-politico/data explorer-sources/data obstruction-tracker/data obstruction-tracker/evidence explorer-temas/data explorer-votaciones/data people/data; do \
     rm -rf "{{site_app_dir}}/public/$rel"; \
     mkdir -p "{{site_app_dir}}/public/$rel"; \
     cp -R "{{static_data_dir}}/$rel/." "{{site_app_dir}}/public/$rel/"; \
@@ -6004,6 +6001,7 @@ cloudflare-pages-refresh-data:
   cp docs/ideal_sources_say_do.json "{{static_data_dir}}/legacy/graph/data/ideal.json"
   cp docs/ideal_sources_say_do.json "{{site_app_dir}}/public/explorer-sources/data/ideal.json"
   cp docs/ideal_sources_say_do.json "{{site_app_dir}}/public/legacy/graph/data/ideal.json"
+  python3 ui/site/radar/build.py --cards
   cd "{{site_app_dir}}" && NEXT_PUBLIC_BASE_PATH="{{site_base_path}}" node node_modules/next/dist/bin/next build --webpack
   python3 scripts/check_next_export_notfound_payloads.py --path "{{site_out_dir}}"
   python3 ui/site/radar/build.py --out "{{site_out_dir}}"
