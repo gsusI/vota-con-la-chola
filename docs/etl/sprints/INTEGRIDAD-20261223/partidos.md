@@ -1,7 +1,7 @@
 # Party money (`/financiacion-partidos/`)
 
 **Where we are:** 17 pages (the main article, one on what the Court of Auditors found and 15 party pages), 15 open CSV files
-and 77 offline tests. Data retrieved on 2026-12-23. `nav.json` has the section as not live. **Where we are going:** the same
+and 77 offline tests. Data retrieved on 2026-12-23. **Where we are going:** the same
 rule for every party, from official documents, with a page or a link for each figure. **What is next:** (1) read the first
 quarterly notice of the State payments after the election of 29 November 2026, and only then compute the new split of money
 between parties; (2) add the Court's report on the 2023 and 2024 accounts when it is approved; (3) ask the Ministry of the

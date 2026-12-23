@@ -28,8 +28,8 @@ needed to see new rulings on a page already read.
 |---|---|
 | `carteles_fetch.py` | Downloads and writes the manifest. The CNMC search answers 429 when asked faster than one page every few seconds |
 | `carteles_pages.py` | Reads a case page: dates, companies, rulings. Drops people under investigation, who are listed among the companies |
-| `carteles_catalog.py` | The 33 cases, the ones left out and why, the bans fixed so far. Read by hand |
-| `carteles_fines.py` | One line per company and case: fine, state, tax number, rulings. Read by hand |
+| `carteles_catalog.py` | The 33 cases, the ones left out and why, the bans fixed so far. Read one by one |
+| `carteles_fines.py` | One line per company and case: fine, state, tax number, rulings. Read one by one |
 | `carteles_cases.py` | Chooses documents, turns them into text, looks for decisions nobody has read |
 | `carteles_money.py` | Money won afterwards |
 | `carteles_build.py`, `carteles_columns.py` | Checks, JSON, CSV and their column dictionary |

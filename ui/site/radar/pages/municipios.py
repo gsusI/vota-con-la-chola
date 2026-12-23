@@ -29,7 +29,7 @@ SRC = {
     "ispa": "https://digital.gob.es/funcion-publica/dgfp/espacio-ispa/estadisticas",
     "cuentas": "https://www.rendiciondecuentas.es/es/observatorioderendicion/",
     "cargos": "https://concejales.redsara.es/consulta/",
-    "ine": "https://www.ine.es/dyngs/INEbase/operacion.htm?c=Estadistica_C&cid=1254736177011",
+    "ine": "https://www.ine.es/dyngs/INEbase/operacion.htm?c=Estadistica_C&cid=1254736177011&menu=resultados&idp=1254734710990",
 }
 
 

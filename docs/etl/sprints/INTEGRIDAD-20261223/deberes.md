@@ -16,7 +16,7 @@ DEBERES_REBUILD=1 python3 -m unittest tests.test_integridad_deberes.Rebuild  # r
 python3 ui/site/radar/build.py --out /tmp/radar-deberes --only deberes
 ```
 
-The build stops when a total does not add up, a legal text changes its wording or an amount typed by hand is no longer in
+The build stops when a total does not add up, a legal text changes its wording or an amount typed in the code is no longer in
 its document. `deberes_catalog.py` describes every CSV column. `fuentes.csv` is the public copy of the manifest.
 
 ## Duties, sources and latest values
@@ -71,7 +71,7 @@ the benefit; EUR 154.7 M in Court fines that official documents prove; EUR 824.6
   leading numbers.
 - Payment series: month labels change format in July 2019 and tables headed "miles EUR" hold euros.
 - Transparency: the follow-up workbooks name the region only since 2024, and hold a few rows fewer than the web tables.
-- Gazette index of regional laws: needs year, month and day pages; it skips Ley 4/2017 of Cataluña (added by hand from the
+- Gazette index of regional laws: needs year, month and day pages; it skips Ley 4/2017 of Cataluña (added separately from the
   DOGC) and shows no 2026 laws at all for Aragón and Castilla y León.
 - **Cataluña 2018 and 2019** count as years without a budget law: Decreto-ley 3/2018 and 8/2018, 1/2019, 14/2019 and 2/2020
   (BOE-A-2020-3784: "la situación de prórroga presupuestaria, en concreto de la Ley 4/2017") cite the extension.

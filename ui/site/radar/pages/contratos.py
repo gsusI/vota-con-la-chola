@@ -275,6 +275,7 @@ def hub(d: Data) -> Page:
         (f"/{BASE}contratos-repetidos/", "Contratos repetidos", "Misma empresa, mismo organismo, mismo año y siempre bajo el límite: caso a caso, con su expediente."),
         (f"/{BASE}sin-publicidad/", "Negociados sin publicidad", "Los mayores contratos adjudicados sin anunciarlos antes y los sectores que más usan esta vía."),
         (f"/{BASE}sobrecostes/", "Sobrecostes", f"{num(n['over']['rises']['points'][49])} contratos de obra subieron justo hasta el 50 %, el tope legal. {num(n['over']['above'])} contratos costaron más del máximo anunciado."),
+        ("/contratos-publicos/carteles/", "Cárteles", "Empresas multadas por pactar concursos públicos y los contratos que han ganado después."),
         (f"/{BASE}organismos/", "Todos los organismos", f"{num(len(d.buyers))} compradores públicos, con lo que se sale de lo normal en cada uno."),
         (f"/{BASE}empresas/", "Empresas que más ganan", f"Las 100 primeras se llevan el {pct(100 * co['top100'] / co['eur'], 0)} del dinero."),
     ])
@@ -283,7 +284,7 @@ def hub(d: Data) -> Page:
     top_s = sorted(d.suppliers, key=lambda s: -(s["eur"] or 0))[:12]
     q, fld = kit.faq([
         ("¿Qué es un contrato menor?", f"El que se puede adjudicar directamente a una empresa, sin concurso: menos de 40.000 € en obras y menos de 15.000 € en servicios y compras, sin IVA ([artículo 118 de la Ley de Contratos]({SRC['lcsp']}#a1-30)). Trocear un contrato para no pasar del límite está prohibido ([artículo 99.2]({SRC['lcsp']}#a9-11))."),
-        ("¿Es ilegal que se presente una sola empresa?", "No. Pero sin rivales la Administración no puede comparar precios. La Comisión Europea lo usa para medir la salud de la contratación: en 2024 pasó en el 33 % de los contratos en España y en el 28 % en el país típico de la UE ([Single Market Scoreboard](" + SRC["ue"] + "))."),
+        ("¿Es ilegal que se presente una sola empresa?", "No. Pero sin rivales la Administración no puede comparar precios. La Comisión Europea lo usa para medir la salud de la contratación: en 2024 pasó en el 33 % de los contratos en España y en el 28 % en el país típico de la UE ([Single Market Scoreboard](" + SRC["ue"] + "), [copia del 28 de noviembre de 2026](https://web.archive.org/web/20261128153126/" + SRC["ue"] + "))."),
         ("¿Se puede contratar sin publicidad?", f"Sí, en los casos tasados del [artículo 168]({SRC['lcsp']}#a1-80): un único proveedor posible, una emergencia, un concurso que quedó desierto… Muchos medicamentos con patente se compran así."),
         ("¿Salirse de lo normal significa que hay corrupción?", "No. Significa que ese dato se aleja de lo que hacen quienes compran lo mismo y que conviene pedir una explicación. Cada contrato enlaza a su expediente oficial para que lo compruebes."),
     ])
@@ -365,7 +366,7 @@ def competition(d: Data) -> Page:
 def benchmark(d: Data, strict: float) -> str:
     """The same year, counted as the official supervisor counts it."""
     bm = d.nat["benchmark"]
-    us, them, raw, twice = bm["ours"], bm["official"], bm["as_published"], bm["once"]
+    us, them, raw, twice, again = bm["ours"], bm["official"], bm["as_published"], bm["once"], bm["republished"]
     share = lambda x: pct(100 * x["single"] / x["rest"], 1)  # noqa: E731
     less = lambda x, k: pct(100 * (1 - x[k] / them[k]), 0)  # noqa: E731
     rows = [["Lotes adjudicados", num(us["lots"]), num(them["lots"])], ["Importe", big_eur(us["eur"]), big_eur(them["eur"])],
@@ -374,8 +375,8 @@ def benchmark(d: Data, strict: float) -> str:
     return section("¿Cuadra con la cifra oficial?",
                    prose(f"En los porcentajes, sí. La Oficina Independiente de Regulación y Supervisión de la Contratación cuenta de otra forma: incluye contratos que solo podían ganar las empresas de un acuerdo marco. Con su definición, nuestra cuenta de 2025 da casi lo mismo que su [informe de 2026]({SRC['oirescon']}). Con la nuestra, más estricta, el dato de un solo candidato en 2025 es el {pct(100 * strict, 1)}."),
                    table(["Año 2025, con la definición oficial", ("Nuestra cuenta", "n"), ("Informe oficial", "n")], rows, sort=False),
-                   prose(f"En dinero nos sale un {less(us, 'eur')} menos, y casi todo tiene explicación. Cuando gana una unión de empresas, la plataforma suele publicar la adjudicación dos veces: primero con un número provisional y luego con su NIF. Contamos una sola, y eso quita {big_eur(twice['eur'])} de 2025. También quitamos los importes imposibles. El informe oficial avisa de que no modifica los datos de la plataforma, salvo errores manifiestos.",
-                         f"Sin esas dos correcciones y con la fecha del anuncio, salen {num(raw['lots'])} lotes y {big_eur(raw['eur'])}: un {less(raw, 'lots')} y un {less(raw, 'eur')} menos que el informe."), id="contraste")
+                   prose(f"En dinero nos sale un {less(us, 'eur')} menos, y casi todo tiene explicación. Cuando gana una unión de empresas, la plataforma suele publicar la adjudicación dos veces: primero con un número provisional y luego con su NIF. Contamos una sola, y eso quita {big_eur(twice['eur'])} de 2025. También quitamos los importes imposibles y {num(again['lots'])} contratos, por {big_eur(again['eur'])}, que la central de compras del Estado publica otra vez cuando ya los había publicado el organismo que los firma. El informe oficial avisa de que no modifica los datos de la plataforma, salvo errores manifiestos.",
+                         f"Sin esas correcciones y con la fecha del anuncio, salen {num(raw['lots'])} lotes y {big_eur(raw['eur'])}: un {less(raw, 'lots')} y un {less(raw, 'eur')} menos que el informe."), id="contraste")
 
 
 def minor(d: Data) -> Page:

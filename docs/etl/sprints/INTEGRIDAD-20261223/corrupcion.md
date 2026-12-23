@@ -20,10 +20,10 @@ The build needs `pdftotext` (poppler). It stops, and writes nothing, when one ch
 | `justicia_fetch.py` | Downloads with url, sha256, size and date in `manifest.json`; one request every 5 s to poderjudicial.es, four at a time to boe.es |
 | `justicia_build.py` | Reads courts, INE, pardons, prison and prosecutor; checks; writes `corrupcion*.json` and the CSV files |
 | `justicia_europa.py` | Perceptions index, EU survey, GRECO, European Commission |
-| `justicia_sentencias.py` | The ledger of final rulings, by hand, with its rule and its checks |
+| `justicia_sentencias.py` | The ledger of final rulings, entered one by one, with its rule and its checks |
 
 **New quarter (the CGPJ published the third of 2026 on 17 December 2026):** change `LAST` in `justicia_fetch.py`, fetch the groups `cgpj` and
-`cgpj_xlsx`, then `boe` and `boe_days` with `--force`. The checks name the quarter they expect, so they must be updated too. By hand: `PLAIN` (the latest pardons in
+`cgpj_xlsx`, then `boe` and `boe_days` with `--force`. The checks name the quarter they expect, so they must be updated too. Typed in the code: `PLAIN` (the latest pardons in
 plain words; a new one shows the text of its decree until then), the ledger, and once a year the European documents.
 
 ## Sources

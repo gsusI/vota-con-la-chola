@@ -128,7 +128,7 @@ def page(d: Data) -> Page:
                                           ("Boletín Oficial de las Cortes Generales", BOCG, "texto y firma de cada enmienda y de cada moción; descarga del 23 de diciembre de 2026")]), id="fuentes"))
     return Page(path=BASE, title="Doble vara en el Congreso: mismo texto, distinto voto", h1="Doble vara: el mismo texto, otro voto según quién lo firma", description=desc, crumb="Doble vara", eyebrow="Congreso de los Diputados",
                 dek=f"¿Votan los partidos el contenido o a quien lo propone? Comparamos {num(m['amendments'])} enmiendas y {num(m['motions'])} votaciones de mociones y leyes. Tres de cada cuatro veces, un partido apoya su propio texto aunque lo firme otro. Estos son los {num(len(d.cases))} casos en que alguno cambió.",
-                links=[("A quién apoya cada partido", "#apoyo"), ("Los casos", "#mismo-texto"), ("¿Es lo normal?", "#normal"), ("Límites", "#limites")], body=body, published=PUBLISHED,
+                links=[("A quién apoya cada partido", "#apoyo"), ("Los casos", "#mismo-texto"), ("¿Es lo normal?", "#normal"), ("Límites", "#limites")], body=body, kind="article", published=PUBLISHED,
                 ld=[faq_ld, dataset_ld(BASE, "Doble vara en el Congreso: mismo texto, distinto voto", desc, [(f"/datos/doble-vara/{f}", "text/csv") for f in ("mismo-texto-distinto-voto.csv", "apoyo-segun-quien-firma.csv", "casos-descartados.csv")],
                                        [("Votaciones del Pleno, Congreso de los Diputados", VOTES), ("Boletín Oficial de las Cortes Generales", BOCG)], temporal=f"{m['first']}/{m['last']}", modified=PUBLISHED, keywords=["votaciones", "Congreso de los Diputados", "partidos", "enmiendas", "coherencia de voto"])])
 

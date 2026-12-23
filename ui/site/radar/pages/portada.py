@@ -13,11 +13,12 @@ import re
 import kit
 from kit import Page, esc, link, num
 
-ORDER = ("contratos", "corrupcion", "lobbies", "municipios", "doble_vara", "deberes")
+ORDER = ("contratos", "corrupcion", "sueldos", "lobbies", "puertas", "partidos", "municipios", "carteles", "doble_vara", "deberes")
 # What each live section adds to the page's promise: the words for the title and for the opening sentence.
 TOPICS = {"corrupcion": ("corrupción", "sentencias por corrupción"), "contratos": ("contratos", "contratos públicos"), "lobbies": ("lobbies", "lobbies"),
+          "sueldos": ("sueldos", "sueldos de los políticos"), "puertas": ("puertas giratorias", "puertas giratorias"), "partidos": ("partidos", "dinero de los partidos"),
           "municipios": ("ayuntamientos", "cuentas de tu ayuntamiento")}
-FINDINGS = 6
+FINDINGS = 12
 CHARTS = (("carga-fiscal", "Impuestos"), ("vivienda", "Vivienda"), ("empleo", "Empleo"), ("sanidad", "Sanidad"), ("educacion", "Educación"), ("democracia", "Controles democráticos"), ("decisiones", "Decisiones del Congreso"), ("sistema", "Simulador de las cuentas públicas"))
 DIRECTORY = (
     ("Para votar", (
@@ -80,9 +81,10 @@ def pages(ctx):
     picked = [h for row in itertools.zip_longest(*found) for h in row if h]
     picked = picked[:max(FINDINGS, len(found))]
     picked = picked[:len(picked) - len(picked) % 2] if len(picked) > len(found) else picked
-    cards = [f'<li><a href="{esc(h["href"])}"><b>{esc(h["big"])}</b><span>{esc(h["text"])}</span></a></li>' for h in picked]
+    unit = lambda big: re.sub(r"^([\d.,−]+) (millones.*|años)$", r"\1 <small>\2</small>", esc(big))  # noqa: E731  «13.207 millones €»: the figure big, its unit small
+    cards = [f'<li><a href="{esc(h["href"])}"><b>{unit(h["big"])}</b><span>{esc(h["text"])}</span></a></li>' for h in picked]
     names = [TOPICS[k] for k in TOPICS if k in live]
-    short, full = kit.join([a for a, _ in names][:3] + ["votos"]), kit.join([b for _, b in names] + ["votos del Congreso"])
+    short, full, brief = kit.join([a for a, _ in names][:3] + ["votos"]), kit.join([b for _, b in names] + ["votos del Congreso"]), kit.join([b for _, b in names][:4] + ["votos del Congreso"])
     from pages import municipios as M
     d = M.Data(ctx)
     miss = sum("2024" in r["missing"] for r in d.rows)
@@ -107,4 +109,4 @@ def pages(ctx):
            "description": "Datos públicos de España con la fuente oficial a un clic: qué se votó, qué se gastó y quién responde."}
     site = {"@type": "WebSite", "@id": f"{kit.SITE}/#website", "name": kit.BRAND, "url": f"{kit.SITE}/", "inLanguage": "es-ES", "publisher": {"@id": f"{kit.SITE}/#organization"}}
     yield Page(path="", title=f"{kit.cap(short)}: los datos oficiales de España", h1="Comprueba qué hacen con tu dinero y con tu voto", hero=hero, body=body, cls="inicio", ld=[org, site],
-               description=f"Busca tu ayuntamiento y comprueba con datos oficiales de España: {full}. Con la fuente de cada cifra y todo descargable.")
+               description=f"Busca tu ayuntamiento y comprueba con datos oficiales: {brief}.")

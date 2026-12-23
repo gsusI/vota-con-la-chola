@@ -71,6 +71,25 @@ def modules(only: str) -> list[str]:
     return [n for n in names if (re.search(only, n) if only else n not in waiting)]
 
 
+HUB_ONLY = ("municipios", "partidos", "carteles")     # sections whose next level is one province, party or case
+
+
+def relate(ctx: Ctx, pages: list, owner: dict[str, str]) -> None:
+    """Closes the main pages of each section with the first finding of the sections its nav.json entry names in `related`.
+
+    Only the hub and the pages right under it: not those of one town, party, body, company or case."""
+    live = {s["module"]: s for s in kit.SECTIONS if s.get("module") and s["live"]}
+    found = {}
+    for p in pages:
+        s = next((s for s in live.values() if owner[p.path] == s["module"] or owner[p.path] in s.get("also", ())), None)
+        if not s or not s.get("related") or p.path.count("/") - s["href"].count("/") + 1 > (s["module"] not in HUB_ONLY):
+            continue
+        for name in s["related"]:
+            if name in live and name not in found:
+                found[name] = importlib.import_module(f"pages.{name}").highlight(ctx)[0]
+        p.body += kit.related([(found[n]["href"], live[n]["label"], found[n]["big"], found[n]["text"]) for n in s["related"] if n in found])
+
+
 def unlisted(ctx: Ctx) -> list[str]:
     """Open files on disk that no live section describes: Next.js copies them with public/, and they must not ship yet."""
     listed = {f for d in importlib.import_module("catalog").published(ctx) for f in d["files"]}
@@ -130,6 +149,7 @@ def main() -> int:
                     store[value] = p.path
             pages.append(p)
         print(f"radar: {name}: {len(pages) - n} pages")
+    relate(ctx, pages, seen)
     nav = [(s["label"], s["href"]) for s in kit.SECTIONS if a.only or s["live"]]
     site = (a.out / "og" / "site.png").is_file()   # on top of the exported site, not a preview
     images = json.loads(cards.FILE.read_text(encoding="utf-8"))

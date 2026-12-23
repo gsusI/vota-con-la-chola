@@ -605,6 +605,11 @@ def code(text: str) -> str:
     return f'<pre tabindex="0"><code>{esc(text.strip())}</code></pre>'
 
 
+def related(items: list[tuple[str, str, str, str]]) -> str:
+    """Closing block: one finding of other sections. items: [(href, section, figure, what it counts)]."""
+    return '<section id="relacionado"><h2>Relacionado</h2><ul class="cards">' + "".join(f"<li>{link(h, t)}<p><strong>{esc(big)}</strong> {esc(text)}</p></li>" for h, t, big, text in items) + "</ul></section>"
+
+
 def callout(text: str) -> str:
     return f'<p class="callout">{md(text)}</p>'
 

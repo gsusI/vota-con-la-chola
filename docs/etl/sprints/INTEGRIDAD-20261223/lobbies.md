@@ -12,7 +12,7 @@ python3 -m unittest tests.test_integridad_lobbies
 python3 ui/site/radar/build.py --out /tmp/radar-lobbies --only lobbies
 ```
 
-`lobby_build.py --muestra 100` prints a random sample of meetings with their topics, to repeat the check by hand (the
+`lobby_build.py --muestra 100` prints a random sample of meetings with their topics, to repeat the check (the
 subjects may name private people: never publish them).
 
 | File | What it does |
@@ -55,7 +55,7 @@ exact register name (3,515), part of a name (543) or a name used at least 9 in 1
 **Types.** The register's own category, corrected by a rule when the name is clear («Gremi de…», «Col·legi de…») and by a
 short list of codes reviewed one by one (`KIND_FIX`).
 
-**Topics.** Keywords on the subject, in `lobby_temas.py`. Checked by hand: in 100 meetings with a topic, 9 of 127 labels
+**Topics.** Keywords on the subject, in `lobby_temas.py`. Checked one by one: in 100 meetings with a topic, 9 of 127 labels
 were wrong (93 % right); in 100 meetings at random, 59 had a topic and 12 more should have had one (one in six missed).
 25 of 25 subjects flagged as empty were empty. The new publishing system (March 2026) asks for longer subjects (144
 characters on average instead of 58), so topics cannot be compared between years.
@@ -69,7 +69,7 @@ the next lot is 12 million).
 
 **Groups of companies.** The parent goes to the meeting and a subsidiary signs the contract: Endesa, S.A. gets 0 € and
 Endesa Energía 158.6 M€; Seidor, S.A. 73,840 € and its group 424 M€. `BRANDS` lists the brand of 45 organisations with 25
-meetings or more; every tax number that carries it was read by hand, counts once, and is in `empresas-del-mismo-grupo.csv`.
+meetings or more; every tax number that carries it was read one by one, counts once, and is in `empresas-del-mismo-grupo.csv`.
 The pages show the organisation's own number and its group apart; the correlations and the chart use both together. It
 matters: between meetings and money the correlation goes from 0.14 to 0.32 among companies and from 0.68 to 0.71 among the
 29 consultancies (all 388: from 0.22 to 0.25). Joint ventures (UTE) have their own tax number and win 19 % of the contract money. The
@@ -82,7 +82,7 @@ signal: the post may be vacant, new or published elsewhere.
 their whole budget and are not added up. Four ranges of 900,000 € or more from organisations with no passes and no
 meetings are set aside as doubtful. Meetings of organisations that left the register have no country (25 % in 2015, 3.7 % in 2025).
 
-**Map of what can be known.** Filled in by hand on 2026-12-23: consolidated text of each law in the BOE plus the portal of
+**Map of what can be known.** Filled in one by one on 2026-12-23: consolidated text of each law in the BOE plus the portal of
 each administration. «No» means searched and not found. `official_index()` stops the build when the BOE collection lists
 other regions than ours.
 
@@ -107,7 +107,7 @@ because the Congress journal cannot be read by script.
 Row counts equal to the count of each API; yearly totals of Castilla-La Mancha read against the PDF (898, 775, 794, 742,
 751); accredited people equal in the XML and the XLS; votes per deputy add up to 155, 179 and 12; the direct download linked
 from an organisation page returns the number of entries of its page (Unió de Pagesos, 1,698); totals, shares and every
-figure written by hand in the copy are in `tests/test_integridad_lobbies.py`.
+figure typed in the copy are in `tests/test_integridad_lobbies.py`.
 
 ## What the data cannot say
 
@@ -124,7 +124,7 @@ figure written by hand in the copy are in `tests/test_integridad_lobbies.py`.
 |---|---|---|
 | congreso.es | 403 to scripts: vote files, official bulletin and session journal | Votes taken from the repo's own copy; arguments from the press |
 | sede.madrid.es, tomadedecisiones.madrid.es | 403 | The open data portal of the city was used instead |
-| transparencia.carm.es (Murcia) | Bot check (Radware) on repeated visits | Agenda checked once by hand; no download |
+| transparencia.carm.es (Murcia) | Bot check (Radware) on repeated visits | Agenda opened once; no download |
 | irekia.euskadi.eus | 429 on some requests | Agenda file checked, not collected |
 | eur-lex.europa.eu | 202 with a challenge page | Decision (EU) 2024/3082 linked, not archived |
 | actualidad.larioja.org | Answered twice on 23 December 2026 and gave 403 to scripts later that day | Page read before the block |

@@ -338,7 +338,7 @@ def hub(d: Data) -> Page:
                 ("Gobiernos por legislaturas, La Moncloa", CABINETS, "ministros de cada Gobierno")]), id="fuentes"))
     return Page(path=BASE, title="Puertas giratorias en España: ex altos cargos y empresas", h1=f"Puertas giratorias: {num(m['permits'])} permisos a {num(m['people'])} ex altos cargos del Estado", description=desc, crumb="Puertas giratorias",
                 eyebrow="Del cargo público a la empresa", dek="Quien deja un alto cargo del Estado necesita permiso durante dos años para trabajar en lo privado. Estos son todos los que se han publicado desde 2014: quién lo pidió, qué cargo tenía, para qué empresa y cuántos días habían pasado.",
-                links=[("Buscar en la lista", f"/{BASE}lista/"), ("Exministros", f"/{BASE}ministros/"), ("Defensa", f"/{BASE}defensa/"), ("Consultoras", f"/{BASE}consultoras/"), ("Quién vigila", "#vigilancia")], body=body, published=PUBLISHED,
+                links=[("Buscar en la lista", f"/{BASE}lista/"), ("Exministros", f"/{BASE}ministros/"), ("Defensa", f"/{BASE}defensa/"), ("Consultoras", f"/{BASE}consultoras/"), ("Quién vigila", "#vigilancia")], body=body, kind="article", published=PUBLISHED,
                 ld=[faq_ld, dataset_ld(BASE, "Permisos a ex altos cargos del Estado para trabajar en el sector privado", desc, FILES, SRC, temporal=f"{m['first']}/{m['last']}", modified=PUBLISHED,
                                        keywords=["puertas giratorias", "altos cargos", "conflicto de intereses", "Oficina de Conflictos de Intereses", "Ibex 35"])])
 
@@ -397,7 +397,7 @@ def ministers(d: Data) -> Page:
     return Page(path=f"{BASE}ministros/", title="Exministros y puertas giratorias: permisos y empresas", h1=f"{a} ministros que salieron desde 2014 tienen permiso para trabajar en lo privado", crumb="Exministros", crumbs=CRUMBS, eyebrow="Puertas giratorias",
                 description=f"Para qué empresas y entidades pidieron permiso los ministros de Rajoy y de Sánchez al dejar el Gobierno: {b} de {num(len(by))} exministros, con la fecha de cada uno.",
                 dek="Despachos, consultoras, medios, universidades y algún consejo de administración. Estos son los permisos de los exministros de los dos últimos presidentes, uno a uno.",
-                links=[("Quién", "#quien"), ("Por Gobierno", "#por-gobierno"), ("Los demás", "#los-demas")], card=(a, "ministros que dejaron el Gobierno desde 2014 tienen permiso para trabajar en lo privado"), published=PUBLISHED, ld=[faq_ld],
+                links=[("Quién", "#quien"), ("Por Gobierno", "#por-gobierno"), ("Los demás", "#los-demas")], card=(a, "ministros que dejaron el Gobierno desde 2014 tienen permiso para trabajar en lo privado"), kind="article", published=PUBLISHED, ld=[faq_ld],
                 body=tiles + each + compare + rest + limits(d, "**Una fecha del portal no cuadra.** Da por cesada a Carmen Montón el 6 de junio de 2018; fue ministra del 7 de junio al 11 de septiembre de ese año. Aquí mantenemos la fecha oficial de la lista.")
                 + faq_html + downloads(d) + section("Fuentes", sources([("Actividad privada tras el cese, Portal de la Transparencia", PORTAL, f"descarga del {fecha(d.meta['retrieved'])}"), ("Gobiernos por legislaturas, La Moncloa", CABINETS, "de diciembre de 2011 a abril de 2026: cuántos ministros han salido"), ("Ley 3/2015, del alto cargo, BOE", LAW, "artículos 6, 7 y 15")]), id="fuentes"))
 
@@ -445,7 +445,7 @@ def defence(d: Data) -> Page:
     return Page(path=f"{BASE}defensa/", title=f"Puertas giratorias en Defensa: {num(own)} de {num(n)} altos cargos", h1=f"De Defensa a la industria de defensa: {num(own)} de {num(n)} ex altos cargos con permiso", crumb="Defensa", crumbs=CRUMBS, eyebrow="Puertas giratorias",
                 description=f"Mandos militares y altos cargos de Defensa con permiso para ir a Airbus, Indra, Oesía y otras, y los {big_eur(eur)} que el ministerio les adjudica desde {since}.",
                 dek=f"Jefes de Estado Mayor, mandos de logística y secretarios de Estado que pidieron permiso para trabajar en lo privado. A las empresas para las que lo pidieron, el ministerio les ha adjudicado {big_eur(eur)} desde {since}.",
-                links=[("Empresas y contratos", "#empresas"), ("Permiso a permiso", "#lista"), ("La ley", "#ley")], published=PUBLISHED, ld=[faq_ld],
+                links=[("Empresas y contratos", "#empresas"), ("Permiso a permiso", "#lista"), ("La ley", "#ley")], kind="article", published=PUBLISHED, ld=[faq_ld],
                 body=tiles + money + section("A dónde pidieron ir", chart, id="a-donde") + each + rules + limits(d) + faq_html + downloads(d)
                 + section("Fuentes", sources([("Actividad privada tras el cese, Portal de la Transparencia", PORTAL, f"descarga del {fecha(d.meta['retrieved'])}"), ("Plataforma de Contratación del Sector Público", CONTRACTS, f"adjudicaciones del Ministerio de Defensa de enero de {since} a {until}"), ("Ley 3/2015, del alto cargo, BOE", LAW, "artículos 1 y 15")]), id="fuentes"))
 
@@ -486,7 +486,7 @@ def consultancies(d: Data) -> Page:
     return Page(path=f"{BASE}consultoras/", title="Ex altos cargos en consultoras de comunicación y lobby", h1=f"{num(n)} ex altos cargos con permiso para trabajar en consultoras de comunicación", crumb="Consultoras", crumbs=CRUMBS, eyebrow="Puertas giratorias",
                 description=f"LLYC, Acento, Kreab, Atrevia y otras consultoras: {num(len(mine))} permisos a {num(n)} ex altos cargos, qué puesto dejaron y cuántas reuniones públicas tiene cada una.",
                 dek="Quien ha trabajado en La Moncloa o en un gabinete ministerial sabe cómo se toman las decisiones. Aquí está de dónde venía cada persona y qué reuniones con cargos públicos tienen registradas esas consultoras.",
-                links=[("Consultoras", "#consultoras"), ("Quién", "#quien"), ("La ley", "#ley")], published=PUBLISHED, ld=[faq_ld],
+                links=[("Consultoras", "#consultoras"), ("Quién", "#quien"), ("La ley", "#ley")], kind="article", published=PUBLISHED, ld=[faq_ld],
                 body=tiles + where_ + each + rule + limits(d) + faq_html + downloads(d)
                 + section("Fuentes", sources([("Actividad privada tras el cese, Portal de la Transparencia", PORTAL, f"descarga del {fecha(d.meta['retrieved'])}"), ("Agendas de la Generalitat de Catalunya y registro de grupos de interés", "https://analisi.transparenciacatalunya.cat/", "reuniones por grupo, [descargables aquí](/datos/#lobbies)"),
                                               ("Registro de Transparencia de la Unión Europea", "https://transparency-register.europa.eu/", "reuniones con la Comisión"), ("Ley 3/2015, del alto cargo, BOE", LAW, "artículo 15")]), id="fuentes"))
@@ -503,4 +503,4 @@ def pages(ctx):
 
 def highlight(ctx) -> list[dict]:
     m = Data(ctx).meta
-    return [{"big": num(m["people"]), "text": f"ex altos cargos tienen permiso para trabajar en lo privado desde 2014. Los {num(m['permits'])}, con nombre, cargo y destino.", "href": f"/{BASE}"}]
+    return [{"big": num(m["people"]), "text": f"ex altos cargos tienen permiso para trabajar en lo privado desde 2014. Los {num(m['permits'])} permisos, con nombre, cargo y destino.", "href": f"/{BASE}"}]

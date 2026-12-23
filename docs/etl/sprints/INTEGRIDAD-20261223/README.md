@@ -5,14 +5,19 @@ who lobbies, what the courts found or which duties public bodies skip. 1,150 thi
 74 % of the sitemap.
 
 **Where we are going:** one section of light, indexable pages built from official data, each figure with its source, its
-retrieval date and a downloadable table.
+retrieval date and a downloadable table. **Where we are now:** the ten sections below are built (`ui/site/radar/nav.json`
+switches them on). **What is next:** each note says what to refresh and when.
 
 | Slice | Pages | Question it answers |
 |---|---|---|
 | Ayuntamientos | `/municipios/…` (one per town) | Who governs, what they earn, what they owe, do they pay on time and file their accounts? |
 | Contratos | `/contratos-publicos/…` | Who wins public contracts, with how much competition, and which bodies depart from what others buying the same do? |
+| Cárteles | `/contratos-publicos/carteles/…` | Which companies were fined for agreeing on public tenders, what did the courts say and what have they won since? |
 | Lobbies | `/lobbies/…` | Who meets whom, how often, and where is there no register at all? |
 | Corrupción | `/corrupcion/…` | What have the courts found, how long does it take, who was pardoned? |
+| Puertas giratorias | `/puertas-giratorias/…` | Which former senior officials got a permit to work in the private sector, and where? |
+| Sueldos | `/sueldos-politicos/…` | What do politicians earn, who is paid more than the president and what do they declare? |
+| Partidos | `/financiacion-partidos/…` | How much public money do parties get and what does the Court of Auditors find in their accounts? |
 | Deberes incumplidos | `/deberes-incumplidos/…` | Which legal duties do the State and the regions skip? |
 | Doble vara | `/doble-vara/…` | Where did the same party vote opposite ways depending on whom it affected? |
 
