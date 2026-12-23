@@ -1,0 +1,150 @@
+{
+ "id": "puertas",
+ "page": "/puertas-giratorias/",
+ "title": "Puertas giratorias: permisos a ex altos cargos del Estado",
+ "summary": "Los permisos publicados desde 2014 para que ex altos cargos del Estado trabajen en el sector privado, y los informes semestrales de la oficina que los vigila.",
+ "keywords": [
+  "puertas giratorias",
+  "altos cargos",
+  "conflicto de intereses",
+  "Oficina de Conflictos de Intereses",
+  "Ibex 35",
+  "exministros"
+ ],
+ "sources": [
+  [
+   "Actividad privada tras el cese, Portal de la Transparencia",
+   "https://transparencia.gob.es/publicidad-activa/por-materias/altos-cargos/actividad-privada-cese"
+  ],
+  [
+   "Resúmenes semestrales de la Oficina de Conflictos de Intereses, BOE",
+   "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-16747"
+  ],
+  [
+   "Composición histórica del Ibex 35, Bolsas y Mercados Españoles",
+   "https://www.bolsasymercados.es/dam/descargas/indices/composicion-ibex-35-es-en.pdf"
+  ]
+ ],
+ "method": [
+  "Cada fila es un permiso de la lista que publica el Portal de la Transparencia. Hasta abril de 2025 hay 597, los mismos que cita la Comisión Europea en su informe de 2026.",
+  "**El destino viene como texto libre.** Lo hemos resumido, y le hemos puesto un grupo y uno de 15 tipos. Cuando el texto nombra a una persona particular, escribimos «un particular».",
+  "**El origen agrupa el cargo en 8 clases**, según el puesto y el ministerio que da el portal.",
+  "**Empresa del Ibex 35:** estaba en el índice el día del permiso, ella o su matriz."
+ ],
+ "limits": [
+  "Un permiso no es una falta ni prueba que la persona empezara a trabajar allí.",
+  "Faltan los rechazos, que el portal no publica, y lo que se hace pasados dos años, que ya no necesita permiso.",
+  "Solo están los altos cargos del Estado: no hay comunidades, ayuntamientos, diputados ni asesores.",
+  "Los nombres se copian del portal, que casi siempre los escribe sin tildes."
+ ],
+ "temporal": "2014-01-29/2026-06-30",
+ "updated": "2026-12-23",
+ "files": {
+  "datos/puertas/autorizaciones.csv": [
+   "Un permiso por fila: persona, cargo que dejó, destino y fechas",
+   {
+    "nombre": [
+     "string",
+     "Nombre publicado en el portal"
+    ],
+    "cargo": [
+     "string",
+     "Cargo que dejó"
+    ],
+    "ministerio": [
+     "string",
+     "Ministerio o grupo al que pertenecía el cargo"
+    ],
+    "origen": [
+     "string",
+     "Clase de cargo, una de 8"
+    ],
+    "fecha_cese": [
+     "string",
+     "Día en que dejó el cargo (AAAA-MM-DD)"
+    ],
+    "destino": [
+     "string",
+     "Empresa, entidad o actividad para la que tiene permiso, resumida del texto oficial"
+    ],
+    "grupo": [
+     "string",
+     "Grupo u organización, cuando varios permisos van al mismo; vacío si no"
+    ],
+    "tipo_destino": [
+     "string",
+     "Tipo de destino, uno de 15"
+    ],
+    "empresa_del_ibex35": [
+     "string",
+     "sí si la empresa o su matriz estaba en el Ibex 35 el día del permiso"
+    ],
+    "vuelve_a_su_empleo": [
+     "string",
+     "sí si el permiso dice que vuelve al empleo anterior"
+    ],
+    "fecha_autorizacion": [
+     "string",
+     "Día del permiso (AAAA-MM-DD)"
+    ],
+    "dias_desde_el_cese": [
+     "integer",
+     "Días entre el cese y el permiso; negativo si el permiso es anterior"
+    ]
+   }
+  ],
+  "datos/puertas/vigilancia.csv": [
+   "Un semestre por fila: declaraciones recibidas y expedientes de la Oficina de Conflictos de Intereses",
+   {
+    "anio": [
+     "integer",
+     "Año"
+    ],
+    "semestre": [
+     "integer",
+     "1 o 2"
+    ],
+    "altos_cargos_en_activo": [
+     "integer",
+     "Altos cargos en activo al final del periodo"
+    ],
+    "declaraciones_bienes_al_cese": [
+     "integer",
+     "Declaraciones de bienes recibidas por dejar un cargo"
+    ],
+    "declaraciones_actividades_al_cese": [
+     "integer",
+     "Declaraciones de actividades recibidas por dejar un cargo"
+    ],
+    "cambios_de_actividad": [
+     "integer",
+     "Comunicaciones de cambio de actividad"
+    ],
+    "expedientes_ley_alto_cargo": [
+     "integer",
+     "Expedientes sancionadores abiertos por la Ley 3/2015"
+    ],
+    "resueltos_ley_alto_cargo": [
+     "integer",
+     "Expedientes resueltos por la Ley 3/2015; vacío si el resumen no lo separa"
+    ],
+    "expedientes_ley_transparencia": [
+     "integer",
+     "Expedientes abiertos por la Ley 19/2013; vacío si el resumen no lo separa"
+    ],
+    "resueltos_ley_transparencia": [
+     "integer",
+     "Expedientes resueltos por la Ley 19/2013"
+    ],
+    "dice_cuantos_incumplieron": [
+     "string",
+     "sí si el resumen da el número de altos cargos que no cumplieron, como pide el artículo 22.2 de la Ley 3/2015"
+    ],
+    "boe": [
+     "string",
+     "Enlace al resumen en el BOE"
+    ]
+   }
+  ]
+ }
+}

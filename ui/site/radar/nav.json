@@ -1,10 +1,13 @@
 [
   {"label": "Ayuntamientos", "href": "/municipios/", "module": "municipios", "live": true},
   {"label": "Contratos", "href": "/contratos-publicos/", "module": "contratos", "live": true},
+  {"label": "Cárteles", "href": "/contratos-publicos/carteles/", "module": "carteles", "live": false},
   {"label": "Corrupción", "href": "/corrupcion/", "module": "corrupcion", "live": true},
   {"label": "Lobbies", "href": "/lobbies/", "module": "lobbies", "also": ["enmiendas"], "live": true},
+  {"label": "Puertas giratorias", "href": "/puertas-giratorias/", "module": "puertas", "live": false},
   {"label": "Deberes incumplidos", "href": "/deberes-incumplidos/", "module": "deberes", "live": true},
   {"label": "Doble vara", "href": "/doble-vara/", "module": "doble_vara", "live": true},
+  {"label": "Partidos", "href": "/financiacion-partidos/", "module": "partidos", "live": false},
   {"label": "Gráficos", "href": "/visualizaciones/", "live": true},
   {"label": "Datos", "href": "/datos/", "module": "datos", "live": true}
 ]
