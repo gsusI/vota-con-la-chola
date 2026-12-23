@@ -1,6 +1,9 @@
 // Progressive enhancement only: every value is already in the page (labels or table view).
 (() => {
   const d = document, $ = (s, r = d) => [...r.querySelectorAll(s)];
+  // On a phone the menu scrolls sideways: bring the current section into view without moving the page.
+  const nav = d.querySelector(".top nav"), here = nav && nav.querySelector("[aria-current]");
+  if (here) nav.scrollLeft = here.offsetLeft - nav.offsetLeft - (nav.clientWidth - here.offsetWidth) / 2;
   let tip;
   const hide = () => { if (tip) { tip.remove(); tip = null; } };
   const show = (host, x, y, fill) => {

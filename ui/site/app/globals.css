@@ -134,17 +134,23 @@ body {
   outline-offset: 2px;
 }
 
-@media (max-width: 640px) {
+/* Twelve sections: the menu gets a row of its own unless the screen is very wide. */
+@media (max-width: 1480px) {
   .site-nav__links {
     order: 3;
     flex: 1 0 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    white-space: nowrap;
   }
 
   .site-nav__cta {
     margin-left: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-nav__links {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
   }
 }
 
