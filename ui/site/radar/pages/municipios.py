@@ -23,6 +23,7 @@ NEXT_VOTE = elections.local_vote(max(date.today(), elections.day(elections.CHECK
 FAMILY_COLOR = {"PP": "#2a78d6", "PSOE": "#d8412f", "Vox": "#3a9d3a", "Junts": "#13b3ad", "ERC y Acord Municipal": "#eda100", "EH Bildu": "#8bbf2f",
                 "PNV": "#2f7d3b", "IU, Podemos y confluencias": "#7a3b8f", "Ciudadanos": "#eb6834", "Compromís": "#e07b27", "BNG": "#7fb2e5"}
 OTHER = "#8a8f98"
+IN_DEPTH = {"28061": "galapagar"}   # towns with pages of their own, by module: the standard page is not written for them
 SRC = {
     "deuda": "https://www.hacienda.gob.es/es-ES/CDI/Paginas/SistemasFinanciacionDeuda/InformacionEELLs/DeudaViva.aspx",
     "pmp": "https://www.hacienda.gob.es/es-ES/CDI/Paginas/PeriodoMedioPago/PeriodoMedioPago.aspx",
@@ -104,6 +105,33 @@ def since_text(iso: str) -> str:
     return "" if not iso else f" desde {fecha(iso[:7])}"
 
 
+def duties(d: Data, r: dict) -> list[str]:
+    """The checklist of legal duties, one list item each; also used by the page of Galapagar."""
+    out = []
+
+    def duty(state, title, text):
+        tag = {"no": ("no", "No cumple"), "si": ("si", "Cumple"), "nd": ("nd", "Sin dato"), "ni": ("no", "No informó")}[state]
+        out.append(f'<li><span class="tag {tag[0]}">{tag[1]}</span><b>{esc(title)}</b><p>{md(text)}</p></li>')
+
+    if not r["scope"]:
+        where = "la Cámara de Comptos de Navarra" if r["comunidad"] == "Navarra" else "el Tribunal Vasco de Cuentas Públicas"
+        duty("nd", "Presentar sus cuentas cada año", f"Este ayuntamiento rinde ante {where}; no aparece en el registro del Tribunal de Cuentas.")
+    elif r["missing"]:
+        duty("no", "Presentar sus cuentas cada año", f"No consta la cuenta general de {years_text(r['missing'])}. El plazo de cada ejercicio acaba el 15 de octubre del año siguiente.")
+    else:
+        duty("si", "Presentar sus cuentas cada año", "Constan las cuentas generales de 2022, 2023 y 2024.")
+    if r["days"] is None:
+        duty("ni", "Decir cuánto tarda en pagar", f"No hay dato de {qname(d.last)}. En los últimos {len(d.quarters)} trimestres informó en {r['nq']}.")
+    else:
+        extra = f" Superó el límite en {r['n30']} de los {r['nq']} trimestres con dato desde junio de 2023." if r["n30"] else " No ha superado el límite en ningún trimestre desde junio de 2023."
+        duty("no" if r["days"] > 30 else "si", "Pagar a proveedores en 30 días", f"Tardó {num1(r['days'])} días de media en {qname(d.last)}.{extra}")
+    if r["informo_sueldos_2024"] == "no":
+        duty("ni", "Informar de los sueldos de sus cargos", "No facilitó al Ministerio cuánto cobraron sus cargos electos en 2024.")
+    elif r["informo_sueldos_2024"] == "si":
+        duty("si", "Informar de los sueldos de sus cargos", "Comunicó lo que cobraron sus cargos electos en 2024.")
+    return out
+
+
 def town(d: Data, r: dict) -> Page:
     name, prov, band = d.full(r), r["provincia"], BANDS[r["band"]][2]
     med = d.med[r["band"]]
@@ -126,30 +154,7 @@ def town(d: Data, r: dict) -> Page:
         ("Sueldo de la alcaldía", eur(r["pay"]) if r["pay"] is not None else "sin dato", f"bruto anual en 2024; mediana de su tamaño: {eur(med['pay'])}"),
         ("Cuentas sin presentar", f"{len(r['missing'])} de 3" if r["scope"] else "otro registro", "ejercicios 2022, 2023 y 2024"),
     ]
-    # --- duties
-    duties = []
-
-    def duty(state, title, text):
-        tag = {"no": ("no", "No cumple"), "si": ("si", "Cumple"), "nd": ("nd", "Sin dato"), "ni": ("no", "No informó")}[state]
-        duties.append(f'<li><span class="tag {tag[0]}">{tag[1]}</span><b>{esc(title)}</b><p>{md(text)}</p></li>')
-
-    if not r["scope"]:
-        where = "la Cámara de Comptos de Navarra" if r["comunidad"] == "Navarra" else "el Tribunal Vasco de Cuentas Públicas"
-        duty("nd", "Presentar sus cuentas cada año", f"Este ayuntamiento rinde ante {where}; no aparece en el registro del Tribunal de Cuentas.")
-    elif r["missing"]:
-        duty("no", "Presentar sus cuentas cada año", f"No consta la cuenta general de {years_text(r['missing'])}. El plazo de cada ejercicio acaba el 15 de octubre del año siguiente.")
-    else:
-        duty("si", "Presentar sus cuentas cada año", "Constan las cuentas generales de 2022, 2023 y 2024.")
-    if r["days"] is None:
-        duty("ni", "Decir cuánto tarda en pagar", f"No hay dato de {qname(d.last)}. En los últimos {len(d.quarters)} trimestres informó en {r['nq']}.")
-    else:
-        extra = f" Superó el límite en {r['n30']} de los {r['nq']} trimestres con dato desde junio de 2023." if r["n30"] else " No ha superado el límite en ningún trimestre desde junio de 2023."
-        duty("no" if r["days"] > 30 else "si", "Pagar a proveedores en 30 días", f"Tardó {num1(r['days'])} días de media en {qname(d.last)}.{extra}")
-    if r["informo_sueldos_2024"] == "no":
-        duty("ni", "Informar de los sueldos de sus cargos", "No facilitó al Ministerio cuánto cobraron sus cargos electos en 2024.")
-    elif r["informo_sueldos_2024"] == "si":
-        duty("si", "Informar de los sueldos de sus cargos", "Comunicó lo que cobraron sus cargos electos en 2024.")
-    body = [stats(tiles), section(f"¿Cumple el Ayuntamiento de {r['municipio']} con sus obligaciones?", f'<ul class="checks">{"".join(duties)}</ul>', id="obligaciones")]
+    body = [stats(tiles), section(f"¿Cumple el Ayuntamiento de {r['municipio']} con sus obligaciones?", f'<ul class="checks">{"".join(duties(d, r))}</ul>', id="obligaciones")]
     # --- government
     seats = d.seats[r["ine"]]
     total = sum(n for _, _, n in seats)
@@ -260,6 +265,9 @@ def province(d: Data, prov: str, nat: dict) -> Page:
     ind = max((r for r in rs if r["pop"] >= 1000), key=lambda r: r["dph"] or 0, default=None)
     if ind and (ind["dph"] or 0) > 50 and not single:
         findings.append(f"**El más endeudado de más de 1.000 habitantes es [{ind['municipio']}]({ind['url']})**, con {eur(ind['dph'])} por habitante.")
+    for r in rs:
+        if r["ine"] in IN_DEPTH:
+            findings.append(f"**{r['municipio']}, al detalle:** [qué vota su pleno, qué obras hay, en qué se gasta el dinero y cuánto cuesta vivir allí]({r['url']}).")
     body = stats(tiles) + section("Lo más destacado", kit.bullets(findings), id="resumen")
     if not single:
         body += section(f"Los {num(len(rs))} ayuntamientos de {prov}, uno a uno", prose("Pulsa en una columna para ordenar. El nombre lleva a su ficha."), t, id="tabla")
@@ -398,6 +406,7 @@ def hub(d: Data, nat: dict) -> Page:
     fig0 = figure("mapa", f"{num(100 * len(south) / len(noacc))} de cada 100 están en Andalucía y Castilla-La Mancha", accounts_map(d), dek=f"Cada punto es un ayuntamiento; en rojo, los {num(len(noacc))} que no han presentado las cuentas de 2024. Pulsa en uno para ver su ficha.", source=short_source(d, "cuentas"))
     body = (finder + stats(tiles) + fig0 + prose(f"**{num(len(three))} ayuntamientos no han presentado ninguna de las tres últimas cuentas** y {num(len(always))} llevan {len(d.quarters)} trimestres seguidos pagando fuera de plazo. Todo sale de registros oficiales, ayuntamiento a ayuntamiento.")
             + fig1 + fig2 + fig3 + section("Listas y clasificaciones", cards, id="listas") + section("Por provincia", provs, id="provincias")
+            + "".join(section(f"{r['municipio']}, al detalle", prose(f"En {r['municipio']} ({r['provincia']}) hemos ido más allá: [cada votación del pleno, sueldos, obras, contratos, impuestos, vivienda y barrios]({r['url']}), con el documento oficial o el minuto del vídeo."), id="al-detalle") for r in rs if r["ine"] in IN_DEPTH)
             + section("Qué no dicen estos datos", kit.bullets([
                 "No presentar las cuentas no prueba que falte dinero. Impide que vecinos y órganos de control lo comprueben.",
                 "La deuda es la financiera, con bancos y otras administraciones. Las facturas sin pagar no están incluidas.",
@@ -550,5 +559,6 @@ def pages(ctx):
     for prov in d.prov:
         yield province(d, prov, nat)
     for r in d.rows:
-        yield town(d, r)
+        if r["ine"] not in IN_DEPTH:
+            yield town(d, r)
     ctx.write("municipios/indice.json", json.dumps([[r["municipio"], r["provincia"], r["ruta"], r["pop"], *kit.project(*r["at"])] for r in d.rows], ensure_ascii=False, separators=(",", ":")))

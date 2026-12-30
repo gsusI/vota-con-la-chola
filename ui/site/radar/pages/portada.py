@@ -36,6 +36,7 @@ DIRECTORY = (
         ("/visualizaciones/", "España en gráficos", "Impuestos, empleo, vivienda, sanidad y educación."),
         ("/indicators/", "PIB por habitante", "Por territorio y año, con las revisiones de Eurostat."),
         ("/policy-outcomes/", "Resultados de las políticas", "Qué se sabe de sus efectos y qué no."),
+        ("/municipios/madrid/galapagar/", "Galapagar, al detalle", "Un ayuntamiento visto de cerca: plenos, obras, contratos y sueldos."),
     )),
     ("Para comprobar lo que dicen", (
         ("/promises/", "Promesas electorales", "Cada promesa con su página del programa."),

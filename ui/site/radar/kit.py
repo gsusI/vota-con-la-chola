@@ -356,7 +356,10 @@ def columns(points: list[tuple[str, float | None]], fmt=num, *, ref: tuple[str, 
                 side = " r"
             elif peak != last and peak < k:
                 marks.discard(peak)
-    thin = math.ceil((6.3 * max(len(lab) for lab, _ in points) + 6) * n / 350 / every)
+    name = (6.3 * max(len(lab) for lab, _ in points) + 6) * n / 350  # width of a period's name in columns, on a phone
+    step = every * math.ceil(name / every)
+    # names a phone leaves out: counted from the last column when the first one falls in step with it, from the first one if not
+    hides = (lambda i: (n - 1 - i) % step) if (n - 1) % every == 0 else (lambda i: i < n - 1 and (i % step or n - 1 - i < name))
     cols = []
     for i, (lab, v) in enumerate(points):
         tip = f"{lab}: {fmt(v)}" if v is not None else f"{lab}: sin dato"
@@ -365,7 +368,7 @@ def columns(points: list[tuple[str, float | None]], fmt=num, *, ref: tuple[str, 
         up = i == last and h and reach - h > 1
         val = (f'<u style="height:{100 * (reach - h) / h:.0f}%"></u><b style="bottom:{100 * reach / h:.0f}%">' if up else "<b>") + f"{esc(fmt(v))}</b>" if i in marks else ""
         named = i in at if at is not None else i == n - 1 or (i % every == 0 and n - 1 - i >= min(every, 2))
-        lab_ = f'<span{" class=x" if at is None and (n - 1 - i) % (every * thin) else ""}>{esc(lab)}</span>' if named else ""
+        lab_ = f'<span{" class=x" if at is None and hides(i) else ""}>{esc(lab)}</span>' if named else ""
         cols.append(f'<li class="c{cls}" data-tip="{esc(tip)}"><i style="height:{h:.1f}%">{val}</i>{lab_}</li>')
     r = f'<div class="cref{side}" style="--y:{ref[1] / top:.3f}"><span>{esc(ref[0])}</span></div>' if ref else ""
     label = "; ".join(f"{a}: {fmt(b) if b is not None else 'sin dato'}" for a, b in points)

@@ -1,0 +1,838 @@
+{
+ "id": "galapagar",
+ "page": "/municipios/madrid/galapagar/",
+ "title": "Galapagar (Madrid) al detalle",
+ "summary": "Un municipio entero en tablas: votaciones y mociones del pleno, sueldos, presupuesto, impuestos, contratos, obras, urbanismo, elecciones, vivienda, empleo, colegios, centro de salud, criminalidad y las 13 zonas censales.",
+ "temporal": "1986/2026",
+ "updated": "2026-12-30",
+ "keywords": [
+  "Galapagar",
+  "La Navata",
+  "ayuntamiento",
+  "pleno municipal",
+  "presupuesto municipal",
+  "urbanismo",
+  "Comunidad de Madrid"
+ ],
+ "sources": [
+  [
+   "Vídeos de los plenos, Ayuntamiento de Galapagar",
+   "https://videoactas.galapagar.es"
+  ],
+  [
+   "Portal de transparencia, Ayuntamiento de Galapagar",
+   "https://transparencia.galapagar.es"
+  ],
+  [
+   "Web municipal",
+   "https://galapagar.es"
+  ],
+  [
+   "Boletín Oficial de la Comunidad de Madrid",
+   "https://www.bocm.es"
+  ],
+  [
+   "Datos abiertos de la Comunidad de Madrid",
+   "https://datos.comunidad.madrid"
+  ],
+  [
+   "INE, Atlas de distribución de renta de los hogares",
+   "https://www.ine.es/dynt3/inebase/index.htm?padre=12385&capsel=11210"
+  ],
+  [
+   "Ministerio de Hacienda, liquidación de presupuestos locales",
+   "https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL"
+  ],
+  [
+   "Plataforma de Contratación del Sector Público",
+   "https://contrataciondelestado.es"
+  ],
+  [
+   "Observatorio de resultados del Servicio Madrileño de Salud",
+   "https://observatorioresultados.sanidadmadrid.org/AtencionPrimariaResultados.aspx"
+  ]
+ ],
+ "method": [
+  "**Votaciones.** Salen del vídeo oficial de cada pleno, con el minuto en que se vota: el Ayuntamiento publica los acuerdos, pero no los votos. De noviembre de 2025 a mayo de 2026 las hemos oído una a una; desde junio salen de la transcripción oficial, completada con el audio donde le faltaban. Cada fila se comprueba: los puestos de los grupos tienen que cuadrar con el recuento. No están las actas ni las votaciones sobre el orden del día.",
+  "**Mociones.** Hasta enero de 2026, el resultado es el de la lista del portal de transparencia; después, el que se oye en el vídeo.",
+  "**Zonas.** Son las secciones censales del INE. Los nombres los ponemos nosotros con el callejero oficial: orientan, no son límites de barrio.",
+  "**Comparaciones.** Con los 13 municipios madrileños de 20.001 a 50.000 habitantes y, en gasto, con todos los españoles de ese tamaño que enviaron su liquidación.",
+  "**Personas.** Solo se nombra a cargos públicos, por lo que consta de su cargo. No se nombra a particulares que ganan contratos, vecinos ni partes de un pleito."
+ ],
+ "limits": [
+  "El recuento de las generales de noviembre de 2026 es provisional.",
+  "Cada ayuntamiento decide en qué política apunta un gasto, y algunos prestan servicios con otros municipios.",
+  "La criminalidad de 2025 es provisional y cuenta lo que se denuncia o conoce la policía."
+ ],
+ "files": {
+  "indicadores.csv": [
+   "Series de Galapagar: población, empleo, paro, vivienda, renta, alumnos, biblioteca, agua, vehículos y criminalidad",
+   {
+    "indicador": [
+     "string",
+     "Qué se mide"
+    ],
+    "periodo": [
+     "string",
+     "Año, trimestre (2026-T3) o mes (2026-11)"
+    ],
+    "valor": [
+     "number",
+     "Valor"
+    ],
+    "unidad": [
+     "string",
+     "Unidad"
+    ],
+    "fuente": [
+     "string",
+     "Organismo que lo publica"
+    ],
+    "enlace": [
+     "string",
+     "Página oficial del dato"
+    ]
+   }
+  ],
+  "zonas.csv": [
+   "Las 13 secciones censales, con renta, edad, hogares y voto",
+   {
+    "seccion": [
+     "string",
+     "Número de la sección censal dentro del municipio"
+    ],
+    "nombre": [
+     "string",
+     "Nombre orientativo, puesto por esta web a partir del callejero del INE"
+    ],
+    "incluye": [
+     "string",
+     "Otras calles o urbanizaciones de la sección"
+    ],
+    "km2": [
+     "number",
+     "Superficie"
+    ],
+    "habitantes": [
+     "integer",
+     "Población de 2024"
+    ],
+    "renta_neta_persona": [
+     "number",
+     "Renta neta media por persona en 2024, en euros"
+    ],
+    "renta_neta_hogar": [
+     "number",
+     "Renta neta media por hogar en 2024, en euros"
+    ],
+    "renta_neta_hogar_2015": [
+     "number",
+     "La misma en 2015"
+    ],
+    "renta_mediana_unidad_consumo": [
+     "number",
+     "Mediana de la renta por unidad de consumo en 2024, en euros"
+    ],
+    "edad_media": [
+     "number",
+     "Edad media"
+    ],
+    "personas_por_hogar": [
+     "number",
+     "Tamaño medio del hogar"
+    ],
+    "gini": [
+     "number",
+     "Índice de Gini de 2024: 0, todos ganan lo mismo; 100, uno lo gana todo"
+    ],
+    "p80_p20": [
+     "number",
+     "Renta a partir de la cual está el 20 % que más gana, entre la del 20 % que menos"
+    ],
+    "censo_autonomicas_2023": [
+     "integer",
+     "Personas con derecho a voto en la elección autonómica de 2023"
+    ],
+    "votantes_autonomicas_2023": [
+     "integer",
+     "Votos emitidos"
+    ],
+    "pct_*": [
+     "number",
+     "Porcentaje, 2024"
+    ],
+    "votos_*": [
+     "integer",
+     "Votos a esa candidatura en la elección autonómica de 2023"
+    ]
+   }
+  ],
+  "comparacion.csv": [
+   "Galapagar y los otros 12 municipios madrileños de 20.001 a 50.000 habitantes, en 20 medidas",
+   {
+    "ine": [
+     "string",
+     "Código INE"
+    ],
+    "municipio": [
+     "string",
+     "Municipio"
+    ],
+    "indicador": [
+     "string",
+     "Qué se mide"
+    ],
+    "periodo": [
+     "string",
+     "Fecha del dato"
+    ],
+    "valor": [
+     "number",
+     "Valor; vacío si el municipio no lo ha comunicado"
+    ],
+    "unidad": [
+     "string",
+     "Unidad"
+    ],
+    "fuente": [
+     "string",
+     "Organismo que lo publica"
+    ]
+   }
+  ],
+  "gasto-por-habitante.csv": [
+   "Gasto por habitante en cada política, con la mediana de los municipios españoles de su tamaño",
+   {
+    "anio": [
+     "integer",
+     "Año de la liquidación"
+    ],
+    "politica": [
+     "string",
+     "Política de gasto"
+    ],
+    "euros_por_habitante": [
+     "number",
+     "Gasto reconocido por Galapagar entre sus habitantes"
+    ],
+    "mediana_20001_a_50000": [
+     "number",
+     "Mediana de los municipios de 20.001 a 50.000 habitantes con datos"
+    ],
+    "puesto_desde_el_que_menos": [
+     "integer",
+     "Posición de Galapagar: 1 es el que menos gasta"
+    ],
+    "municipios": [
+     "integer",
+     "Municipios comparados"
+    ]
+   }
+  ],
+  "presupuesto.csv": [
+   "Presupuestos aprobados de 2026 y 2027 y liquidaciones de 2024 y 2025, por capítulos",
+   {
+    "anio": [
+     "integer",
+     "Año"
+    ],
+    "fase": [
+     "string",
+     "presupuesto (el aprobado), previsto al cierre, reconocido, pagado o cobrado"
+    ],
+    "lado": [
+     "string",
+     "gastos o ingresos"
+    ],
+    "capitulo": [
+     "string",
+     "Capítulo económico"
+    ],
+    "euros": [
+     "number",
+     "Euros"
+    ],
+    "enlace": [
+     "string",
+     "Documento oficial"
+    ]
+   }
+  ],
+  "votaciones.csv": [
+   "Votaciones del pleno desde el 27 de noviembre de 2025, contadas una a una en el vídeo",
+   {
+    "fecha": [
+     "date",
+     "Fecha del pleno"
+    ],
+    "minuto": [
+     "string",
+     "Momento del vídeo en que se vota, h:mm:ss"
+    ],
+    "tipo": [
+     "string",
+     "acuerdo o mocion"
+    ],
+    "asunto": [
+     "string",
+     "Qué se vota, resumido"
+    ],
+    "presenta": [
+     "string",
+     "Quién lo lleva al pleno"
+    ],
+    "pp": [
+     "string",
+     "Voto del PP: si, no, abstencion, ausente o dividido"
+    ],
+    "vox": [
+     "string",
+     "Voto de Vox"
+    ],
+    "no_adscrita": [
+     "string",
+     "Voto de la concejala no adscrita"
+    ],
+    "psoe": [
+     "string",
+     "Voto del PSOE"
+    ],
+    "por_galapagar": [
+     "string",
+     "Voto de Por Galapagar"
+    ],
+    "get": [
+     "string",
+     "Voto de Galapagar Entre Todos"
+    ],
+    "a_favor": [
+     "integer",
+     "Votos a favor"
+    ],
+    "en_contra": [
+     "integer",
+     "Votos en contra"
+    ],
+    "abstenciones": [
+     "integer",
+     "Abstenciones"
+    ],
+    "resultado": [
+     "string",
+     "aprobado o rechazado"
+    ],
+    "nota": [
+     "string",
+     "Ausencias y otros detalles"
+    ],
+    "video": [
+     "string",
+     "Vídeo oficial"
+    ]
+   }
+  ],
+  "mociones.csv": [
+   "Mociones presentadas en el pleno desde julio de 2023",
+   {
+    "fecha": [
+     "date",
+     "Fecha del pleno"
+    ],
+    "presenta": [
+     "string",
+     "Grupos que la firman, separados por +"
+    ],
+    "asunto": [
+     "string",
+     "Asunto resumido"
+    ],
+    "resultado": [
+     "string",
+     "aprobada, aprobada con cambios, rechazada, retirada o aplazada"
+    ],
+    "fuente": [
+     "string",
+     "De dónde sale el resultado"
+    ],
+    "texto_oficial": [
+     "string",
+     "Título en la lista municipal o en el orden del día"
+    ]
+   }
+  ],
+  "preguntas.csv": [
+   "Preguntas de la oposición en el pleno y lo que se contestó, desde junio de 2026",
+   {
+    "fecha": [
+     "date",
+     "Fecha del pleno"
+    ],
+    "minuto": [
+     "string",
+     "Momento del vídeo"
+    ],
+    "tema": [
+     "string",
+     "Tema"
+    ],
+    "pregunta": [
+     "string",
+     "Pregunta resumida"
+    ],
+    "presenta": [
+     "string",
+     "Grupo que pregunta"
+    ],
+    "respuesta": [
+     "string",
+     "Respuesta del gobierno municipal, resumida"
+    ],
+    "video": [
+     "string",
+     "Vídeo oficial"
+    ]
+   }
+  ],
+  "plenos.csv": [
+   "Plenos con vídeo: duración, visitas y reparto del tiempo",
+   {
+    "fecha": [
+     "date",
+     "Fecha"
+    ],
+    "tipo": [
+     "string",
+     "Tipo de sesión"
+    ],
+    "minutos": [
+     "integer",
+     "Duración; vacío si la grabación repite tramos"
+    ],
+    "vistas_a_30_12_2026": [
+     "integer",
+     "Visitas que marcaba la página del vídeo al descargarla"
+    ],
+    "enlace": [
+     "string",
+     "Vídeo oficial"
+    ],
+    "pct_tiempo_*": [
+     "number",
+     "Porcentaje del tiempo de palabra de ese grupo"
+    ]
+   }
+  ],
+  "concejales.csv": [
+   "Los 21 miembros del pleno, sus áreas y lo que cobran según el portal municipal",
+   {
+    "nombre": [
+     "string",
+     "Nombre"
+    ],
+    "partido": [
+     "string",
+     "Grupo o lista"
+    ],
+    "lado": [
+     "string",
+     "gobierno u oposición"
+    ],
+    "cargo": [
+     "string",
+     "Cargo"
+    ],
+    "areas": [
+     "string",
+     "Áreas que lleva"
+    ],
+    "bruto_anual": [
+     "number",
+     "Euros brutos al año según el portal de transparencia, 13-7-2026"
+    ],
+    "por_pleno": [
+     "number",
+     "Euros por asistir a cada pleno, si no tiene sueldo"
+    ]
+   }
+  ],
+  "colegios.csv": [
+   "Colegios, institutos y escuelas en alta",
+   {
+    "codigo": [
+     "string",
+     "Código del centro en el registro regional"
+    ],
+    "nombre": [
+     "string",
+     "Nombre"
+    ],
+    "tipo": [
+     "string",
+     "Tipo de centro"
+    ],
+    "titularidad": [
+     "string",
+     "público, concertado o privado"
+    ],
+    "direccion": [
+     "string",
+     "Calle y número"
+    ],
+    "codigo_postal": [
+     "string",
+     "Código postal"
+    ],
+    "web": [
+     "string",
+     "Página del centro, según el registro"
+    ]
+   }
+  ],
+  "alumnos.csv": [
+   "Alumnos por enseñanza en el último curso con datos",
+   {
+    "curso": [
+     "string",
+     "Curso"
+    ],
+    "ensenanza": [
+     "string",
+     "Enseñanza"
+    ],
+    "publica": [
+     "integer",
+     "Alumnos en centros públicos"
+    ],
+    "privada_o_concertada": [
+     "integer",
+     "Alumnos en centros privados, concertados o no"
+    ]
+   }
+  ],
+  "centro-de-salud.csv": [
+   "El centro de salud de Galapagar y la media de la Comunidad de Madrid, año a año",
+   {
+    "indicador": [
+     "string",
+     "Qué se mide"
+    ],
+    "anio": [
+     "integer",
+     "Año"
+    ],
+    "centro_de_salud_galapagar": [
+     "number",
+     "Centro de Salud Galapagar, que atiende también a Colmenarejo"
+    ],
+    "comunidad_de_madrid": [
+     "number",
+     "Todos los centros de salud públicos de la Comunidad"
+    ],
+    "unidad": [
+     "string",
+     "Unidad"
+    ],
+    "enlace": [
+     "string",
+     "Página oficial de descarga"
+    ]
+   }
+  ],
+  "obras.csv": [
+   "Obras en marcha, pendientes, terminadas y canceladas",
+   {
+    "obra": [
+     "string",
+     "Obra"
+    ],
+    "zona": [
+     "string",
+     "Zona"
+    ],
+    "estado": [
+     "string",
+     "aprobada, adjudicada, en obras, pendiente, terminada o cancelada"
+    ],
+    "importe": [
+     "number",
+     "Euros que anuncia la fuente"
+    ],
+    "paga": [
+     "string",
+     "Quién la paga"
+    ],
+    "inicio": [
+     "string",
+     "Inicio"
+    ],
+    "fin_previsto": [
+     "string",
+     "Fin previsto o real"
+    ],
+    "expediente": [
+     "string",
+     "Expediente municipal de contratación"
+    ],
+    "nota": [
+     "string",
+     "Detalle"
+    ],
+    "enlace": [
+     "string",
+     "Fuente"
+    ],
+    "fecha_dato": [
+     "date",
+     "Fecha de la fuente"
+    ]
+   }
+  ],
+  "urbanismo.csv": [
+   "Expedientes de urbanismo en trámite o resueltos desde 2024",
+   {
+    "ambito": [
+     "string",
+     "Ámbito"
+    ],
+    "zona": [
+     "string",
+     "Zona"
+    ],
+    "que_es": [
+     "string",
+     "Qué se tramita"
+    ],
+    "viviendas": [
+     "integer",
+     "Viviendas como máximo"
+    ],
+    "protegidas": [
+     "integer",
+     "De ellas, protegidas"
+    ],
+    "estado": [
+     "string",
+     "Último paso conocido"
+    ],
+    "fecha": [
+     "date",
+     "Fecha de ese paso"
+    ],
+    "nota": [
+     "string",
+     "Detalle"
+    ],
+    "enlace": [
+     "string",
+     "Documento oficial"
+    ]
+   }
+  ],
+  "cronologias.csv": [
+   "Paso a paso de Los Altos de La Navata y del centro de servicios sociales",
+   {
+    "fecha": [
+     "string",
+     "Fecha, mes o año"
+    ],
+    "asunto": [
+     "string",
+     "altos o social"
+    ],
+    "hecho": [
+     "string",
+     "Qué pasó"
+    ],
+    "fuente": [
+     "string",
+     "Dónde consta"
+    ],
+    "enlace": [
+     "string",
+     "Enlace"
+    ]
+   }
+  ],
+  "contratos.csv": [
+   "Contratos adjudicados por el Ayuntamiento desde 2019",
+   {
+    "expediente": [
+     "string",
+     "Expediente municipal"
+    ],
+    "lote": [
+     "string",
+     "Lote, si lo hay"
+    ],
+    "nombre": [
+     "string",
+     "Qué se contrata, resumido"
+    ],
+    "tema": [
+     "string",
+     "Tema"
+    ],
+    "empresa": [
+     "string",
+     "Quién lo gana; los particulares no se nombran"
+    ],
+    "nif": [
+     "string",
+     "NIF de la empresa"
+    ],
+    "fecha": [
+     "date",
+     "Fecha de adjudicación"
+    ],
+    "euros": [
+     "number",
+     "Importe sin IVA, por toda la duración"
+    ],
+    "ofertas": [
+     "integer",
+     "Ofertas recibidas"
+    ],
+    "presupuesto": [
+     "number",
+     "Presupuesto de licitación sin IVA"
+    ],
+    "procedimiento": [
+     "string",
+     "Procedimiento"
+    ],
+    "enlace": [
+     "string",
+     "Expediente en la Plataforma de Contratación"
+    ]
+   }
+  ],
+  "licitaciones-sin-ganador.csv": [
+   "Licitaciones de 2026 sin adjudicar a 1 de diciembre",
+   {
+    "expediente": [
+     "string",
+     "Expediente"
+    ],
+    "nombre": [
+     "string",
+     "Qué se contrata"
+    ],
+    "euros": [
+     "number",
+     "Valor estimado sin IVA, con prórrogas"
+    ],
+    "convocada": [
+     "date",
+     "Primera publicación"
+    ],
+    "plazo": [
+     "date",
+     "Fin del plazo de ofertas"
+    ],
+    "estado": [
+     "string",
+     "Estado"
+    ],
+    "enlace": [
+     "string",
+     "Expediente"
+    ]
+   }
+  ],
+  "elecciones.csv": [
+   "Votos en generales, autonómicas, europeas y municipales desde 1986, por bloques",
+   {
+    "eleccion": [
+     "string",
+     "generales, autonomicas, europeas o municipales"
+    ],
+    "anio": [
+     "integer",
+     "Año con el que figura en la fuente"
+    ],
+    "convocatoria": [
+     "string",
+     "Fecha corta"
+    ],
+    "electores": [
+     "integer",
+     "Censo"
+    ],
+    "votantes": [
+     "integer",
+     "Votantes"
+    ],
+    "validos": [
+     "integer",
+     "Votos válidos"
+    ],
+    "opcion": [
+     "string",
+     "PP, PSOE, Vox, Ciudadanos, Izquierda (IU, Podemos, Más Madrid, Sumar y sus listas) o Resto"
+    ],
+    "votos": [
+     "integer",
+     "Votos"
+    ],
+    "provisional": [
+     "boolean",
+     "Si es recuento provisional"
+    ]
+   }
+  ],
+  "elecciones-municipales.csv": [
+   "Cada lista de las elecciones municipales desde 1987",
+   {
+    "anio": [
+     "integer",
+     "Año"
+    ],
+    "candidatura": [
+     "string",
+     "Lista"
+    ],
+    "familia": [
+     "string",
+     "Partido o bloque"
+    ],
+    "votos": [
+     "integer",
+     "Votos"
+    ],
+    "concejales": [
+     "integer",
+     "Concejales"
+    ]
+   }
+  ],
+  "impuestos.csv": [
+   "Tipo del IBI desde 2007 y tasa de basuras de 2025 y 2026",
+   {
+    "tributo": [
+     "string",
+     "Impuesto o tasa"
+    ],
+    "concepto": [
+     "string",
+     "A qué se aplica"
+    ],
+    "anio": [
+     "integer",
+     "Año"
+    ],
+    "valor": [
+     "number",
+     "Valor"
+    ],
+    "unidad": [
+     "string",
+     "Unidad"
+    ],
+    "enlace": [
+     "string",
+     "Norma o fuente"
+    ]
+   }
+  ]
+ }
+}

@@ -1,5 +1,5 @@
 [
-  {"label": "Ayuntamientos", "href": "/municipios/", "module": "municipios", "related": ["contratos", "deberes"], "live": true},
+  {"label": "Ayuntamientos", "href": "/municipios/", "module": "municipios", "also": ["galapagar"], "related": ["contratos", "deberes"], "live": true},
   {"label": "Contratos", "href": "/contratos-publicos/", "module": "contratos", "also": ["vetos", "defensa"], "related": ["empresas", "carteles", "subvenciones"], "live": true},
   {"label": "Empresas", "href": "/empresas/", "module": "empresas", "related": ["contratos", "lobbies", "puertas"], "live": true},
   {"label": "Cárteles", "href": "/contratos-publicos/carteles/", "module": "carteles", "related": ["contratos", "empresas", "lobbies"], "live": true},

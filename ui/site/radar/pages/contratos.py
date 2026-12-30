@@ -32,6 +32,7 @@ EXAMPLE = "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitac
 PUBLISHED = "2026-12-23"
 HOT = "#d84a32"
 MIN_LOTS, MIN_MINORS, MIN_LATE = 30, 50, 30
+IN_DEPTH = {"28061": "/municipios/madrid/galapagar/contratos/"}   # town halls whose contracts are listed one by one on a page of their own
 
 
 class Data:
@@ -591,6 +592,8 @@ def buyer(d: Data, b: dict) -> Page:
     rel = []
     if b["ine"] in d.routes and name.lower().startswith(("ayuntamiento", "ajuntament", "concello")):
         rel.append(f"[Quién gobierna en {d.routes[b['ine']][0]}, cuánto cobra y cuánto debe]({d.routes[b['ine']][1]})")
+    if b["ine"] in IN_DEPTH and rel:
+        rel.insert(0, f"[Todos sus contratos, uno a uno]({IN_DEPTH[b['ine']]})")
     near = [x for x in d.buyers if x["level"] == b["level"] and x["region"] == b["region"] and x is not b]
     near = sorted(near, key=lambda x: abs((x["eur"] or 0) - (b["eur"] or 0)))[:8]
     body.append(section("Otros organismos parecidos", '<ul class="links">' + "".join(f"<li>{d.b(x['nif'], x['name'])}</li>" for x in near) + "</ul>", prose(" · ".join(rel + [f"[Todos los organismos](/{BASE}organismos/)"])), id="otros"))

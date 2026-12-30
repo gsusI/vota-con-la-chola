@@ -1797,6 +1797,12 @@ integridad-defensa:
   .venv-integridad/bin/python -m etl.integridad_es.defensa_build
   .venv-integridad/bin/python -m unittest tests.test_integridad_defensa tests.test_integridad_datos
 
+# One town in depth, Galapagar (docs/etl/sprints/INTEGRIDAD-20261223/galapagar.md): contracts and grants must be built before.
+integridad-galapagar:
+  .venv-integridad/bin/python etl/integridad_es/galapagar_fetch.py
+  .venv-integridad/bin/python etl/integridad_es/galapagar_build.py
+  .venv-integridad/bin/python -m unittest tests.test_integridad_galapagar tests.test_integridad_datos
+
 # Lossless disk reclaim: byte-identical local data files become copy-on-write
 # clones (APFS/reflink). Runs on the host; Docker bind mounts cannot clone.
 storage-dedupe-dry-run:
