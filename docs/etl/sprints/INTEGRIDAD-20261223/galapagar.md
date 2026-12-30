@@ -67,5 +67,6 @@ the official recordings:
 
 `docs/etl/name-and-shame-access-blockers.md` has the rows of 30 December 2026 (evidence:
 `evidence/accesos-20261230.md`): `infoelectoral.interior.gob.es` refuses scripts, and `sede.galapagar.es` and the page to choose a
-health centre time out. The town's video page was down that night after we had read every sitting: the provider's servers refused every
-connection, so it is an outage and not a block.
+health centre time out, from here and from other networks. The town's video page works for everybody else: its provider stopped accepting
+connections from ours after we had read the 14 sittings in one night. So ask for the new sittings only, one at a time, and never look for
+a way around it.
