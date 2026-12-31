@@ -2,9 +2,9 @@
  "id": "galapagar",
  "page": "/municipios/madrid/galapagar/",
  "title": "Galapagar (Madrid) al detalle",
- "summary": "Un municipio entero en tablas: votaciones y mociones del pleno, sueldos, presupuesto, impuestos, contratos, obras, urbanismo, elecciones, vivienda, empleo, colegios, centro de salud, criminalidad y las 13 zonas censales.",
+ "summary": "Un municipio entero en tablas: votaciones y mociones del pleno, sueldos, presupuesto, impuestos, contratos, irregularidades que constan, obras, urbanismo, elecciones, vivienda, empleo, colegios, centro de salud, criminalidad y las 13 zonas censales.",
  "temporal": "1986/2026",
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "keywords": [
   "Galapagar",
   "La Navata",
@@ -48,6 +48,14 @@
    "https://contrataciondelestado.es"
   ],
   [
+   "Cámara de Cuentas de Madrid, informes",
+   "https://www.camaradecuentasmadrid.org"
+  ],
+  [
+   "Tribunal Administrativo de Contratación Pública de Madrid",
+   "https://www.comunidad.madrid/tacp/"
+  ],
+  [
    "Observatorio de resultados del Servicio Madrileño de Salud",
    "https://observatorioresultados.sanidadmadrid.org/AtencionPrimariaResultados.aspx"
   ]
@@ -62,7 +70,9 @@
  "limits": [
   "El recuento de las generales de noviembre de 2026 es provisional.",
   "Cada ayuntamiento decide en qué política apunta un gasto, y algunos prestan servicios con otros municipios.",
-  "La criminalidad de 2025 es provisional y cuenta lo que se denuncia o conoce la policía."
+  "La criminalidad de 2025 es provisional y cuenta lo que se denuncia o conoce la policía.",
+  "La plataforma de contratación da mal algunos importes. Los siete que hemos corregido llevan una nota; en algún otro, el importe puede ser el de un año y no el de toda la duración.",
+  "Corregido el 31 de diciembre de 2026: esos siete importes y el asunto de la votación del 24 de septiembre de 2026 (0:48:51), que era sobre la red de municipios gastronómicos y no sobre Los Altos de La Navata."
  ],
  "files": {
   "indicadores.csv": [
@@ -672,6 +682,10 @@
      "string",
      "Tema"
     ],
+    "tipo": [
+     "string",
+     "obra, servicio, suministro, privado, especial o concesión"
+    ],
     "empresa": [
      "string",
      "Quién lo gana; los particulares no se nombran"
@@ -686,7 +700,15 @@
     ],
     "euros": [
      "number",
-     "Importe sin IVA, por toda la duración"
+     "Importe sin IVA, por toda la duración; en una concesión, el valor del contrato, que se cobra en todo o en parte a los usuarios"
+    ],
+    "euros_en_la_plataforma": [
+     "number",
+     "Importe que da la plataforma, si lo hemos corregido"
+    ],
+    "nota": [
+     "string",
+     "Por qué se ha corregido el importe"
     ],
     "ofertas": [
      "integer",
@@ -703,6 +725,138 @@
     "enlace": [
      "string",
      "Expediente en la Plataforma de Contratación"
+    ]
+   }
+  ],
+  "contratos-menores.csv": [
+   "Contratos menores publicados en la Plataforma de Contratación por los 13 municipios madrileños de 20.001 a 50.000 habitantes, de 2024 a noviembre de 2026",
+   {
+    "municipio": [
+     "string",
+     "Municipio"
+    ],
+    "anio": [
+     "integer",
+     "Año de adjudicación"
+    ],
+    "publicados": [
+     "integer",
+     "Contratos menores que constan en la plataforma"
+    ]
+   }
+  ],
+  "facturas-sin-contrato.csv": [
+   "Facturas de trabajos sin contrato en vigor que ha aprobado el pleno desde diciembre de 2025",
+   {
+    "fecha": [
+     "date",
+     "Fecha del pleno"
+    ],
+    "minuto": [
+     "string",
+     "Momento del vídeo en que se vota"
+    ],
+    "expediente": [
+     "string",
+     "Reconocimiento extrajudicial de créditos"
+    ],
+    "euros": [
+     "number",
+     "Importe aprobado"
+    ],
+    "que_pagaban": [
+     "string",
+     "Qué se pagaba, según se dijo en el pleno"
+    ],
+    "video": [
+     "string",
+     "Vídeo oficial"
+    ]
+   }
+  ],
+  "control-del-gasto.csv": [
+   "Gasto sin control previo, facturas sin contrato y gasto sin apuntar, año a año",
+   {
+    "anio": [
+     "integer",
+     "Año"
+    ],
+    "euros": [
+     "number",
+     "Importe; vacío si nadie lo publica"
+    ],
+    "expedientes": [
+     "integer",
+     "Número de expedientes"
+    ],
+    "que_mide": [
+     "string",
+     "Qué cuenta el importe: no es lo mismo todos los años"
+    ],
+    "gobierno": [
+     "string",
+     "Quién gobernaba"
+    ],
+    "nota": [
+     "string",
+     "Aclaraciones"
+    ],
+    "fuente": [
+     "string",
+     "Documento y página"
+    ],
+    "enlace": [
+     "string",
+     "Documento oficial"
+    ]
+   }
+  ],
+  "irregularidades.csv": [
+   "Irregularidades del Ayuntamiento que constan en resoluciones e informes oficiales, o que él mismo admite, con su respuesta",
+   {
+    "titulo": [
+     "string",
+     "Asunto"
+    ],
+    "fecha": [
+     "date",
+     "Fecha de la resolución, el informe o el pleno"
+    ],
+    "quien": [
+     "string",
+     "Quién lo hace constar"
+    ],
+    "gobierno": [
+     "string",
+     "Quién gobernaba cuando pasó"
+    ],
+    "euros": [
+     "number",
+     "Importe, si lo hay"
+    ],
+    "que_importe": [
+     "string",
+     "Qué cuenta ese importe"
+    ],
+    "hechos": [
+     "string",
+     "Qué consta"
+    ],
+    "respuesta": [
+     "string",
+     "Qué responde el Ayuntamiento"
+    ],
+    "documento": [
+     "string",
+     "Documento"
+    ],
+    "enlace": [
+     "string",
+     "Enlace al documento"
+    ],
+    "consta_por": [
+     "string",
+     "un organismo oficial, o el propio Ayuntamiento o sus papeles"
     ]
    }
   ],

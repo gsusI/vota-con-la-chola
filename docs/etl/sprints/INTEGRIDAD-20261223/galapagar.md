@@ -1,6 +1,6 @@
 # One town in depth: Galapagar (`/municipios/madrid/galapagar/`)
 
-**Where we are:** 14 pages (the hub and 13 subjects), 21 open CSV files and 19 offline tests. Every vote of the council since
+**Where we are:** 15 pages (the hub and 14 subjects), 25 open CSV files and 25 offline tests. Every vote of the council since
 November 2025, the works, the contracts, the budget, taxes, planning, housing, schools, health centre, crime, elections and the 13
 census areas of one town of 37,226 people. **Where we are going:** the same depth for any town that publishes its sittings, without
 a page nobody can keep up to date. **What is next:** (1) the sittings of 2027, one by one, until the local elections of 23 May 2027;
@@ -16,7 +16,7 @@ just integridad-galapagar                                                   # wh
 
 It reads `contratos.duckdb` and the grants database, so build those sections first. The sheets next to the builder
 (`galapagar_*.csv`) are filled in by hand from official documents, and each row says where it comes from: votes, motions, questions, works,
-milestones, contracts in short words, councillors, taxes, planning, budget and local elections.
+milestones, contracts in short words, amounts the platform gets wrong, bills paid without a contract, yearly control figures, irregularities, councillors, taxes, planning, budget and local elections.
 
 ## Votes of the council
 
@@ -41,12 +41,28 @@ the official recordings:
 - Groups: PP 10, Vox 3, no group 1 (elected with Vox), PSOE 4, Por Galapagar 2, GET 1. Two motions of 24 September 2026 were voted
   almost together; the note of the second says so.
 
+## Irregularities on record (31 December 2026)
+
+`/municipios/madrid/galapagar/irregularidades/` has 17 cases: 9 that an official body put in writing and 8 that the town hall admits
+or that are in its own papers. Rules, so the next case is told the same way:
+
+- Every case has its document (or the video and the minute), the government of the time, the amount with what it measures, and the
+  answer of the town hall next to it. No answer found is said as that.
+- Signals without a document that settles them are not published. Neither are lawsuits known only from the press, of any government.
+- 12 of the 17 belong to the present government because the sittings read in full start in November 2025: the page says it is no use to compare.
+- What was closed or went the town's way has its own block.
+- `galapagar_irregularidades.csv` holds the text: `|` separates paragraphs and `{2026-11-03 0:57:38}` becomes the link to that sitting.
+
 ## Traps found
 
 | Source | What goes wrong | What is done |
 |---|---|---|
 | Contracts platform | some winners are private people, or joint properties named after them | shown as "un particular" or "una comunidad de bienes", without a tax number; a contract without a plain name in the sheet stops the build |
-| Contracts: waste and cleaning | FCC won 58.0 of the 83.6 M EUR awarded since 2024, and 54 of them are one contract of 12 years | said with its length, next to the number of contracts |
+| Contracts platform: amounts | some are not the price: a discount (62/2025, 9 EUR), the fee instead of the value (22/2025), the amount with VAT (13/2021, 47/2021) or nothing (32/2024) | `galapagar_importes.csv` corrects them and keeps the platform's; the build stops if the platform changes one, if a correction is not used, or if an amount under 100 EUR has none. The national pages keep the platform's amounts |
+| Votes: labels | one vote of 24 September 2026 was labelled with the item before it (Los Altos instead of the gastronomic network) and told so for a day | the 104 labels were read again against the agendas; the page carries a dated correction |
+| Cámara de Cuentas, tables of crosses | the text of the PDF loses the column of each cross, and one reading came out backwards | those pages are read as images |
+| CONPREL, expenses not yet booked | one row per entity: taking only the town's understates it | all the entities of each town are added up |
+| Contracts: waste and cleaning | FCC won 58.0 of the 84.4 M EUR awarded since 2024, and 54 of them are one contract of 12 years | said with its length, next to the number of contracts |
 | Crime (Interior) | 2025 is provisional and "homes" includes outbuildings | said in the notes; towns of 20,001 or more only |
 | Spending by policy (Hacienda) | each town hall chooses the policy of each expense, and some run services together with others | the median of every Spanish town of the same size, not one neighbour |
 | Census areas (INE) | they carry a number, not a name | names made here from the street index, and the page says so |

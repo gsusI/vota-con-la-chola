@@ -17,7 +17,7 @@ from . import contratos, municipios, subvenciones
 INE = "28061"
 BASE = "municipios/madrid/galapagar/"
 OPEN = "/datos/galapagar/"
-DAY = "2026-12-30"
+DAY, UPDATE = "2026-12-30", "2026-12-31"      # first version, and the corrections and the page on irregularities
 HOT, REST = "#d84a32", "#a9b8c6"
 PARTY = {"PP": "#2a78d6", "PSOE": "#c22f22", "Vox": "#62b03a", "Izquierda": "#7a3b8f", "Por Galapagar": "#7a3b8f", "GET": "#c98a12", "No adscrita": "#8a8f98", "Resto": MUTED}
 GROUPS = {"pp": "PP", "vox": "Vox", "no_adscrita": "No adscrita", "psoe": "PSOE", "por_galapagar": "Por Galapagar", "get": "GET"}
@@ -34,7 +34,7 @@ SRC = {
     "placsp": "https://contrataciondelestado.es", "madridactual": "https://www.madridactual.es/municipios/galapagar/resultados-elecciones-generales-29n-galapagar-20261130-8131364.html",
 }
 # (path, name in menus and trails); the order is that of the cards
-TOPICS = [("altos-de-la-navata", "Los Altos de La Navata"), ("impuestos", "IBI y basuras"), ("presupuesto", "Presupuesto"), ("sueldos", "Sueldos"), ("plenos", "Plenos"), ("obras", "Obras"), ("contratos", "Contratos"),
+TOPICS = [("altos-de-la-navata", "Los Altos de La Navata"), ("impuestos", "IBI y basuras"), ("presupuesto", "Presupuesto"), ("sueldos", "Sueldos"), ("plenos", "Plenos"), ("obras", "Obras"), ("contratos", "Contratos"), ("irregularidades", "Irregularidades"),
           ("vivienda", "Vivienda"), ("barrios", "Barrios y renta"), ("colegios-y-salud", "Colegios y salud"), ("seguridad", "Seguridad"), ("elecciones", "Elecciones"), ("poblacion", "Población y empleo")]
 NAME = dict(TOPICS)
 STYLE = {
@@ -47,7 +47,8 @@ STYLE = {
             "@media(max-width:860px){.duo{grid-template-columns:1fr}.plano{max-width:330px}}",
     "linea": ".pasos{list-style:none;margin:16px auto;padding:0!important;max-width:var(--m)}.pasos li{position:relative;padding:0 0 16px 22px;margin:0!important;border-left:2px solid var(--line)}.pasos li:last-child{border-color:transparent;padding-bottom:0}.pasos li::before{content:\"\";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--s1);box-shadow:0 0 0 2px #fff}"
              ".pasos b{display:block;font-size:.92rem}.pasos p{margin:2px 0 0}.pasos small{color:var(--mute)}.pasos .fut::before{background:#fff;box-shadow:inset 0 0 0 2px var(--mute)}"
-             ".dos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:14px 0}.dos>div{background:var(--tile);border-radius:10px;padding:14px 18px}.dos h3{margin:0 0 .3rem}.dos ul{margin:0;padding-left:1.1rem}.dos li{margin:.4rem 0;font-size:.94rem}",
+             ".dos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:14px 0}.dos>div{background:var(--tile);border-radius:10px;padding:14px 18px}.dos h3{margin:0 0 .3rem}.dos ul{margin:0;padding-left:1.1rem}.dos li,.dos p{margin:.4rem 0;font-size:.94rem}.dos h4{margin:0 0 .3rem;font-size:.98rem}",
+    "casos": ".cols .nd{background:none}.caso{margin:38px 0;scroll-margin-top:12px}.caso>h3,.caso>p{max-width:none!important}.caso>h3{font-size:1.2rem;margin-bottom:.2rem}.caso>p{margin:.2rem 0}",
 }
 
 
@@ -95,8 +96,13 @@ def cm(dataset: str, text: str = "Comunidad de Madrid, datos abiertos") -> str:
     return f"[{text}]({CM}{dataset})"
 
 
-def got() -> str:
-    return f"consultado el {fecha(DAY)}"
+def got(day: str = DAY) -> str:
+    return f"consultado el {fecha(day)}"
+
+
+def fixed(text: str) -> str:
+    """A dated note on what this page got wrong."""
+    return f'<p class="callout">{md(f"**Corrección del {fecha(UPDATE)}.** {text}")}</p>'
 
 
 def data_link(*names: str) -> str:
@@ -150,6 +156,7 @@ def findings(g: Data) -> dict[str, tuple[str, str]]:
         "plenos": (f"{len(g.passed)} de {len(g.against)}", f"propuestas de la oposición han salido desde noviembre de 2025. El PP no ha perdido ninguna de las {len(d['votes'])} votaciones."),
         "obras": (num(g.works["en obras"]), "obras en marcha, del puente de La Navata a El Toril: precio, quién paga y cuándo acaban."),
         "contratos": (big_eur(fcc), f"de los {num1(sum(c['euros'] for c in g.won) / 1e6)} millones adjudicados desde 2024 son para FCC."),
+        "irregularidades": (f"{len(d['cases'])} casos", "cada uno con su documento o su vídeo, y la respuesta del Ayuntamiento al lado."),
         "vivienda": (f"{num(price[-1][1])} €/m²", f"es el valor medio de tasación, un {pct(100 * (price[-1][1] / price[-5][1] - 1), 0)} más que hace un año. Alquiler, ventas y esfuerzo por zona."),
         "barrios": (f"{num1(rich['renta_hogar'] / poor['renta_hogar'])} veces", f"separan los ingresos de un hogar de {rich['nombre']} y uno del centro. Mapa de las 13 zonas."),
         "colegios-y-salud": (f"{num(g.cmp['clase']['valor'])} alumnos", f"por clase, menos que en los otros 12 municipios de su tamaño. Centro de salud, urgencias, becas y biblioteca."),
@@ -164,11 +171,11 @@ def cards(g: Data, skip: str = "") -> str:
     return '<ul class="cards">' + "".join(f"<li>{link(f'/{BASE}{s}/', n)}<p><strong>{esc(f[s][0])}</strong> {esc(f[s][1])}</p></li>" for s, n in TOPICS if s != skip) + "</ul>"
 
 
-def topic(g: Data, slug: str, *, title: str, description: str, h1: str, dek: str, card: tuple[str, str], body: list[str], questions: list[tuple[str, str]], refs: list[tuple[str, str, str]], data: tuple[str, ...], links: list[tuple[str, str]] = (), style: str = "") -> Page:
+def topic(g: Data, slug: str, *, title: str, description: str, h1: str, dek: str, card: tuple[str, str], body: list[str], questions: list[tuple[str, str]], refs: list[tuple[str, str, str]], data: tuple[str, ...], links: list[tuple[str, str]] = (), style: str = "", published: str = DAY, modified: str | None = None) -> Page:
     """A subject page: its body, common questions, sources and the way to the other subjects."""
     html, ld = kit.faq(questions)
     body = [*body, html, section("De dónde sale", sources(refs), data_link(*data), id="fuentes"), f'<section id="mas"><h2>Más sobre Galapagar</h2>{cards(g, slug)}</section>']
-    p = Page(path=f"{BASE}{slug}/", title=title, description=description, h1=h1, crumb=NAME[slug], eyebrow="Galapagar, al detalle", dek=dek, card=card, kind="article", published=DAY, links=list(links), style=style + ".d{white-space:nowrap}", brand=len(title) < 44,
+    p = Page(path=f"{BASE}{slug}/", title=title, description=description, h1=h1, crumb=NAME[slug], eyebrow="Galapagar, al detalle", dek=dek, card=card, kind="article", published=published, modified=modified, links=list(links), style=style + ".d{white-space:nowrap}", brand=len(title) < 44,
              crumbs=[("Ayuntamientos", "/municipios/"), ("Madrid", "/municipios/madrid/"), ("Galapagar", f"/{BASE}")], body="".join(body))
     p.ld = [{**kit.article_ld(p), "about": PLACE}, ld]
     return p
@@ -274,16 +281,15 @@ def hub(g: Data, m: municipios.Data) -> Page:
         ["Otoño", "Pago de la tasa de basuras. En 2026 fue del 15 de septiembre al 30 de noviembre; las fechas de 2027 no están publicadas.", link(f"/{BASE}impuestos/", "IBI y basuras")],
     ], raw=(2,), sort=False), id="fechas")
     extra = [
-        ("nd", "Discutido", "Informar a la Cámara de Cuentas", f"La oposición citó en el pleno un informe de julio de 2026 según el cual faltan por enviar los datos de control interno de 2023 a 2025. El gobierno respondió que las cuentas están presentadas ({g.at('2026-09-24', '2:04:47')})."),
-        ("no", "No consta", "Publicar los contratos menores", f"La Plataforma de Contratación no recoge ninguno desde septiembre de 2022, y el portal municipal remite a ella. [Más sobre sus contratos](/{BASE}contratos/#menores)."),
+        ("no", "Faltan tres años", "Mandar el control del gasto a la Cámara de Cuentas", f"El 30 de abril de 2026 no tenía los datos de 2023, 2024 ni 2025. En septiembre, el concejal de Hacienda habló de «una remisión pendiente». [Qué consta y qué responde](/{BASE}irregularidades/#control-interno)."),
+        ("no", "No consta", "Publicar los contratos menores", f"Hizo 389 en 2024, y la Plataforma de Contratación no recoge ninguno desde septiembre de 2022. [Más sobre sus contratos](/{BASE}contratos/#menores)."),
     ]
-    duties = section("¿Cumple el Ayuntamiento de Galapagar con sus obligaciones?", f'<ul class="checks">{"".join(municipios.duties(m, r))}</ul>', checks(extra), id="obligaciones")
+    duties = section("¿Cumple el Ayuntamiento de Galapagar con sus obligaciones?", f'<ul class="checks">{"".join(municipios.duties(m, r))}</ul>', checks(extra), prose(f"[Todos los casos que constan, con la respuesta del Ayuntamiento](/{BASE}irregularidades/)."), id="obligaciones")
     unknown = section("Lo que no hemos podido saber", bullets([
         "**Los informes de Los Altos de La Navata.** En el pleno se citó uno ambiental «favorable con condiciones»; no lo hemos encontrado publicado.",
         "**Las condiciones de la vivienda joven**: quién podrá pedirla, a qué precio y si será de compra o de alquiler. El Ayuntamiento dice que es pronto.",
         f"**Qué se ha hecho con lo que aprueba el pleno.** El Ayuntamiento no publica qué acuerdos se han cumplido. En febrero de 2026, el pleno rechazó por 12 votos a 8 una moción que lo pedía ({g.at('2026-02-26', '0:54:36')}).",
         "**Cuánto cobró la alcaldía en 2024** según el registro del Ministerio: el Ayuntamiento no lo comunicó.",
-        "**Si el recurso contra la licitación de El Toril** prosperó. La obra está en marcha.",
     ]), prose(f"¿Tienes un documento oficial que lo aclare, o has visto un error? [Avísanos]({kit.REPO}/issues)."), id="faltan")
     questions, faq_ld = kit.faq([
         ("¿Quién es la alcaldesa de Galapagar?", "Carla Isabel Greciano Barrado, del PP, desde el 17 de junio de 2023. Gobierna con Vox."),
@@ -307,9 +313,9 @@ def hub(g: Data, m: municipios.Data) -> Page:
                          ("Atlas de distribución de renta", SRC["adrh"], "INE, 2015 a 2024"), ("Liquidación de presupuestos", SRC["conprel"], "Ministerio de Hacienda, 2024 y 2025"), ("Plataforma de Contratación", SRC["placsp"], f"hasta el {fecha(d['contracts_until'])}")]),
                 prose(f"[Descarga las {len(entry['files'])} tablas](/datos/#galapagar), con licencia CC BY 4.0."), id="fuentes"),
     ])
-    p = Page(path=BASE, title="Ayuntamiento de Galapagar: gobierno, sueldos, obras y cuentas", brand=False, h1="Galapagar, al detalle: quién gobierna, qué se decide y adónde va el dinero", crumb="Galapagar", eyebrow="Ayuntamientos · Madrid", dek=dek, kind="article", published=DAY,
+    p = Page(path=BASE, title="Ayuntamiento de Galapagar: gobierno, sueldos, obras y cuentas", brand=False, h1="Galapagar, al detalle: quién gobierna, qué se decide y adónde va el dinero", crumb="Galapagar", eyebrow="Ayuntamientos · Madrid", dek=dek, kind="article", published=DAY, modified=UPDATE,
              description=f"Quién gobierna Galapagar, qué vota el pleno, {num1(g.total27 / 1e6)} millones de presupuesto, 652 viviendas en trámite, obras, sueldos, IBI y basuras, con su fuente oficial.", card=("652 viviendas", f"en trámite, {len(d['votes'])} votaciones, {g.works['en obras']} obras y {num1(g.total27 / 1e6)} millones de presupuesto: Galapagar, al detalle, con cada dato enlazado a su fuente."),
-             crumbs=[("Ayuntamientos", "/municipios/"), ("Madrid", "/municipios/madrid/")], body=body, style=STYLE["tira"] + "@media(min-width:900px){.stats,#temas .cards{grid-template-columns:repeat(4,1fr)}#temas .cards li:first-child{grid-column:1/-1}}", links=[("Qué se está decidiendo", "#ahora"), ("Quién gobierna", "#gobierno"), ("Fechas de 2027", "#fechas"), ("Preguntas frecuentes", "#preguntas")])
+             crumbs=[("Ayuntamientos", "/municipios/"), ("Madrid", "/municipios/madrid/")], body=body, style=STYLE["tira"] + "@media(min-width:900px){.stats,#temas .cards{grid-template-columns:repeat(4,1fr)}#temas .cards li:first-child{grid-column:span 3}}", links=[("Qué se está decidiendo", "#ahora"), ("Quién gobierna", "#gobierno"), ("Fechas de 2027", "#fechas"), ("Preguntas frecuentes", "#preguntas")])
     p.ld = [{**kit.article_ld(p), "about": [{"@type": "GovernmentOrganization", "name": "Ayuntamiento de Galapagar", "url": WEB, "areaServed": {"@id": PLACE["@id"]}}, PLACE]}, faq_ld,
             dataset_ld(BASE, entry["title"], entry["summary"], [("/" + f, "text/csv") for f in entry["files"]], [tuple(x) for x in entry["sources"]], temporal=entry["temporal"], modified=entry["updated"], keywords=entry["keywords"])]
     return p
@@ -370,7 +376,7 @@ def taxes(g: Data) -> Page:
                     f"El IBI baja cada año y en 2027 se recaudarán 400.000 € menos, un 4 % ({g.at('2026-11-03', '0:09:23')}).", f"La tasa de basuras viene de una ley estatal, y Galapagar da más descuentos que ningún otro municipio, según Vox ({g.at('2026-12-17', '0:37:14')}). No hemos comparado los descuentos de los demás."],
                 "Oposición", [f"GET: la gente paga dos veces el reciclaje de los envases, en el precio del producto y en la tasa. La recaudación pasa de 1,13 millones en 2024 a 3,4 previstos en 2027 ({g.at('2026-12-17', '0:16:13')}).", f"GET: otros municipios han bajado el IBI al 0,40 o al 0,45 % para compensar la basura ({g.at('2026-12-17', '0:28:43')}).", f"PSOE: la rebaja de impuestos no compensa la subida de la basura ({g.at('2026-12-17', '0:33:57')})."]), id="debate"),
         section("Otras tasas que han cambiado", bullets([
-            f"**Bomberos:** se suprime. El pleno lo aprobó por unanimidad en septiembre de 2026 y se [expuso al público en octubre]({SRC['bomberos']}). Hacienda dijo que la pagaban las aseguradoras y que no subirá nada a cambio.",
+            f"**Bomberos:** se suprime. El pleno lo aprobó por unanimidad en septiembre de 2026 y se [expuso al público en octubre]({SRC['bomberos']}). Hacienda dijo que la pagaban las aseguradoras y que no subirá nada a cambio. Se parecía a la de Aranjuez, que el Supremo anuló en parte: [el caso](/{BASE}irregularidades/#bomberos).",
             f"**Aparcamiento regulado:** desde agosto de 2026 hay un permiso para quien trabaja en la zona, a 40 € por 30 días, y una multa se puede anular por 8 € en la hora siguiente. Está en la [nueva ordenanza]({SRC['ser']}).",
             f"**Vados:** el nuevo censo cuenta 6.667. En junio quedaban unas 2.500 reclamaciones y se habían entregado unas 1.000 placas ({g.at('2026-06-25', '3:26:36')}).", "**Herencias:** la plusvalía de lo que se hereda tiene un descuento del 95 %."]), id="otras"),
     ]
@@ -383,7 +389,7 @@ def taxes(g: Data) -> Page:
                             ("¿Qué descuento tiene una familia numerosa?", "En el IBI, del 25 al 90 % según la categoría y el valor catastral. En la basura, el 15 % si es de categoría general y el 25 % si es especial. Se piden en enero."),
                             ("¿Se puede pagar a plazos?", "Sí: en 2, 6 o 10 veces, con un descuento del 2, el 3 o el 5 %. Hay que pedirlo antes del 30 de diciembre del año anterior y domiciliar el recibo.")],
                  refs=[("Ordenanza del IBI", SRC["ibi"], "BOCM, 26-12-2023: tipos de 2024 a 2027 y descuentos"), ("Ordenanza de basuras", SRC["basuras"], "BOCM, 23-12-2025: tarifas vigentes"), ("Ordenanza general de tributos", BOCM + "2025/01/15/BOCM-20250115-41.PDF", "BOCM, 15-1-2025: pago a plazos"), ("IBI por municipios", CM + "ibi", "Comunidad de Madrid, a partir del Catastro"), ("Liquidación de presupuestos", SRC["conprel"], "Ministerio de Hacienda, 2024 y 2025")],
-                 data=("impuestos", "comparacion"), links=[("Calcula tu IBI", "#ibi"), ("Tarifa de basuras", "#basuras"), ("Descuentos", "#descuentos"), ("Plazos", "#plazos")], style=STYLE["linea"])
+                 data=("impuestos", "comparacion"), links=[("Calcula tu IBI", "#ibi"), ("Tarifa de basuras", "#basuras"), ("Descuentos", "#descuentos"), ("Plazos", "#plazos")], style=STYLE["linea"], modified=UPDATE)
 
 
 # --- pay ------------------------------------------------------------------------------------------------------------------
@@ -573,7 +579,7 @@ def council(g: Data) -> Page:
                             ("¿Votan siempre lo mismo el PP y Vox?", f"No. Desde noviembre de 2025 votaron distinto en {len(g.apart)} de {len(votes)} ocasiones."),
                             ("¿Cuándo es el próximo pleno?", "El Ayuntamiento lo anuncia unos días antes. Los ordinarios suelen ser el último jueves de mes."), ("¿Dónde están los vídeos de los plenos?", f"En [videoactas.galapagar.es]({SRC['videos']}), con un índice para saltar a cada asunto.")],
                  refs=[("Vídeos de los plenos", SRC["videos"], f"Ayuntamiento de Galapagar: {len(dates)} sesiones con votaciones, de noviembre de 2025 a diciembre de 2026"), ("Portal de transparencia", SRC["portal"], "listas de acuerdos y de mociones de 2023 a enero de 2026")], data=("votaciones", "mociones", "preguntas", "plenos"),
-                 links=[("Qué vota cada grupo", "#votos"), ("PP y Vox", "#pp-y-vox"), ("Cada votación", "#todas"), ("Preguntas y respuestas", "#preguntas-al-gobierno")], style=STYLE["votos"])
+                 links=[("Qué vota cada grupo", "#votos"), ("PP y Vox", "#pp-y-vox"), ("Cada votación", "#todas"), ("Preguntas y respuestas", "#preguntas-al-gobierno")], style=STYLE["votos"], modified=UPDATE)
 
 
 # --- contracts --------------------------------------------------------------------------------------------------------------
@@ -620,12 +626,13 @@ def deals(g: Data, m: municipios.Data) -> Page:
     pop = d["series"]["poblacion"][-1][1]
     href = lambda n: f"/contratos-publicos/empresa/{page[n]}/" if page.get(n) else None  # noqa: E731
     name = firm_name
-    bill = [(140796.22, "2025-12-18", "1:01:18", "el cuarto expediente de 2025"), (991792.21, "2026-03-26", "0:11:27", "sobre todo, basuras y limpieza, que seguían con el contrato caducado; también ascensores, luz e informática"), (1676397.87, "2026-06-25", "0:12:38", "la basura, que seguía sin contrato nuevo, y la energía"), (1490177.88, "2026-11-03", "1:09:19", "sobre todo, energía"), (500977.54, "2026-12-17", "0:45:09", "correos, un abogado y la atención del punto de violencia de género, entre otras, según el PSOE")]
+    bill = d["bills"]
+    paid, minor = sum(float(b["euros"]) for b in bill), d["minor"]
     social = [x for x in d["milestones"] if x["asunto"] == "social"]
     body = [
         stats([("Adjudicado desde 2024", big_eur(total), f"en {num(len(won))} contratos, sin IVA"), ("Para FCC", big_eur(fcc), f"el {pct(100 * fcc / total, 0)}, casi todo por 12 años de basuras y limpieza"), ("Con una sola oferta", f"{len(alone)} de {len(open_)}", f"el {pct(100 * len(alone) / len(open_), 0)}; en todos los ayuntamientos, el {pct(100 * nat, 0)}"), ("Contratos menores publicados", "0", "en la plataforma estatal desde septiembre de 2022")]),
         section("¿Qué empresas cobran más?", prose(f"**FCC, por un contrato que lo cambia todo.** El de basuras y limpieza son {num1(waste['euros'] / 1e6)} millones en 12 años: {num1(waste['euros'] / 12e6)} millones al año, unos {eur(waste['euros'] / 12 / pop)} por habitante. Sin él, el primero sería la obra del centro de servicios sociales, que se canceló."),
-                figure("empresas", f"FCC suma {num1(fcc / 1e6)} de los {num1(total / 1e6)} millones adjudicados desde 2024", bars([(name(n), v, href(n), None, f"{count[n]} {'contrato' if count[n] == 1 else 'contratos'}") for n, v in firm.most_common(14)], big_eur), dek="Importe adjudicado sin IVA, por toda la duración del contrato. No es lo que se paga cada año.",
+                figure("empresas", f"FCC suma {num1(fcc / 1e6)} de los {num1(total / 1e6)} millones adjudicados desde 2024", bars([(name(n), v, href(n), None, f"{count[n]} {'contrato' if count[n] == 1 else 'contratos'}") for n, v in firm.most_common(14)], big_eur), dek="Importe adjudicado sin IVA, por toda la duración del contrato. No es lo que se paga cada año. En las concesiones, como el aparcamiento o las cámaras, es el valor del contrato, que sale en todo o en parte de los usuarios o de las multas.",
                        source=f"[Plataforma de Contratación del Sector Público]({SRC['placsp']}), hasta el {fecha(d['contracts_until'])}; {got()}.", table_html=table([("Empresa", "w"), ("Contratos", "n"), ("Importe", "n")], [[name(n), count[n], (eur(v), v)] for n, v in firm.most_common()])),
                 prose("[Todos los contratos de este Ayuntamiento en el buscador nacional](/contratos-publicos/organismo/ayuntamiento-de-galapagar/)."), id="empresas"),
         section("¿En qué se va el dinero?", bars([(n, v) for n, v in theme.most_common()], big_eur), '<p class="note">Contratos adjudicados desde enero de 2024, sin IVA, agrupados por nosotros según su objeto.</p>', id="temas"),
@@ -636,21 +643,96 @@ def deals(g: Data, m: municipios.Data) -> Page:
                 two_sides("Gobierno (PP y Vox)", [f"El proyecto que dejó el PSOE tenía fallos y la empresa pedía 1,5 millones más, [según el Ayuntamiento]({WEB}paralizacion-del-proyecto-pir/).", f"El acuerdo evita tres o cuatro años de pleitos ({g.at('2026-07-30')})."], "Oposición", [f"PSOE y Por Galapagar: se devuelve a la empresa una garantía de unos 300.000 € y se renuncia a reclamar daños, contra lo que decían los técnicos ({g.at('2026-07-30', '1:31:53')}).", f"PSOE: el proyecto era bueno y la Comunidad no lo ha criticado ({g.at('2026-12-17', '0:33:57')})."]), id="servicios-sociales"),
         section("El contrato del agua: 35 años, hasta 2049", prose(f"**El pleno lo amplió el 28 de mayo de 2026, por 13 votos a favor y 7 abstenciones.** Es de 2014. La empresa tendrá que invertir 4,6 millones más hasta 2049, cerca de 2 en los dos primeros años, y se ocupará de las redes de urbanizaciones como El Guijo, Parquelagos, Dehesa Nueva o Vistanevada, [según el Ayuntamiento]({WEB}mantenimiento-inversiones-averias/). Desde este curso limpia también las [tuberías de los colegios y edificios municipales]({WEB}saneamiento-colegios-edificios-galapagar/)."),
                 water_sides(g), id="agua"),
-        section("Facturas pagadas sin contrato en vigor", prose(f"**{num1(sum(b[0] for b in bill) / 1e6)} millones en cinco votaciones, de diciembre de 2025 a diciembre de 2026.** Son trabajos que se hicieron con el contrato caducado, sin licitar a tiempo o fuera de plazo. La empresa cobra, pero el pleno tiene que aprobarlo."),
-                table([("Pleno", "d"), ("Importe", "n"), ("Qué pagaban", "w")], [[f'{link(g.video[day], short(day))}<br><small>minuto {minute}</small>', (eur(v, 2), v), what] for v, day, minute, what in bill], raw=(0,), sort=False),
-                prose(f"La alcaldesa dijo que no es «lo más deseable» y que los contratos nuevos de basura, energía, ascensores y teleasistencia acaban con el problema ({g.at('2026-11-03', '1:08:20')}). El PSOE respondió que la intervención lo advierte cada mes ({g.at('2026-11-03', '0:57:38')})."), id="facturas"),
-        section("¿Dónde están los contratos menores?", prose("**No los encontramos.** Un contrato menor se da sin concurso: hasta 15.000 € en servicios y 40.000 € en obras. La ley obliga a publicarlos cada trimestre. En la plataforma estatal constan siete de Galapagar, por 45.070 €, y el último es de septiembre de 2022. El portal municipal remite a esa plataforma.", "Que no estén ahí no quiere decir que no existan, sino que no se pueden consultar. [Quién publica y quién no](/contratos-publicos/)."), id="menores"),
+        section("Facturas pagadas sin contrato en vigor", prose(f"**{num1(paid / 1e6)} millones en cinco votaciones, de diciembre de 2025 a diciembre de 2026.** Son trabajos que se hicieron con el contrato caducado, sin licitar a tiempo o fuera de plazo. La empresa cobra, pero el pleno tiene que aprobarlo."),
+                table([("Pleno", "d"), ("Importe", "n"), ("Qué pagaban", "w")], [[f'{link(g.video[b["fecha"]], short(b["fecha"]))}<br><small>minuto {b["minuto"]}</small>', (eur(float(b["euros"]), 2), float(b["euros"])), b["que_pagaban"]] for b in bill], raw=(0,), sort=False),
+                prose(f"La alcaldesa dijo que no es «lo más deseable» y que los contratos nuevos de basura, energía, ascensores y teleasistencia acaban con el problema ({g.at('2026-11-03', '1:08:20')}). El PSOE respondió que la intervención lo advierte cada mes ({g.at('2026-11-03', '0:57:38')}).",
+                      f"[Qué pasó otros años y qué dice la Cámara de Cuentas](/{BASE}irregularidades/#gasto)."), id="facturas"),
+        section("¿Dónde están los contratos menores?", prose("**No los encontramos, y en 2024 hizo 389, por 1.568.208 €.** Es lo que el propio Ayuntamiento comunicó a la [Cámara de Cuentas](https://www.camaradecuentasmadrid.org/admin/uploads/if-ccespm2024-sellado-aprobadocjo22122026.pdf) (pág. 83). Un contrato menor se da sin concurso: hasta 15.000 € en servicios y 40.000 € en obras. La ley obliga a publicarlos cada trimestre.",
+                f"En la plataforma estatal solo constan {minor['town']} de Galapagar, y el último es de septiembre de 2022. El portal municipal remite a esa plataforma. De los {len(minor['towns'])} municipios madrileños de su tamaño, {sum(bool(x[3]) for x in minor['towns'])} han publicado los suyos en 2026:"),
+                table([("Contratos menores en la plataforma estatal", "w"), *((str(y), "n") for y in minor["years"])], [[n, *((num(v), v) for v in years)] for n, *years in sorted(minor["towns"], key=lambda x: -x[3])], caption=f"Municipios de 20.001 a 50.000 habitantes, por fecha de adjudicación. Fuente: [Plataforma de Contratación]({SRC['placsp']}), hasta el {fecha(d['contracts_until'])}. Un cero quiere decir que no los publica ahí, no que no los haga."),
+                prose(f"[Qué responde el Ayuntamiento](/{BASE}irregularidades/#menores) · [Quién publica y quién no en toda España](/contratos-publicos/)"), id="menores"),
         section(f"{num(len(d['pending']))} concursos sin ganador publicado", table(["Expediente", ("Qué se contrata", "w"), ("Presupuesto", "n"), ("Convocado", "d")], [[link(p["enlace"], p["expediente"]), p["nombre"], (eur(p["euros"]), p["euros"]), (short(p["convocada"]), p["convocada"])] for p in d["pending"]], raw=(0,), caption=f"A {fecha(d['contracts_until'])}. Algunos ya se han adjudicado, según el Ayuntamiento, pero la plataforma aún no lo recogía: la energía (Veolia), el césped de El Chopo o las aceras de La Navata."), id="pendientes"),
-        section(f"Los {num(len(d['contracts']))} contratos desde 2019", table([("Fecha", "d"), ("Qué se contrató", "w"), "Empresa", ("Importe", "n"), ("Ofertas", "n")], [[short(c["fecha"]), link(c["enlace"], c["nombre"]), link(f"/contratos-publicos/empresa/{c['ficha']}/", name(c["empresa"])) if c["ficha"] else esc(name(c["empresa"])), eur(c["euros"]), str(c["ofertas"]) if c["ofertas"] else "–"] for c in sorted(d["contracts"], key=lambda c: c["fecha"], reverse=True)],
-                raw=(1, 2), sort=False, caption="Importe sin IVA. Las personas físicas no se nombran.", filter_label="Buscar un contrato o una empresa"), id="todos"),
+        section(f"Los {num(len(d['contracts']))} contratos desde 2019", fixed("Siete importes de esta tabla estaban mal, porque la plataforma los publica mal o no los da. El combustible (62/2025) salía por 9 €, que es la rebaja ofrecida: son 53.902,50. Las cámaras (22/2025) salían por 100.359,58 € y el contrato vale 722.202,16. A la ropa de la Policía Local (32/2024) le faltaba el importe: 115.702,48 €. El taller municipal (13/2021, tres lotes) y la recogida de papel (47/2021) llevaban sumado el IVA. "
+                "La [ficha nacional](/contratos-publicos/organismo/ayuntamiento-de-galapagar/) conserva los importes de la plataforma, y por eso su total es otro."), table([("Fecha", "d"), ("Qué se contrató", "w"), "Empresa", ("Importe", "n"), ("Ofertas", "n")], [[short(c["fecha"]), link(c["enlace"], c["nombre"]) + (f"<small>{esc(c['nota'])}</small>" if c["nota"] else "<small>Concesión</small>" if c["tipo"].startswith("concesión") else ""), link(f"/contratos-publicos/empresa/{c['ficha']}/", name(c["empresa"])) if c["ficha"] else esc(name(c["empresa"])), eur(c["euros"]), str(c["ofertas"]) if c["ofertas"] else "–"] for c in sorted(d["contracts"], key=lambda c: c["fecha"], reverse=True)],
+                raw=(1, 2), sort=False, caption="Importe sin IVA y por toda la duración. En las concesiones es el valor del contrato, no lo que paga el Ayuntamiento. Las personas físicas no se nombran.", filter_label="Buscar un contrato o una empresa"), id="todos"),
     ]
     return topic(g, "contratos", title="Contratos del Ayuntamiento de Galapagar: quién cobra y cuánto", h1=f"{num(fcc / 1e6)} de los {num(total / 1e6)} millones que Galapagar ha adjudicado desde 2024 son para FCC", card=(big_eur(fcc), f"de los {num(total / 1e6)} millones que Galapagar ha adjudicado desde 2024 son para una empresa, FCC: basuras y limpieza, 12 años."),
                  description=f"Los {num(len(d['contracts']))} contratos del Ayuntamiento de Galapagar desde 2019: empresas, importes, concursos con una sola oferta, facturas sin contrato y la obra social parada.",
-                 dek=f"Casi todo es un contrato de **12 años de basuras y limpieza**, al que solo se presentó una empresa. En {len(alone)} de {len(open_)} concursos hubo un único candidato, y en un año el pleno aprobó pagar **{num1(sum(b[0] for b in bill) / 1e6)} millones** en facturas sin contrato en vigor.", body=body,
+                 dek=f"Casi todo es un contrato de **12 años de basuras y limpieza**, al que solo se presentó una empresa. En {len(alone)} de {len(open_)} concursos hubo un único candidato, y en un año el pleno aprobó pagar **{num1(paid / 1e6)} millones** en facturas sin contrato en vigor.", body=body,
                  questions=[("¿Quién recoge la basura en Galapagar?", f"FCC Medio Ambiente. Ganó en abril de 2026 un contrato de 12 años por {num1(waste['euros'] / 1e6)} millones sin IVA, que empezó en junio."), ("¿Qué empresa lleva el alumbrado?", "Veolia ha ganado el contrato de energía de calles y edificios, de 15 años, según el Ayuntamiento."),
                             ("¿Por qué se paró el centro de servicios sociales?", "La empresa y el Ayuntamiento acordaron no seguir en mayo de 2026. El gobierno culpa al proyecto y a un sobrecoste de 1,5 millones; la oposición dice que se renunció a reclamar."), ("¿Dónde se buscan los contratos del Ayuntamiento?", f"En la [Plataforma de Contratación del Sector Público]({SRC['placsp']}) y en la [tabla de esta página](#todos).")],
                  refs=[("Plataforma de Contratación del Sector Público", SRC["placsp"], f"contratos hasta el {fecha(d['contracts_until'])}"), ("Nota sobre el centro de servicios sociales", WEB + "paralizacion-del-proyecto-pir/", "Ayuntamiento de Galapagar, 19-5-2026"), ("Vídeos de los plenos", SRC["videos"], "Ayuntamiento de Galapagar")],
-                 data=("contratos", "licitaciones-sin-ganador", "cronologias"), links=[("Empresas", "#empresas"), ("Centro de servicios sociales", "#servicios-sociales"), ("Facturas sin contrato", "#facturas"), ("Buscar un contrato", "#todos")], style=STYLE["linea"])
+                 data=("contratos", "licitaciones-sin-ganador", "facturas-sin-contrato", "contratos-menores", "cronologias"), links=[("Empresas", "#empresas"), ("Centro de servicios sociales", "#servicios-sociales"), ("Facturas sin contrato", "#facturas"), ("Buscar un contrato", "#todos")], style=STYLE["linea"], modified=UPDATE)
+
+
+# --- irregularities on record -------------------------------------------------------------------------------------------------
+
+def told(g: Data, text: str) -> list[str]:
+    """Paragraphs of a case: "|" splits them and {2026-11-03 0:57:38} becomes the link to that sitting."""
+    return [re.sub(r"\{(\S+) (\S+)\}", lambda m: g.at(m[1], m[2]), p) for p in text.split("|")]
+
+
+def case(g: Data, c: dict) -> str:
+    """What the documents say and what the town hall answers, side by side."""
+    amount = f"{money(float(c['euros']))}, {c['que_importe']}" if c["euros"] else ""
+    who = c["gobierno"] if c["gobierno"].startswith("P") else c["gobierno"][:1].lower() + c["gobierno"][1:]
+    meta = " · ".join(x for x in (cap(fecha(c["fecha"])), c["quien"], f"Gobierno: {who}", amount, f"[{c['documento']}]({c['enlace']})") if x)
+    side = lambda name, text: f"<div><h4>{name}</h4>{prose(*told(g, text))}</div>"  # noqa: E731
+    return f'<section class="caso" id="{c["id"]}"><h3>{esc(c["titulo"])}</h3><p class="note">{md(meta)}</p><div class="dos">{side("Lo que consta", c["hechos"])}{side("La respuesta", c["respuesta"])}</div></section>'
+
+
+def record(g: Data) -> Page:
+    d = g.d
+    cases = d["cases"]
+    official, own = [c for c in cases if c["parte"] == "organismo"], [c for c in cases if c["parte"] == "ayuntamiento"]
+    now = sum(c["gobierno"] == "PP y Vox" for c in cases)
+    word = lambda n: {8: "ocho", 9: "nueve", 12: "doce"}.get(n, num(n))  # noqa: E731
+    years = {int(r["anio"]): r for r in d["control"] if not r["que_mide"].startswith("Gasto sin apuntar")}
+    euros = {y: float(r["euros"]) if r["euros"] else None for y, r in years.items()}
+    bills = [y for y, r in years.items() if r["que_mide"].startswith("Facturas")]
+    budget26 = sum(v for (y, side, _), v in g.budget.items() if y == 2026 and side == "gastos")
+    spent18 = 1000 * dict(map(tuple, d["history"]["gastos"]["Total"]))[2018]
+    glance = lambda c: [(short(c["fecha"]), c["fecha"]), link(f"#{c['id']}", c["titulo"]), c["quien"], (eur(float(c["euros"])), float(c["euros"])) if c["euros"] else ("–", -1), c["gobierno"]]  # noqa: E731
+    body = [
+        stats([("Licitaciones anuladas en 2026", "2", "por el tribunal regional de contratos: [la energía](#energia) y [el periódico municipal](#periodico)"), ("Facturas sin contrato en vigor", big_eur(euros[2026]), f"las que votó el pleno en 2026: el {pct(100 * euros[2026] / budget26, 0)} del presupuesto"),
+               ("Control del gasto sin enviar", "3 años", "2023, 2024 y 2025, según la [Cámara de Cuentas](#control-interno)"), ("Condenas por corrupción", "0", "que hayamos encontrado, con ningún gobierno")]),
+        section(f"Los {len(cases)} casos, de un vistazo", table([("Fecha", "d"), ("Caso", "w"), ("Quién lo dice", "w"), ("Importe", "n"), "Gobierno"], [glance(c) for c in cases], raw=(1,), caption="**El importe es el del contrato o el gasto del que se habla, no dinero perdido.** Un guion quiere decir que no lo hay."),
+                prose(f"**{cap(word(now))} de los {len(cases)} son del gobierno actual, y eso no sirve para comparar.** Los plenos que hemos visto enteros son de noviembre de 2025 a diciembre de 2026, así que de los gobiernos anteriores hemos podido mirar menos. Aun así, hay casos del PP, que gobernó hasta junio de 2019; del PSOE y Cs, hasta junio de 2023, y del PP y Vox, desde entonces.",
+                      f"No es una lista completa. ¿Falta un caso o una respuesta, o hay un error? [Avísanos]({kit.REPO}/issues)."), id="casos"),
+        section(f"{cap(word(len(official)))} casos que señaló un organismo oficial", *(case(g, c) for c in official), id="organismos"),
+        section(f"{cap(word(len(own)))} casos que admite el Ayuntamiento o salen de sus papeles", *(case(g, c) for c in own), id="ayuntamiento"),
+        section("¿Cuánto se gasta sin contrato o sin control previo?", prose(f"**{num1(euros[2026] / 1e6)} millones en facturas sin contrato en vigor en 2026**, el {pct(100 * euros[2026] / budget26, 0)} del presupuesto. En 2018, el otro año con ese dato, fueron {num1(euros[2018] / 1e6)}, el {pct(100 * euros[2018] / spent18, 0)} de lo gastado."),
+                figure("control-del-gasto", f"Galapagar votó {num1(euros[2026] / 1e6)} millones en facturas sin contrato en 2026; de 2023 a 2025 no hay dato oficial",
+                       legend([("Facturas sin contrato en vigor", HOT), ("Gasto sin control previo de la intervención", SERIES[0]), ("Sin dato", "repeating-linear-gradient(45deg,#cfd4cd 0 3px,#fff 3px 6px)")]) + columns([(str(y), euros[y]) for y in sorted(euros)], lambda v: num1(v / 1e6), hot=lambda v: v in {euros[y] for y in bills}, each=True),
+                       dek="Millones de euros de cada año. Los dos colores miden cosas distintas, así que no se pueden restar.", notes="Sin control previo es el gasto que se hizo sin que la intervención lo revisara antes. En 2020 el Ayuntamiento comunicó que no hubo ninguno. De 2024 y 2025 se sabe que el pleno votó facturas sin contrato, pero la lista oficial de acuerdos no dice por cuánto.",
+                       source=f"[Cámara de Cuentas de Madrid]({official[2]['enlace']}), un informe por año, y [vídeos de los plenos]({SRC['videos']}) de 2026; {got(UPDATE)}.",
+                       table_html=table(["Año", ("Importe", "n"), ("Qué mide", "w"), "Gobierno", ("Fuente", "w")], [[str(y), (eur(euros[y], 2) if euros[y] is not None else "sin dato", euros[y] if euros[y] is not None else -1), r["que_mide"] + (f". {r['nota']}" if r["nota"] else ""), r["gobierno"], link(r["enlace"], r["fuente"])] for y, r in sorted(years.items())], raw=(4,), sort=False)), id="gasto"),
+        section("Lo que está cerrado o salió a favor", bullets([
+            "**Contratos del gobierno del PP hasta 2019.** Los denunció Podemos y la policía judicial recogió documentos en el Ayuntamiento. El juzgado lo archivó en 2023, a petición de la fiscalía: no vio indicios de delito, y otros hechos habían prescrito ([prensa local](https://aquienlasierra.es/galapagar/archivadas-denuncias-exalcalde-daniel-perez)).",
+            "**El convenio de Parquelagos.** Lo firmó el PP en 2018 y el gobierno del PSOE y Cs quiso anularlo. La comisión jurídica regional [dijo en 2021 que no procedía](https://web.archive.org/web/2023id_/https://www.comunidad.madrid/sites/default/files/dictamenes/2021/dictamen_543-21_des.pdf).",
+            "**Los nuevos sueldos de la plantilla.** Se aprobaron en diciembre de 2024 con el informe de la intervención en contra, y el PSOE los denunció. El fiscal del Tribunal de Cuentas pidió en junio de 2025 archivar la denuncia. El PSOE responde que eso no es una sentencia ([prensa local](https://aquienlasierra.es/galapagar/tribunal-cuentas-desestima-denuncia-psoe-relacion-puestos-trabajo)). No sabemos si ya la hay.",
+            "**El parque de El Toril.** Dos concejales de Por Galapagar recurrieron la licitación. El [tribunal de contratos](https://www.comunidad.madrid/tacp/resolucion/1222026) no entró a ver quién tenía razón, porque solo admite obras de más de 3 millones y esta es de 1,2."]), id="cerrados"),
+        section("Lo que no sabemos", bullets([
+            "**En qué acabaron los 39.000 € de impuestos de 2022**, ni quién tendría que responder.",
+            "**Cuánto se gastó sin control previo de 2023 a 2025.**",
+            "**Cuánto pagaron las aseguradoras por la tasa de bomberos** en 2025 y 2026.",
+            "**Si los documentos de los contratos de 2024 se enviaron** después del informe de la Cámara de Cuentas.",
+            "**Qué dice exactamente la Junta Electoral.** Solo conocemos su acuerdo por la prensa y por el pleno.",
+            "**Qué pleitos tiene abiertos o ha perdido el Ayuntamiento.** No hay una lista pública. Los que solo conocemos por la prensa no están aquí, sean de este gobierno o del anterior."]), id="dudas"),
+        section("¿Cómo los hemos buscado?", prose("Buscamos «Galapagar» en 58 informes de la Cámara de Cuentas, que van de las cuentas de 2000 a las de 2025; en las resoluciones del tribunal de contratos y de la comisión jurídica que hemos localizado, y en 14 plenos. Solo están los casos que se pueden comprobar con un documento, con el vídeo o, en uno, con la prensa.",
+                "Las citas de los plenos salen de la transcripción automática que publica el Ayuntamiento. El enlace lleva al vídeo y el minuto permite comprobarlas. No nombramos a particulares."), id="metodo"),
+    ]
+    links_ = {c["id"]: c["enlace"] for c in cases}
+    return topic(g, "irregularidades", title="Irregularidades en el Ayuntamiento de Galapagar: qué consta", h1=f"Galapagar: dos licitaciones anuladas, {num1(euros[2026] / 1e6)} millones en facturas sin contrato y la respuesta del Ayuntamiento", card=(f"{len(cases)} casos", "en el Ayuntamiento de Galapagar, cada uno con su documento y la respuesta al lado. No hemos encontrado condenas por corrupción."),
+                 description=f"{len(cases)} casos con su documento: dos licitaciones anuladas, datos que la Cámara de Cuentas no tiene y facturas sin contrato, con la respuesta del Ayuntamiento.",
+                 dek=f"**No hemos encontrado ninguna condena por corrupción.** Sí {word(len(official))} casos que señaló un organismo oficial y {word(len(own))} que admite el Ayuntamiento o salen de sus papeles, con gobiernos del PP, del PSOE y Cs, y del PP y Vox. Una irregularidad no es un delito.", body=body,
+                 questions=[("¿Hay corrupción en el Ayuntamiento de Galapagar?", "No hemos encontrado ninguna condena. Lo que consta son irregularidades administrativas, como licitaciones anuladas, facturas pagadas sin contrato en vigor o datos sin enviar a la Cámara de Cuentas. Las denuncias de 2019 sobre contratos del gobierno del PP se archivaron en 2023."),
+                            ("¿Por qué se anuló el concurso de la luz de Galapagar?", "Porque pedía un certificado sin justificar por qué y sus documentos se contradecían, según el tribunal regional de contratos. Fue el 23 de abril de 2026. En julio salió otro concurso, que ganó Veolia."),
+                            ("¿Qué es una factura sin contrato?", "La de un trabajo que la empresa hizo con el contrato caducado o sin tramitar. Para pagarla, el pleno tiene que aprobar un «reconocimiento extrajudicial de créditos». Es legal, pero debería ser excepcional."),
+                            ("¿Qué es un reparo de la intervención?", "El aviso por escrito de que un gasto no cumple la ley. Lo hace la intervención, que son funcionarios. La alcaldía o el pleno pueden seguir adelante, y entonces hay que comunicarlo cada año a la Cámara de Cuentas.")],
+                 refs=[("Control interno de las entidades locales en 2025", links_["control-interno"], "Cámara de Cuentas, 29-7-2026"), ("Contratación de 2024", links_["contratos-pedidos"], "Cámara de Cuentas, 22-12-2026"), ("Planes antifraude", links_["antifraude"], "Cámara de Cuentas, 23-12-2025"), ("Resolución 190/2026", links_["energia"], "Tribunal Administrativo de Contratación Pública"), ("Resolución 086/2026", links_["periodico"], "Tribunal Administrativo de Contratación Pública"),
+                       ("Informe sobre la liquidación de 2025", links_["sin-apuntar"], "Intervención del Ayuntamiento de Galapagar"), ("Vídeos de los plenos", SRC["videos"], "Ayuntamiento de Galapagar"), ("Ley de contratos", "https://www.boe.es/buscar/act.php?id=BOE-A-2017-12902", "BOE")],
+                 data=("irregularidades", "control-del-gasto", "facturas-sin-contrato", "contratos-menores"), links=[("Todos los casos", "#casos"), ("Cuánto se gasta sin control", "#gasto"), ("Lo que está cerrado", "#cerrados"), ("Lo que no sabemos", "#dudas")], style=STYLE["linea"] + STYLE["casos"], published=UPDATE)
 
 
 # --- Los Altos de La Navata and the rest of the planning -----------------------------------------------------------------------
@@ -662,7 +744,6 @@ def altos(g: Data) -> Page:
     total = sum(v for _, v in homes)
     stock = dict(map(tuple, d["stock"]))["Total"]
     first = next(v for v in d["votes"] if "aprobación inicial de hasta 652" in v["asunto"])
-    second = next(v for v in d["votes"] if "recurso de la oposición" in v["asunto"])
     body = [
         stats([("Viviendas, como máximo", num(total), f"un {pct(100 * total / stock, 0)} de las que hay hoy en el municipio"), ("Protegidas", "298", f"el {pct(100 * 298 / total, 0)}; aún no se sabe el precio ni quién podrá pedirlas"), ("Terreno", "36 hectáreas", "hoy no urbanizables, entre La Navata y el casco"), ("Primer sí del pleno", "13 a 6", "25 de junio de 2026, con una abstención")]),
         section("¿En qué punto está?", prose("**Aprobado solo de forma inicial: todavía no se puede construir.** Lo que ha pasado y lo que falta:"), steps([(when(x["fecha"]), x["hecho"], f"[{x['fuente']}]({x['enlace']})") for x in past], (
@@ -672,8 +753,9 @@ def altos(g: Data) -> Page:
         section("¿Qué se quiere construir?", bars([(n, v) for n, v in homes]), f'<p class="note">Viviendas, como máximo. Fuente: {link(SRC["altos"], "documento sometido a información pública")}, BOCM, 24-7-2026.</p>',
                 prose(f"Según [el Ayuntamiento]({WEB}altos-navata-pleno/), de los 363.000 m² pasarían a ser públicos 127.000: 44.000 de zonas verdes, 40.000 de un parque forestal y 30.000 para equipamientos. Habría además más de 50.000 m² de calles y una vía de 28 metros de ancho. También se prevé un centro comercial abierto de 10.000 m² ({g.at('2026-11-03', '3:50:14')}).",
                       "La cifra de viviendas ha ido cambiando: en 2009 se hablaba de más de 900, según GET; el avance del plan general de 2023 recogía 743, según Urbanismo, y ahora son 652."), id="que"),
-        section("¿Qué votó cada grupo?", table(["Votación", *GROUPS.values(), "Resultado"], [["Aprobación inicial, 25-6-2026", *(mark(first[k]) for k in GROUPS), "13-6-1, aprobada"], ["Rechazar el recurso de la oposición, 24-9-2026", *(mark(second[k]) for k in GROUPS), "13-8, aprobada"]], raw=tuple(range(1, 7)), sort=False),
-                prose(f"La concejala no adscrita votó a favor la primera vez y con la oposición la segunda. [Todas las votaciones del pleno](/{BASE}plenos/#todas)."), id="votos"),
+        section("¿Qué votó cada grupo?", table(["Votación", *GROUPS.values(), "Resultado"], [["Aprobación inicial, 25-6-2026", *(mark(first[k]) for k in GROUPS), "13-6-1, aprobada"]], raw=tuple(range(1, 7)), sort=False),
+                fixed("Aquí había una segunda votación, la del 24 de septiembre, y no era de Los Altos: el recurso que se rechazó ese día era contra entrar en una red de municipios gastronómicos."),
+                prose(f"[Todas las votaciones del pleno](/{BASE}plenos/#todas)."), id="votos"),
         section("Argumentos a favor y en contra", two_sides("A favor", [
                     f"Hacen falta viviendas para que los jóvenes se queden, y casi la mitad son protegidas. Urbanismo ({g.at('2026-06-25', '0:41:41')}).", "Son unas 100 menos que en la propuesta del gobierno anterior, y en más terreno. Urbanismo (el mismo pleno, 0:58:09).",
                     f"Se deja una franja de 100 metros junto al Parque Regional y se cede más suelo del que pide la ley: el 45 % en vez del 40. Vox ({g.at('2026-06-25', '0:55:15')}).", f"El centro de salud está dimensionado para 50.000 personas. Urbanismo (0:58:09). Hoy tiene [{num(d['health']['asignada'][-1][1])} asignadas](/{BASE}colegios-y-salud/#carga-de-trabajo), contando Colmenarejo."],
@@ -692,8 +774,8 @@ def altos(g: Data) -> Page:
                  dek="El pleno dio el primer sí el 25 de junio de 2026, por 13 votos a 6. **Todavía no se puede construir ni pedir una vivienda**: faltan informes, otra votación y la aprobación definitiva de la Comunidad de Madrid.", body=body,
                  questions=[("¿Está aprobado el proyecto de Los Altos de La Navata?", "Solo de forma inicial, desde el 25 de junio de 2026. Faltan los informes, la aprobación provisional del pleno y la definitiva de la Comunidad de Madrid."), ("¿Cuándo empiezan las obras?", "No hay fecha. Antes hay que terminar el cambio de planeamiento, aprobar el plan parcial y repartir los terrenos."),
                             ("¿Cuántas viviendas serán protegidas?", "298 de 652, según el documento publicado. El Ayuntamiento habla de 294 para jóvenes."), ("¿Cómo me apunto a la vivienda joven de Galapagar?", "Aún no se puede. No hay lista, plazo ni requisitos publicados."), ("¿Dónde están Los Altos de La Navata?", "Entre La Navata y el casco urbano de Galapagar, en unas 36 hectáreas que hoy no son urbanizables.")],
-                 refs=[("Anuncio de información pública", SRC["altos"], "BOCM, 24-7-2026"), ("Nota del Ayuntamiento", WEB + "altos-navata-pleno/", "25-6-2026"), ("Reunión con vecinos", WEB + "los-altos-de-la-navata-vivienda-joven/", "Ayuntamiento, octubre de 2026"), ("Pleno del 25 de junio de 2026", g.video["2026-06-25"], "vídeo; el debate va del minuto 0:41 al 1:18"), ("Pleno del 24 de septiembre de 2026", g.video["2026-09-24"], "vídeo; recurso de la oposición")],
-                 data=("urbanismo", "cronologias", "votaciones"), links=[("Plazos", "#plazos"), ("Qué votó cada grupo", "#votos"), ("Vivienda joven", "#vivienda-joven"), ("Otros proyectos", "#otros")], style=STYLE["linea"] + STYLE["votos"])
+                 refs=[("Anuncio de información pública", SRC["altos"], "BOCM, 24-7-2026"), ("Nota del Ayuntamiento", WEB + "altos-navata-pleno/", "25-6-2026"), ("Reunión con vecinos", WEB + "los-altos-de-la-navata-vivienda-joven/", "Ayuntamiento, octubre de 2026"), ("Pleno del 25 de junio de 2026", g.video["2026-06-25"], "vídeo; el debate va del minuto 0:41 al 1:18"), ("Pleno del 24 de septiembre de 2026", g.video["2026-09-24"], "vídeo; las alegaciones, desde el minuto 3:02:13")],
+                 data=("urbanismo", "cronologias", "votaciones"), links=[("Plazos", "#plazos"), ("Qué votó cada grupo", "#votos"), ("Vivienda joven", "#vivienda-joven"), ("Otros proyectos", "#otros")], style=STYLE["linea"] + STYLE["votos"], modified=UPDATE)
 
 
 # --- works --------------------------------------------------------------------------------------------------------------------
@@ -759,7 +841,7 @@ def works(g: Data) -> Page:
                  questions=[("¿Cuándo termina la obra del puente de La Navata?", "En la primavera de 2027, según el Ayuntamiento. Empezó el 7 de septiembre de 2026 y mientras tanto hay un solo carril con semáforos."), ("¿Qué se construye en El Toril?", "Un parque con un museo taurino al aire libre. Se adjudicó por 957.826 € sin IVA y debe acabar en enero de 2027."),
                             ("¿Cuándo estarán las pistas de Parquelagos?", "En octubre de 2027. La obra empezó el 3 de noviembre de 2026 y cuesta 1,6 millones."), ("¿Se va a arreglar la calle Soberanía?", f"El presupuesto de 2027 reserva 150.000 € para esa calle, según el concejal de Hacienda ({g.at('2026-12-17', '0:26:46')}). No hemos encontrado el proyecto."), ("¿Quién hace las obras de la estación de La Navata?", "Adif, que es del Estado: 550.000 € en accesos, luz y andenes, hasta enero de 2027.")],
                  refs=[("Notas de cada obra", WEB, "Ayuntamiento de Galapagar; el enlace está en cada fila"), ("Plataforma de Contratación", SRC["placsp"], "precios de adjudicación"), ("Liquidación de presupuestos", SRC["conprel"], "Ministerio de Hacienda, 2024 y 2025")], data=("obras", "contratos"),
-                 links=[("Cuándo acaban", "#calendario"), ("En marcha", "#en-marcha"), ("Por empezar", "#por-empezar"), ("Terminadas", "#terminadas")], style=css)
+                 links=[("Cuándo acaban", "#calendario"), ("En marcha", "#en-marcha"), ("Por empezar", "#por-empezar"), ("Terminadas", "#terminadas")], style=css, modified=UPDATE)
 
 
 # --- housing ---------------------------------------------------------------------------------------------------------------------
@@ -1131,6 +1213,7 @@ def pages(ctx):
     yield council(g)
     yield works(g)
     yield deals(g, m)
+    yield record(g)
     yield housing(g)
     yield areas(g)
     yield services(g)

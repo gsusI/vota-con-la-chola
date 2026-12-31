@@ -29,7 +29,7 @@ OPEN = ROOT / "ui/site/public/datos"
 OUT = ROOT / "ui/site/radar/data/galapagar.json"
 HERE = Path(__file__).resolve().parent
 INE, CM, NAME, NIF = "28061", "0611", "Galapagar", "P2806100J"
-RETRIEVED = "2026-12-30"
+RETRIEVED, UPDATED = "2026-12-30", "2026-12-31"                                  # last download; last change of the open files
 con = duckdb.connect()
 
 
@@ -280,7 +280,11 @@ def accounts(year: int, codes: list[str]) -> dict:
         got = rows(f"select cod, sum(done) / pop from inv join ec using (id) where side=? and cta in ({','.join('?' * len(wanted))}) and pop between 20001 and 50000 group by cod, pop", side, *wanted)
         chapters_near[key] = {c[:5]: round(v, 1) for c, v in got if c[:5] in codes}
     rem = rows(f"select * exclude (id) from read_csv('{r}tb_remanente.csv', all_varchar=true) where id=?", me)
-    return {"year": year, "pop": rows("select pop from inv where id=?", me)[0][0], "gastos": chapters["G"], "ingresos": chapters["I"], "ingresos_detalle": detail, "politicas": policy, "cerca": chapters_near, "municipios": band, "remanente": [str(x) for x in rem[0]] if rem else None}
+    late = {c: (v, 100 * v / total) for c, v, total in rows(f"""with m as (select id, coalesce(sum(try_cast(importe as double)) filter (where trim(cdrmte)='04'), 0) v from read_csv('{r}tb_remanente.csv', all_varchar=true) group by id),
+        g as (select id, sum(done) total from ec where side='G' and length(cta)=1 and cta between '1' and '7' group by id) select cod, v, total from inv join m using (id) join g using (id) where pop between 20001 and 50000 and total > 0""")}
+    mine = late[f"{INE}AA000"]
+    unbooked = {"euros": round(mine[0], 2), "pct": round(mine[1], 2), "mediana": round(st.median(p for _, p in late.values()), 2), "puesto": 1 + sum(p > mine[1] for _, p in late.values()), "municipios": len(late)}
+    return {"year": year, "pop": rows("select pop from inv where id=?", me)[0][0], "gastos": chapters["G"], "ingresos": chapters["I"], "ingresos_detalle": detail, "politicas": policy, "cerca": chapters_near, "municipios": band, "remanente": [str(x) for x in rem[0]] if rem else None, "sin_apuntar": unbooked}
 
 
 def history() -> dict:
@@ -503,19 +507,21 @@ def curated(name: str) -> list[dict]:
 PROCEDURE = {"1": "abierto", "2": "restringido", "3": "negociado sin publicidad", "9": "abierto simplificado", "12": "sistema dinámico"}
 PRIVATE = re.compile(r"^(\d{7,8}[A-Z]|[XYZ]\d{7}[A-Z])$")
 BIDS = ("1", "2", "4", "5", "9", "13")
+KIND = {"1": "suministro", "2": "servicio", "3": "obra", "7": "especial", "8": "privado", "22": "concesión de un servicio", "50": "concesión de un espacio municipal"}
 
 
 def contracts() -> tuple[list[dict], list[dict], str]:
-    """Awarded lots and tenders without a winner yet. Private persons are not named, nor the partners of a joint property."""
+    """Awarded lots and tenders without a winner yet. Private persons are not named, nor the partners of a joint property.
+    The platform gives some amounts wrong (a discount, one year, with VAT): galapagar_importes.csv carries the right one and why."""
     sys.path.insert(0, str(ROOT))
     from etl.integridad_es.contracts_publish import company  # noqa: PLC0415 - same spelling as the rest of the contract pages
     db = duckdb.connect(str(DERIVED / "contratos.duckdb"), read_only=True)
-    names = {r["expediente"]: r for r in curated("contratos")}
+    names, fixes = {r["expediente"]: r for r in curated("contratos")}, {(r["expediente"], r["lote"]): r for r in curated("importes")}
     known = json.loads((ROOT / "ui/site/radar/data/contratos/nombres.json").read_text(encoding="utf-8"))["s"]
-    got = db.execute("""select t.folder_id, l.lot_id, t.title, l.winner, l.wnif, l.awarded, l.money, l.offers, l.budget, l.proc, l.sys, t.status, t.link
+    got = db.execute("""select t.folder_id, l.lot_id, t.title, l.winner, l.wnif, l.awarded, l.money, l.offers, l.budget, l.proc, l.sys, t.kind, t.link
                         from tenders t join lots l using (entry_id) where t.bnif = ? order by l.money desc nulls last, 1, 2""", [NIF]).fetchall()
     out = []
-    for folder, lot, title, winner, nif, day, money, offers, budget, proc, sys_, status, url in got:
+    for folder, lot, title, winner, nif, day, money, offers, budget, proc, sys_, kind, url in got:
         if folder not in names:
             raise SystemExit(f"contract without a plain name: {folder} {title}")
         nif = (nif or "").strip().upper()
@@ -526,13 +532,52 @@ def contracts() -> tuple[list[dict], list[dict], str]:
         else:
             who = known[nif][0] if nif in known else company(winner)
             nif = nif if re.match(r"^[A-Z]\d{7}[0-9A-Z]$", nif) else ""
-        out.append({"expediente": folder.strip("."), "lote": lot or "", "nombre": names[folder]["nombre"], "tema": names[folder]["tema"], "empresa": who, "nif": nif, "ficha": known[nif][1] if nif in known else None, "fecha": day.isoformat(),
-                    "euros": round(float(money or 0), 2), "ofertas": offers, "presupuesto": round(float(budget), 2) if budget else None, "procedimiento": PROCEDURE.get(proc, "otro"), "compite": proc in BIDS and sys_ == "0" and bool(offers),
+        euros, fix = round(float(money or 0), 2), fixes.pop((folder.strip("."), lot or ""), None)
+        if fix and euros != float(fix["registrado"] or 0):
+            raise SystemExit(f"the platform changed the amount of {folder} {lot or ''}: {euros}; review galapagar_importes.csv")
+        if not fix and euros < 100:
+            raise SystemExit(f"this amount cannot be right: {folder} {lot or ''} {euros}")
+        out.append({"expediente": folder.strip("."), "lote": lot or "", "tipo": KIND[kind], "nombre": names[folder]["nombre"], "tema": names[folder]["tema"], "empresa": who, "nif": nif, "ficha": known[nif][1] if nif in known else None, "fecha": day.isoformat(),
+                    "euros": float(fix["euros"]) if fix else euros, "en_la_plataforma": euros or None if fix else None, "nota": fix["nota"] if fix else "", "ofertas": offers, "presupuesto": round(float(budget), 2) if budget else None, "procedimiento": PROCEDURE.get(proc, "otro"), "compite": proc in BIDS and sys_ == "0" and bool(offers),
                     "titulo": re.sub(r"\s+", " ", title).strip(), "enlace": url})
+    if fixes:
+        raise SystemExit(f"corrected amounts without a contract: {sorted(fixes)}")
+    out.sort(key=lambda r: (-r["euros"], r["expediente"], r["lote"]))
     wait = db.execute("""select folder_id, title, est, called, deadline, status, link from tenders where bnif = ? and entry_id not in (select entry_id from lots) and status in ('PUB', 'EV') and called >= '2026-01-01' order by est desc""", [NIF]).fetchall()
     pending = [{"expediente": f, "nombre": names[f]["nombre"], "euros": round(float(e), 2), "convocada": c.isoformat() if c else None, "plazo": str(d)[:10] if d else None, "estado": "plazo abierto o recién cerrado" if s_ == "PUB" else "en evaluación", "enlace": u}
                for f, _, e, c, d, s_, u in wait if f in names]
     return out, pending, db.execute("select max(updated) from tenders").fetchone()[0][:10]
+
+
+def minor_contracts(towns: list[dict]) -> dict:
+    """Minor contracts that each town of the comparison has on the State platform, by the year they were awarded, and every one of this town."""
+    db = duckdb.connect(str(DERIVED / "contratos.duckdb"), read_only=True)
+    count = {(c, y): n for c, y, n in db.execute("select substr(bnif, 2, 5), year(awarded), count(*) from minors where bnif like 'P28___00_' group by 1, 2").fetchall()}
+    years = [2024, 2025, 2026]
+    n, last = db.execute("select count(*), max(awarded) from minors where substr(bnif, 2, 5) = ?", [INE]).fetchone()
+    return {"years": years, "towns": [[t["municipio"], *(count.get((t["ine"], y), 0) for y in years)] for t in towns], "town": n, "last": last.isoformat()}
+
+
+# --------------------------------------------------------------------------------------------------- what is on record
+
+MOMENT = re.compile(r"\{(\d{4})-(\d\d)-(\d\d) (\d:\d\d:\d\d)\}")
+
+
+def cases(book: dict) -> list[dict]:
+    """What an official body has recorded about the town hall, or the town hall admits, with its answer. Its share of unbooked expenses comes from the accounts."""
+    x, comma = book["sin_apuntar"], lambda v: f"{v:.1f}".replace(".", ",")  # noqa: E731
+    fill = {"{pct}": comma(x["pct"]), "{mediana}": comma(x["mediana"]), "{puesto}": str(x["puesto"]), "{de}": str(x["municipios"])}
+    found = curated("irregularidades")
+    for c in found:
+        for k, v in fill.items():
+            c["hechos"] = c["hechos"].replace(k, v)
+    return found
+
+
+def plain(text: str) -> str:
+    """A cell of the open file: the minute of each sitting in words and every link written out."""
+    text = MOMENT.sub(lambda m: f"pleno del {int(m[3])}-{int(m[2])}-{m[1]}, {m[4]}", text)
+    return re.sub(r"\[([^\]]+)\]\((/?)([^)]+)\)", lambda m: f"{m[1]} ({'https://votaconlachola.org/' if m[2] else ''}{m[3]})", text).replace("|", " ")
 
 
 # ------------------------------------------------------------------------------------------------------------ council
@@ -652,7 +697,11 @@ def publish(d: dict) -> dict[str, int]:
     n["colegios"], n["alumnos"] = write_csv("colegios", d["schools"]), write_csv("alumnos", d["pupils"])
     n["centro-de-salud"] = write_csv("centro-de-salud", [{"indicador": HEALTH[k][0], "anio": y, "centro_de_salud_galapagar": a, "comunidad_de_madrid": b, "unidad": HEALTH[k][1], "enlace": RESULTS} for k, got in d["health"]["series"].items() for y, a, b in got]
                                       + [{"indicador": "Población asignada", "anio": y, "centro_de_salud_galapagar": v, "comunidad_de_madrid": None, "unidad": "personas", "enlace": RESULTS} for y, v in d["health"]["asignada"]])
-    n["contratos"] = write_csv("contratos", [{k: v for k, v in r.items() if k not in ("compite", "ficha")} for r in d["contracts"]])
+    n["contratos"] = write_csv("contratos", [{"euros_en_la_plataforma" if k == "en_la_plataforma" else k: v for k, v in r.items() if k not in ("compite", "ficha")} for r in d["contracts"]])
+    n["contratos-menores"] = write_csv("contratos-menores", [{"municipio": name, "anio": y, "publicados": v} for name, *got in d["minor"]["towns"] for y, v in zip(d["minor"]["years"], got)])
+    n["facturas-sin-contrato"] = write_csv("facturas-sin-contrato", [{**r, "video": video[r["fecha"]]} for r in d["bills"]])
+    n["control-del-gasto"] = write_csv("control-del-gasto", d["control"])
+    n["irregularidades"] = write_csv("irregularidades", [{**{k: plain(v) for k, v in r.items() if k not in ("id", "parte")}, "consta_por": "un organismo oficial" if r["parte"] == "organismo" else "el propio Ayuntamiento o sus papeles"} for r in d["cases"]])
     n["licitaciones-sin-ganador"] = write_csv("licitaciones-sin-ganador", d["pending"])
     polls = [{"eleccion": kind, "anio": r["year"], "convocatoria": r.get("label", str(r["year"])), "electores": r["electores"], "votantes": r["votantes"], "validos": r["validos"], "opcion": k, "votos": v, "provisional": "si" if r.get("provisional") else "no"}
              for kind, got in d["elections"].items() if isinstance(got, list) for r in got for k, v in r["votos"].items()]
@@ -685,8 +734,14 @@ FILES = {
     "obras.csv": ("Obras en marcha, pendientes, terminadas y canceladas", {"obra": (T, "Obra"), "zona": (T, "Zona"), "estado": (T, "aprobada, adjudicada, en obras, pendiente, terminada o cancelada"), "importe": (N, "Euros que anuncia la fuente"), "paga": (T, "Quién la paga"), "inicio": (T, "Inicio"), "fin_previsto": (T, "Fin previsto o real"), "expediente": (T, "Expediente municipal de contratación"), "nota": (T, "Detalle"), "enlace": (T, "Fuente"), "fecha_dato": (D, "Fecha de la fuente")}),
     "urbanismo.csv": ("Expedientes de urbanismo en trámite o resueltos desde 2024", {"ambito": (T, "Ámbito"), "zona": (T, "Zona"), "que_es": (T, "Qué se tramita"), "viviendas": (I, "Viviendas como máximo"), "protegidas": (I, "De ellas, protegidas"), "estado": (T, "Último paso conocido"), "fecha": (D, "Fecha de ese paso"), "nota": (T, "Detalle"), "enlace": (T, "Documento oficial")}),
     "cronologias.csv": ("Paso a paso de Los Altos de La Navata y del centro de servicios sociales", {"fecha": (T, "Fecha, mes o año"), "asunto": (T, "altos o social"), "hecho": (T, "Qué pasó"), "fuente": (T, "Dónde consta"), "enlace": (T, "Enlace")}),
-    "contratos.csv": ("Contratos adjudicados por el Ayuntamiento desde 2019", {"expediente": (T, "Expediente municipal"), "lote": (T, "Lote, si lo hay"), "nombre": (T, "Qué se contrata, resumido"), "tema": (T, "Tema"), "empresa": (T, "Quién lo gana; los particulares no se nombran"), "nif": (T, "NIF de la empresa"), "fecha": (D, "Fecha de adjudicación"), "euros": (N, "Importe sin IVA, por toda la duración"),
+    "contratos.csv": ("Contratos adjudicados por el Ayuntamiento desde 2019", {"expediente": (T, "Expediente municipal"), "lote": (T, "Lote, si lo hay"), "nombre": (T, "Qué se contrata, resumido"), "tema": (T, "Tema"), "tipo": (T, "obra, servicio, suministro, privado, especial o concesión"), "empresa": (T, "Quién lo gana; los particulares no se nombran"), "nif": (T, "NIF de la empresa"), "fecha": (D, "Fecha de adjudicación"),
+        "euros": (N, "Importe sin IVA, por toda la duración; en una concesión, el valor del contrato, que se cobra en todo o en parte a los usuarios"), "euros_en_la_plataforma": (N, "Importe que da la plataforma, si lo hemos corregido"), "nota": (T, "Por qué se ha corregido el importe"),
         "ofertas": (I, "Ofertas recibidas"), "presupuesto": (N, "Presupuesto de licitación sin IVA"), "procedimiento": (T, "Procedimiento"), "enlace": (T, "Expediente en la Plataforma de Contratación")} | {"titulo": (T, "Título oficial")}),
+    "contratos-menores.csv": ("Contratos menores publicados en la Plataforma de Contratación por los 13 municipios madrileños de 20.001 a 50.000 habitantes, de 2024 a noviembre de 2026", {"municipio": (T, "Municipio"), "anio": (I, "Año de adjudicación"), "publicados": (I, "Contratos menores que constan en la plataforma")}),
+    "facturas-sin-contrato.csv": ("Facturas de trabajos sin contrato en vigor que ha aprobado el pleno desde diciembre de 2025", {"fecha": (D, "Fecha del pleno"), "minuto": (T, "Momento del vídeo en que se vota"), "expediente": (T, "Reconocimiento extrajudicial de créditos"), "euros": (N, "Importe aprobado"), "que_pagaban": (T, "Qué se pagaba, según se dijo en el pleno"), "video": (T, "Vídeo oficial")}),
+    "control-del-gasto.csv": ("Gasto sin control previo, facturas sin contrato y gasto sin apuntar, año a año", {"anio": (I, "Año"), "euros": (N, "Importe; vacío si nadie lo publica"), "expedientes": (I, "Número de expedientes"), "que_mide": (T, "Qué cuenta el importe: no es lo mismo todos los años"), "gobierno": (T, "Quién gobernaba"), "nota": (T, "Aclaraciones"), "fuente": (T, "Documento y página"), "enlace": (T, "Documento oficial")}),
+    "irregularidades.csv": ("Irregularidades del Ayuntamiento que constan en resoluciones e informes oficiales, o que él mismo admite, con su respuesta", {"titulo": (T, "Asunto"), "fecha": (D, "Fecha de la resolución, el informe o el pleno"), "quien": (T, "Quién lo hace constar"), "gobierno": (T, "Quién gobernaba cuando pasó"), "euros": (N, "Importe, si lo hay"), "que_importe": (T, "Qué cuenta ese importe"),
+        "hechos": (T, "Qué consta"), "respuesta": (T, "Qué responde el Ayuntamiento"), "documento": (T, "Documento"), "enlace": (T, "Enlace al documento"), "consta_por": (T, "un organismo oficial, o el propio Ayuntamiento o sus papeles")}),
     "licitaciones-sin-ganador.csv": ("Licitaciones de 2026 sin adjudicar a 1 de diciembre", {"expediente": (T, "Expediente"), "nombre": (T, "Qué se contrata"), "euros": (N, "Valor estimado sin IVA, con prórrogas"), "convocada": (D, "Primera publicación"), "plazo": (D, "Fin del plazo de ofertas"), "estado": (T, "Estado"), "enlace": (T, "Expediente")}),
     "elecciones.csv": ("Votos en generales, autonómicas, europeas y municipales desde 1986, por bloques", {"eleccion": (T, "generales, autonomicas, europeas o municipales"), "anio": (I, "Año con el que figura en la fuente"), "convocatoria": (T, "Fecha corta"), "electores": (I, "Censo"), "votantes": (I, "Votantes"), "validos": (I, "Votos válidos"), "opcion": (T, "PP, PSOE, Vox, Ciudadanos, Izquierda (IU, Podemos, Más Madrid, Sumar y sus listas) o Resto"), "votos": (I, "Votos"), "provisional": (B, "Si es recuento provisional")}),
     "elecciones-municipales.csv": ("Cada lista de las elecciones municipales desde 1987", {"anio": (I, "Año"), "candidatura": (T, "Lista"), "familia": (T, "Partido o bloque"), "votos": (I, "Votos"), "concejales": (I, "Concejales")}),
@@ -694,15 +749,16 @@ FILES = {
 }
 CATALOGUE = {
     "id": "galapagar", "page": "/municipios/madrid/galapagar/", "title": "Galapagar (Madrid) al detalle",
-    "summary": "Un municipio entero en tablas: votaciones y mociones del pleno, sueldos, presupuesto, impuestos, contratos, obras, urbanismo, elecciones, vivienda, empleo, colegios, centro de salud, criminalidad y las 13 zonas censales.",
-    "temporal": "1986/2026", "updated": RETRIEVED, "keywords": ["Galapagar", "La Navata", "ayuntamiento", "pleno municipal", "presupuesto municipal", "urbanismo", "Comunidad de Madrid"],
+    "summary": "Un municipio entero en tablas: votaciones y mociones del pleno, sueldos, presupuesto, impuestos, contratos, irregularidades que constan, obras, urbanismo, elecciones, vivienda, empleo, colegios, centro de salud, criminalidad y las 13 zonas censales.",
+    "temporal": "1986/2026", "updated": UPDATED, "keywords": ["Galapagar", "La Navata", "ayuntamiento", "pleno municipal", "presupuesto municipal", "urbanismo", "Comunidad de Madrid"],
     "sources": [("Vídeos de los plenos, Ayuntamiento de Galapagar", "https://videoactas.galapagar.es"), ("Portal de transparencia, Ayuntamiento de Galapagar", "https://transparencia.galapagar.es"), ("Web municipal", "https://galapagar.es"), ("Boletín Oficial de la Comunidad de Madrid", "https://www.bocm.es"),
                 ("Datos abiertos de la Comunidad de Madrid", "https://datos.comunidad.madrid"), ("INE, Atlas de distribución de renta de los hogares", "https://www.ine.es/dynt3/inebase/index.htm?padre=12385&capsel=11210"),
-                ("Ministerio de Hacienda, liquidación de presupuestos locales", "https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL"), ("Plataforma de Contratación del Sector Público", "https://contrataciondelestado.es"), ("Observatorio de resultados del Servicio Madrileño de Salud", RESULTS)],
+                ("Ministerio de Hacienda, liquidación de presupuestos locales", "https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL"), ("Plataforma de Contratación del Sector Público", "https://contrataciondelestado.es"), ("Cámara de Cuentas de Madrid, informes", "https://www.camaradecuentasmadrid.org"), ("Tribunal Administrativo de Contratación Pública de Madrid", "https://www.comunidad.madrid/tacp/"), ("Observatorio de resultados del Servicio Madrileño de Salud", RESULTS)],
     "method": ["**Votaciones.** Salen del vídeo oficial de cada pleno, con el minuto en que se vota: el Ayuntamiento publica los acuerdos, pero no los votos. De noviembre de 2025 a mayo de 2026 las hemos oído una a una; desde junio salen de la transcripción oficial, completada con el audio donde le faltaban. Cada fila se comprueba: los puestos de los grupos tienen que cuadrar con el recuento. No están las actas ni las votaciones sobre el orden del día.", "**Mociones.** Hasta enero de 2026, el resultado es el de la lista del portal de transparencia; después, el que se oye en el vídeo.",
                "**Zonas.** Son las secciones censales del INE. Los nombres los ponemos nosotros con el callejero oficial: orientan, no son límites de barrio.", "**Comparaciones.** Con los 13 municipios madrileños de 20.001 a 50.000 habitantes y, en gasto, con todos los españoles de ese tamaño que enviaron su liquidación.",
                "**Personas.** Solo se nombra a cargos públicos, por lo que consta de su cargo. No se nombra a particulares que ganan contratos, vecinos ni partes de un pleito."],
-    "limits": ["El recuento de las generales de noviembre de 2026 es provisional.", "Cada ayuntamiento decide en qué política apunta un gasto, y algunos prestan servicios con otros municipios.", "La criminalidad de 2025 es provisional y cuenta lo que se denuncia o conoce la policía."],
+    "limits": ["El recuento de las generales de noviembre de 2026 es provisional.", "Cada ayuntamiento decide en qué política apunta un gasto, y algunos prestan servicios con otros municipios.", "La criminalidad de 2025 es provisional y cuenta lo que se denuncia o conoce la policía.",
+               "La plataforma de contratación da mal algunos importes. Los siete que hemos corregido llevan una nota; en algún otro, el importe puede ser el de un año y no el de toda la duración.", "Corregido el 31 de diciembre de 2026: esos siete importes y el asunto de la votación del 24 de septiembre de 2026 (0:48:51), que era sobre la red de municipios gastronómicos y no sobre Los Altos de La Navata."],
 }
 
 
@@ -731,7 +787,7 @@ def collect() -> dict:
     for r in won:
         r.pop("titulo")
     return {"retrieved": RETRIEVED, "towns": towns, "compare": compare(towns, offences, books[2025]), "areas": zones, "box": box, "town": town, "accounts": books, "history": history(), "crime": offences, "series": series(), "elections": elections(),
-            "sessions": found, "talk": talk_mean(found), "contracts": won, "pending": pending, "contracts_until": until,
+            "sessions": found, "talk": talk_mean(found), "contracts": won, "pending": pending, "contracts_until": until, "minor": minor_contracts(towns), "bills": curated("facturas"), "control": curated("control"), "cases": cases(books[2025]),
             "votes": votes(), "motions": curated("mociones"), "questions": curated("preguntas"), "works": curated("obras"), "milestones": curated("hitos"), "council": curated("concejales"), "taxes": curated("impuestos"),
             "locals": curated("locales"), "planning": curated("urbanismo"), "budget": curated("presupuesto"), "schools": centres, "pupils": pupils, "health": health(), **extras(towns)}
 

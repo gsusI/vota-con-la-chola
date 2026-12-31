@@ -146,6 +146,55 @@ class Money(unittest.TestCase):
         self.assertIn(f"{sum(float(x.replace('.', '').replace(',', '.')) for x in voted) / 1e6:.1f}".replace(".", ",") + " millones en cinco votaciones", TEXT["contratos"])
 
 
+    def test_amounts_the_platform_got_wrong(self) -> None:
+        right = {("62/2025", ""): 53902.5, ("22/2025", ""): 722202.16, ("32/2024", ""): 115702.48, ("13/2021", "1"): 89256.2, ("13/2021", "2"): 20495.87, ("13/2021", "3"): 5950.41, ("47/2021", ""): 312000}
+        told = {(r["expediente"], r["lote"]): r for r in rows("contratos") if r["nota"]}
+        self.assertEqual({k: float(r["euros"]) for k, r in told.items()}, right)
+        self.assertTrue(all(float(r["euros_en_la_plataforma"] or 0) != float(r["euros"]) for r in told.values()))
+        self.assertGreater(min(float(r["euros"]) for r in rows("contratos")), 100)
+        for x in ("53.902,50", "722.202,16", "115.702,48", "Corrección del 31 de diciembre de 2026"):
+            self.assertIn(x, TEXT["contratos"])
+
+    def test_minor_contracts_against_the_towns_of_its_size(self) -> None:
+        last = {r["municipio"]: int(r["publicados"]) for r in rows("contratos-menores") if r["anio"] == "2026"}
+        self.assertEqual((len(last), last["Galapagar"], sum(bool(n) for n in last.values())), (13, 0, 10))
+        self.assertIn("De los 13 municipios madrileños de su tamaño, 10 han publicado", TEXT["contratos"])
+
+
+class Record(unittest.TestCase):
+    """The page on irregularities: every case has its document and what the town hall answers."""
+
+    def test_every_case_has_a_document_and_an_answer(self) -> None:
+        cases = DATA["cases"]
+        self.assertEqual([(c["titulo"], c["enlace"]) for c in cases], [(c["titulo"], c["enlace"]) for c in rows("irregularidades")])
+        self.assertEqual(Counter(c["parte"] for c in cases), {"organismo": 9, "ayuntamiento": 8})
+        for c in cases:
+            self.assertRegex(c["enlace"], r"^https://", c["id"])
+            self.assertGreater(len(c["respuesta"]), 30, c["id"])
+            self.assertLessEqual(c["fecha"], P.UPDATE, c["id"])
+            self.assertIn(f'id="{c["id"]}"', PAGES["irregularidades"].body)
+            self.assertIn(f'href="#{c["id"]}"', PAGES["irregularidades"].body)
+        self.assertEqual(PAGES["irregularidades"].body.count("<h4>La respuesta</h4>"), 17)
+        self.assertEqual((PAGES["irregularidades"].published, PAGES["contratos"].modified), (P.UPDATE, P.UPDATE))
+
+    def test_links_to_a_case_lead_to_one(self) -> None:
+        for k, p in PAGES.items():
+            for a in re.findall(rf"/{P.BASE}irregularidades/#([\w-]+)", p.body):
+                self.assertIn(f'id="{a}"', PAGES["irregularidades"].body, (k, a))
+
+    def test_bills_of_2026_are_the_sum_of_its_votes(self) -> None:
+        bills = sum(float(r["euros"]) for r in rows("facturas-sin-contrato") if r["fecha"].startswith("2026"))
+        year = next(float(r["euros"]) for r in rows("control-del-gasto") if r["anio"] == "2026")
+        self.assertAlmostEqual(bills, year, places=2)
+        self.assertAlmostEqual(year, float(next(c["euros"] for c in DATA["cases"] if c["id"] == "facturas")), places=2)
+        self.assertIn("4,7 millones en facturas sin contrato en vigor en 2026, el 11 % del presupuesto. En 2018, el otro año con ese dato, fueron 1,1, el 4 % de lo gastado", TEXT["irregularidades"])
+
+    def test_the_vote_of_september_was_not_about_los_altos(self) -> None:
+        self.assertEqual([v["fecha"] for v in rows("votaciones") if "Los Altos" in v["asunto"]], ["2026-06-25"])
+        self.assertIn("red de municipios gastronómicos", next(v["asunto"] for v in rows("votaciones") if (v["fecha"], v["minuto"]) == ("2026-09-24", "0:48:51")))
+        self.assertNotIn("13-8", TEXT["altos-de-la-navata"])
+
+
 class People(unittest.TestCase):
     def test_elections_add_up(self) -> None:
         polls, valid = defaultdict(int), {}
@@ -181,10 +230,10 @@ class People(unittest.TestCase):
 
 
 class Copy(unittest.TestCase):
-    def test_fourteen_pages_with_their_own_title(self) -> None:
+    def test_fifteen_pages_with_their_own_title(self) -> None:
         self.assertEqual(set(PAGES), {"hub", *P.NAME})
         for field in ("title", "description", "h1"):
-            self.assertEqual(len({getattr(p, field) for p in PAGES.values()}), 14)
+            self.assertEqual(len({getattr(p, field) for p in PAGES.values()}), 15)
         for k, p in PAGES.items():
             self.assertLessEqual(len(p.title), 65, k)
             self.assertTrue(90 <= len(p.description) <= 175, (k, len(p.description)))

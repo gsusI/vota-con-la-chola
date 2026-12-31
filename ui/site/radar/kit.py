@@ -322,9 +322,10 @@ def bars(rows: list[tuple], fmt=num, *, top: float | None = None, ref: tuple[str
     return f'<ul class="bars{" hasref" if ref else ""}"{extra}>{"".join(out)}</ul>{rl}'
 
 
-def columns(points: list[tuple[str, float | None]], fmt=num, *, ref: tuple[str, float] | None = None, hot=None, every: int = 1, at: set[int] | None = None) -> str:
+def columns(points: list[tuple[str, float | None]], fmt=num, *, ref: tuple[str, float] | None = None, hot=None, every: int = 1, at: set[int] | None = None, each: bool = False) -> str:
     """Small column strip in HTML. points: (label, value or None); hot(value) -> True paints the warning color.
     at: positions to single out: painted with the warning color, and the only ones with a value and a name on the axis.
+    each: a value on every column, for short ones ("1,1").
 
     With six columns or fewer every one carries its value if it fits on a phone; with more, the highest and the last, and the
     rest is in the tooltip and the aria label. A last label that would cover taller neighbours goes above them, with a line."""
@@ -338,7 +339,7 @@ def columns(points: list[tuple[str, float | None]], fmt=num, *, ref: tuple[str, 
     height = [100.0 if v is None else (max(1.0, 100 * v / top) if v else 0.0) for _, v in points]
     wide = [0 if v is None else 6.3 * len(fmt(v)) * n / 350 for _, v in points]  # label width in columns, on a phone
     reach = max(height[max(0, last - math.ceil(wide[last] - 0.5)):last + 1]) if last == n - 1 else height[last]
-    if n <= 6 and max(wide) <= 1:
+    if each or (n <= 6 and max(wide) <= 1):
         marks, reach = {i for i, (_, v) in enumerate(points) if v is not None}, height[last]
     else:
         marks = {last}

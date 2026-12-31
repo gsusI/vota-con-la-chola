@@ -11,7 +11,7 @@ switches them on). **What is next:** each note says what to refresh and when.
 | Slice | Pages | Question it answers |
 |---|---|---|
 | Ayuntamientos | `/municipios/…` (one per town) | Who governs, what they earn, what they owe, do they pay on time and file their accounts? |
-| Galapagar | `/municipios/madrid/galapagar/…` | What is being decided in one town, who votes what, where the money goes and how does it compare with towns of its size? |
+| Galapagar | `/municipios/madrid/galapagar/…` | What is being decided in one town, who votes what, where the money goes, which irregularities are on record and how does it compare with towns of its size? |
 | Contratos | `/contratos-publicos/…` | Who wins public contracts, with how much competition, and which bodies depart from what others buying the same do? |
 | Cárteles | `/contratos-publicos/carteles/…` | Which companies were fined for agreeing on public tenders, what did the courts say and what have they won since? |
 | Empresas vetadas | `/contratos-publicos/vetadas/…` | Which companies are banned from public contracts, where, why, and what do they win meanwhile? |
